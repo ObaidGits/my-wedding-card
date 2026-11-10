@@ -1,0 +1,22 @@
+export const APP_CONFIG = {
+  couple: {
+    groom: 'Zeeshan',
+    bride: 'Hafsha',
+    names: 'Hafsha & Zeeshan',
+  },
+  events: {
+    baraat: {
+      name: 'Baraat',
+      tagline: 'The Grand Celebration of Unity',
+    },
+    walima: {
+      name: 'Walima',
+      tagline: 'The Reception & Feast of Gratitude',
+    },
+  },
+  defaults: {
+    apiPort: 3001,
+    guestWebPort: 5173,
+    adminWebPort: 5174,
+  },
+} as const;

@@ -1,0 +1,43 @@
+# Caddyfile for Self-Hosted Deployment of Wedding Invitation Platform
+# Replace example.com with your domain or dynamic DNS hostname (e.g., DuckDNS / Cloudflare)
+
+# Guest Invitation Web Portal (Main domain)
+wedding.example.com {
+    encode gzip zstd
+
+    # Security headers
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    # Proxy to Guest Web container or local Vite build
+    reverse_proxy 127.0.0.1:5173
+}
+
+# Backend REST API
+api.wedding.example.com {
+    encode gzip zstd
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+    }
+
+    # Rate limiting can be configured via Caddy rate_limit plugin or within Hono
+    reverse_proxy 127.0.0.1:3001
+}
+
+# Private Admin Dashboard (Can be IP-restricted or HTTP-basic-auth protected)
+admin.wedding.example.com {
+    encode gzip zstd
+
+    # Optional: Basic Auth layer for additional defense in depth
+    # basicauth {
+    #     admin $2a$14$...password_hash...
+    # }
+
+    reverse_proxy 127.0.0.1:5174
+}

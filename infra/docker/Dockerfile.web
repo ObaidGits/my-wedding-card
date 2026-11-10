@@ -1,0 +1,25 @@
+# Multi-stage build for React Vite Web Apps (Guest Web & Admin Web)
+FROM node:24-alpine AS builder
+ARG APP_NAME=guest-web
+WORKDIR /app
+RUN npm install -g pnpm@12.11.2
+
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml* .npmrc* ./
+COPY packages/contracts/package.json ./packages/contracts/
+COPY packages/config/package.json ./packages/config/
+COPY packages/shared/package.json ./packages/shared/
+COPY apps/${APP_NAME}/package.json ./apps/${APP_NAME}/
+
+RUN pnpm install --frozen-lockfile=false
+
+COPY packages/ ./packages/
+COPY apps/${APP_NAME}/ ./apps/${APP_NAME}/
+COPY tsconfig.base.json ./
+
+RUN pnpm --filter @wedding/${APP_NAME} build
+
+FROM nginx:alpine AS runner
+ARG APP_NAME=guest-web
+COPY --from=builder /app/apps/${APP_NAME}/dist /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

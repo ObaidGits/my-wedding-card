@@ -1,0 +1,25 @@
+[Unit]
+Description=Wedding Invitation API (Hono Node.js)
+After=network.target
+
+[Service]
+Type=simple
+User=obaid
+WorkingDirectory=/home/obaid/Downloads/hafsha-zeeshan-wedding
+Environment=NODE_ENV=production
+Environment=PORT=3001
+EnvironmentFile=/home/obaid/Downloads/hafsha-zeeshan-wedding/.env
+ExecStart=/home/obaid/Downloads/hafsha-zeeshan-wedding/node_modules/.bin/tsx /home/obaid/Downloads/hafsha-zeeshan-wedding/apps/api/src/index.ts
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=wedding-api
+
+# Security sandbox
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/obaid/Downloads/hafsha-zeeshan-wedding/data
+
+[Install]
+WantedBy=multi-user.target

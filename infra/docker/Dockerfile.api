@@ -1,0 +1,38 @@
+# Multi-stage production build for Wedding API
+FROM node:24-alpine AS base
+WORKDIR /app
+RUN npm install -g pnpm@12.11.2
+
+FROM base AS dependencies
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml* .npmrc* ./
+COPY packages/contracts/package.json ./packages/contracts/
+COPY packages/config/package.json ./packages/config/
+COPY packages/shared/package.json ./packages/shared/
+COPY apps/api/package.json ./apps/api/
+RUN pnpm install --frozen-lockfile=false
+
+FROM dependencies AS build
+COPY packages/ ./packages/
+COPY apps/api/ ./apps/api/
+COPY tsconfig.base.json ./
+RUN pnpm --filter @wedding/api build
+
+FROM node:24-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=3001
+ENV DATABASE_PATH=/app/data/wedding.db
+
+RUN apk add --no-cache sqlite
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY --from=build /app/packages ./packages
+COPY --from=build /app/apps/api ./apps/api
+COPY --from=build /app/package.json ./package.json
+
+RUN mkdir -p /app/data && chown -R node:node /app/data
+USER node
+
+EXPOSE 3001
+VOLUME ["/app/data"]
+
+CMD ["pnpm", "--filter", "@wedding/api", "exec", "tsx", "src/index.ts"]

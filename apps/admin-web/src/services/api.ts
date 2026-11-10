@@ -1,0 +1,88 @@
+import { Invitation, InvitationStats, CreateInvitationInput } from '@wedding/contracts';
+
+const API_BASE = '/api/admin';
+
+// Admin token stored in session or localStorage, or via header
+export function getAdminToken(): string {
+  return localStorage.getItem('wedding_admin_token') || '';
+}
+
+export function setAdminToken(token: string): void {
+  localStorage.setItem('wedding_admin_token', token);
+}
+
+function getHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  const token = getAdminToken();
+  if (token) {
+    headers['x-admin-token'] = token;
+  }
+  return headers;
+}
+
+export async function fetchStats(): Promise<InvitationStats> {
+  const res = await fetch(`${API_BASE}/stats`, { headers: getHeaders() });
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to fetch statistics');
+  }
+  return data.data;
+}
+
+export async function fetchInvitations(params?: {
+  search?: string;
+  eventType?: string;
+}): Promise<Invitation[]> {
+  const query = new URLSearchParams();
+  if (params?.search) query.append('search', params.search);
+  if (params?.eventType) query.append('eventType', params.eventType);
+
+  const res = await fetch(`${API_BASE}/invitations?${query.toString()}`, {
+    headers: getHeaders(),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to fetch invitations');
+  }
+  return data.data;
+}
+
+export async function createInvitation(payload: CreateInvitationInput): Promise<Invitation> {
+  const res = await fetch(`${API_BASE}/invitations`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to create invitation');
+  }
+  return data.data;
+}
+
+export async function deleteInvitation(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/invitations/${id}`, {
+    method: 'DELETE',
+    headers: getHeaders(),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to delete invitation');
+  }
+}
+
+export async function downloadExportCsv(): Promise<void> {
+  const res = await fetch(`${API_BASE}/export`, { headers: getHeaders() });
+  if (!res.ok) throw new Error('Failed to export CSV');
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `wedding-invitations-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}

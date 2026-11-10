@@ -1,0 +1,34 @@
+{
+  "name": "hafsha-zeeshan-wedding-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted zero-cost Wedding Invitation Platform for Hafsha & Zeeshan",
+  "packageManager": "pnpm@12.11.2",
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --prefix \"[{name}]\" --names \"api,guest,admin\" -c \"bgBlue.bold,bgMagenta.bold,bgGreen.bold\" \"pnpm --filter @wedding/api dev\" \"pnpm --filter @wedding/guest-web dev\" \"pnpm --filter @wedding/admin-web dev\"",
+    "dev:api": "pnpm --filter @wedding/api dev",
+    "dev:guest": "pnpm --filter @wedding/guest-web dev",
+    "dev:admin": "pnpm --filter @wedding/admin-web dev",
+    "dev:mobile": "pnpm --filter @wedding/mobile start",
+    "build": "pnpm -r --filter=!@wedding/mobile build",
+    "build:all": "pnpm -r build",
+    "test": "vitest run",
+    "lint": "eslint . --ext .ts,.tsx",
+    "typecheck": "pnpm -r typecheck",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,yml,yaml}\"",
+    "db:migrate": "pnpm --filter @wedding/api db:migrate",
+    "doctor": "pnpm --filter @wedding/mobile doctor"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.1"
+  }
+}

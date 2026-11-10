@@ -1,0 +1,207 @@
+import { useState, useEffect, useCallback } from 'react';
+import { Invitation, InvitationStats, CreateInvitationInput } from '@wedding/contracts';
+import {
+  fetchStats,
+  fetchInvitations,
+  createInvitation,
+  deleteInvitation,
+  downloadExportCsv,
+} from './services/api';
+import { StatsCards } from './components/StatsCards';
+import { InvitationTable } from './components/InvitationTable';
+import { CreateModal } from './components/CreateModal';
+import { Plus, Download, Search, RefreshCw } from 'lucide-react';
+
+export function App() {
+  const [stats, setStats] = useState<InvitationStats | null>(null);
+  const [invitations, setInvitations] = useState<Invitation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [eventTypeFilter, setEventTypeFilter] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const loadData = useCallback(async () => {
+    try {
+      setIsRefreshing(true);
+      const [statsData, invitationsData] = await Promise.all([
+        fetchStats().catch(() => null),
+        fetchInvitations({ search, eventType: eventTypeFilter }),
+      ]);
+      setStats(statsData);
+      setInvitations(invitationsData);
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error('Failed to load dashboard data:', err);
+    } finally {
+      setLoading(false);
+      setIsRefreshing(false);
+    }
+  }, [search, eventTypeFilter]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleCreate = async (payload: CreateInvitationInput) => {
+    await createInvitation(payload);
+    await loadData();
+  };
+
+  const handleDelete = async (id: string) => {
+    await deleteInvitation(id);
+    await loadData();
+  };
+
+  return (
+    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1.5rem' }}>
+      {/* Top Header */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: '2rem',
+          flexWrap: 'wrap',
+          gap: '1rem',
+        }}
+      >
+        <div>
+          <h1 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#0f172a' }}>
+            Hafsha & Zeeshan &bull; Wedding Admin
+          </h1>
+          <p style={{ color: '#64748b', fontSize: '0.9rem' }}>
+            Guest list tracking, unique invitation tokens, and Baraat / Walima analytics
+          </p>
+        </div>
+
+        <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <button
+            onClick={() => downloadExportCsv()}
+            style={{
+              padding: '0.6rem 1rem',
+              backgroundColor: '#fff',
+              border: '1px solid #cbd5e1',
+              color: '#334155',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontWeight: 500,
+            }}
+          >
+            <Download size={16} />
+            Export CSV
+          </button>
+
+          <button
+            onClick={() => setIsModalOpen(true)}
+            style={{
+              padding: '0.6rem 1.25rem',
+              backgroundColor: '#1e293b',
+              border: 'none',
+              color: '#fff',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontWeight: 600,
+            }}
+          >
+            <Plus size={16} />
+            New Invitation
+          </button>
+        </div>
+      </div>
+
+      {/* Summary Cards */}
+      <StatsCards stats={stats} />
+
+      {/* Search and Filters Bar */}
+      <div
+        style={{
+          backgroundColor: '#fff',
+          padding: '1rem',
+          borderRadius: '8px',
+          border: '1px solid #e2e8f0',
+          marginBottom: '1rem',
+          display: 'flex',
+          gap: '1rem',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{ position: 'relative', flex: 1, minWidth: '240px' }}>
+          <Search
+            size={18}
+            color="#94a3b8"
+            style={{
+              position: 'absolute',
+              left: '10px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+            }}
+          />
+          <input
+            type="text"
+            placeholder="Search by guest name..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            style={{
+              width: '100%',
+              padding: '0.5rem 0.75rem 0.5rem 2.25rem',
+              borderRadius: '6px',
+              border: '1px solid #cbd5e1',
+            }}
+          />
+        </div>
+
+        <select
+          value={eventTypeFilter}
+          onChange={(e) => setEventTypeFilter(e.target.value)}
+          style={{
+            padding: '0.5rem 0.75rem',
+            borderRadius: '6px',
+            border: '1px solid #cbd5e1',
+            backgroundColor: '#fff',
+            color: '#334155',
+          }}
+        >
+          <option value="">All Events (Baraat & Walima)</option>
+          <option value="baraat">Baraat Only</option>
+          <option value="walima">Walima Only</option>
+        </select>
+
+        <button
+          onClick={() => loadData()}
+          disabled={isRefreshing}
+          title="Refresh List"
+          style={{
+            padding: '0.5rem 0.75rem',
+            border: '1px solid #cbd5e1',
+            backgroundColor: '#fff',
+            color: '#475569',
+            display: 'inline-flex',
+            alignItems: 'center',
+          }}
+        >
+          <RefreshCw size={16} className={isRefreshing ? 'animate-spin' : ''} />
+        </button>
+      </div>
+
+      {/* Invitations Table */}
+      {loading ? (
+        <div style={{ textAlign: 'center', padding: '3rem', color: '#64748b' }}>
+          Loading wedding invitations...
+        </div>
+      ) : (
+        <InvitationTable invitations={invitations} onDelete={handleDelete} />
+      )}
+
+      {/* Create Modal */}
+      <CreateModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSubmit={handleCreate}
+      />
+    </div>
+  );
+}

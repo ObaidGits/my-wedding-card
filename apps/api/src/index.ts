@@ -1,0 +1,31 @@
+import { serve } from '@hono/node-server';
+import { createApp } from './app';
+import { runMigrations } from './db/migrate';
+import dotenv from 'dotenv';
+import path from 'path';
+
+// Load root or local .env
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+dotenv.config();
+
+const port = Number(process.env.PORT) || 3001;
+const host = process.env.API_HOST || '0.0.0.0';
+
+// Ensure database schema is migrated
+try {
+  runMigrations();
+} catch (err) {
+  // eslint-disable-next-line no-console
+  console.error('Failed to run database migrations:', err);
+}
+
+const app = createApp();
+
+// eslint-disable-next-line no-console
+console.info(`Starting Wedding API server on http://${host}:${port}`);
+
+serve({
+  fetch: app.fetch,
+  port,
+  hostname: host,
+});

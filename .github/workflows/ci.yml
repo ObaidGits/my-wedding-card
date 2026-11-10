@@ -1,0 +1,43 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Lint, Typecheck, and Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.11.2
+
+      - name: Install Dependencies
+        run: pnpm install
+
+      - name: Typecheck Workspaces
+        run: pnpm typecheck
+
+      - name: Lint Codebase
+        run: pnpm lint
+
+      - name: Prettier Format Check
+        run: pnpm format:check
+
+      - name: Run Unit & API Tests
+        run: pnpm test
+
+      - name: Build Web Applications
+        run: pnpm build
