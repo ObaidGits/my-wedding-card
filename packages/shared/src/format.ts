@@ -40,3 +40,51 @@ export function formatFriendlyDate(isoString: string): string {
     return isoString;
   }
 }
+
+/**
+ * Formats personalized greeting based on style.
+ */
+export function formatPersonalizedGreeting(
+  guestName: string,
+  style: 'formal_family' | 'formal_individual' | 'cordial' = 'formal_family',
+): string {
+  const clean = sanitizeInput(guestName);
+  if (!clean) {
+    return style === 'formal_family' ? 'Honoured Guest & Family' : 'Honoured Guest';
+  }
+
+  const titlePrefixRegex = /^(Mr\.|Mrs\.|Ms\.|Miss|Dr\.|Prof\.|Janab|Md\.|Md|Syed|Syeda)/i;
+
+  switch (style) {
+    case 'formal_family': {
+      if (titlePrefixRegex.test(clean)) {
+        return clean.toLowerCase().includes('family') ? clean : `${clean} & Family`;
+      }
+      return clean.toLowerCase().includes('family') ? clean : `Mr. ${clean} & Family`;
+    }
+    case 'formal_individual': {
+      if (titlePrefixRegex.test(clean)) {
+        return clean;
+      }
+      return `Mr. ${clean}`;
+    }
+    case 'cordial':
+    default:
+      return clean;
+  }
+}
+
+/**
+ * Formats warm website greeting for guest landing screen.
+ * Example: 'MD Faizan' -> 'Dear MD Faizan'
+ */
+export function formatWebGreeting(guestName: string): string {
+  const clean = sanitizeInput(guestName);
+  if (!clean) {
+    return 'Dear Guest';
+  }
+  if (/^dear\s+/i.test(clean)) {
+    return clean;
+  }
+  return `Dear ${clean}`;
+}

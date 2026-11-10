@@ -1,9 +1,16 @@
 import { Hono } from 'hono';
 import { db, getDatabase } from '../db/client';
-import { invitations, invitationActivities, pairingCodes, devices } from '../db/schema';
+import {
+  invitations,
+  invitationActivities,
+  pairingCodes,
+  devices,
+  weddingSettingsHistory,
+} from '../db/schema';
 import { eq, like, desc, and, sql } from 'drizzle-orm';
 import { createInvitationSchema, InvitationStats, DeviceView } from '@wedding/contracts';
 import { generateSecureToken, generatePairingCode } from '@wedding/shared';
+import { getCurrentSettings, updateSettings, resetSettingsToDefault } from '../services/settings';
 import crypto from 'crypto';
 
 export const adminRouter = new Hono();
@@ -319,5 +326,75 @@ adminRouter.post('/devices/:id/revoke', async (c) => {
       status: 'revoked',
       revokedAt: now,
     },
+  });
+});
+
+// -------------------------------------------------------------
+// Wedding Settings Management Endpoints (Single Source of Truth)
+// -------------------------------------------------------------
+
+// Retrieve current wedding configuration
+adminRouter.get('/settings', async (c) => {
+  const { settings, version } = await getCurrentSettings();
+  return c.json({
+    success: true,
+    data: {
+      settings,
+      version,
+    },
+  });
+});
+
+// Update wedding configuration
+adminRouter.put('/settings', async (c) => {
+  try {
+    const body = await c.req.json();
+    const adminUser = c.req.header('x-admin-user') || 'admin';
+    const result = await updateSettings(body, adminUser);
+
+    return c.json({
+      success: true,
+      data: result,
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Failed to update wedding settings';
+    return c.json(
+      {
+        success: false,
+        error: { code: 'VALIDATION_ERROR', message },
+      },
+      400,
+    );
+  }
+});
+
+// Reset configuration to seeded default
+adminRouter.post('/settings/reset', async (c) => {
+  const adminUser = c.req.header('x-admin-user') || 'admin_reset';
+  const result = await resetSettingsToDefault(adminUser);
+  return c.json({
+    success: true,
+    data: result,
+  });
+});
+
+// Settings modification audit history
+adminRouter.get('/settings/history', async (c) => {
+  const history = await db
+    .select()
+    .from(weddingSettingsHistory)
+    .orderBy(desc(weddingSettingsHistory.version))
+    .limit(20)
+    .all();
+
+  return c.json({
+    success: true,
+    data: history.map((h) => ({
+      id: h.id,
+      version: h.version,
+      changedBy: h.changedBy,
+      createdAt: h.createdAt,
+      settings: JSON.parse(h.data),
+    })),
   });
 });

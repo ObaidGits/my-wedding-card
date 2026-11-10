@@ -71,3 +71,24 @@ export const invitationActivities = sqliteTable(
     index('idx_activities_activity_type').on(table.activityType),
   ],
 );
+
+export const weddingSettings = sqliteTable('wedding_settings', {
+  id: text('id').primaryKey(), // 'default' singleton
+  version: integer('version').notNull().default(1),
+  data: text('data').notNull(), // JSON stringified WeddingSettings
+  updatedBy: text('updated_by'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const weddingSettingsHistory = sqliteTable(
+  'wedding_settings_history',
+  {
+    id: text('id').primaryKey(),
+    version: integer('version').notNull(),
+    data: text('data').notNull(),
+    changedBy: text('changed_by'),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => [index('idx_settings_history_version').on(table.version)],
+);

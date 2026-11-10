@@ -65,6 +65,16 @@ export function createApp() {
   app.route('/api/invitations', invitationsRouter);
   app.route('/api/admin', adminRouter);
 
+  // Public Wedding Settings
+  app.get('/api/settings/public', async (c) => {
+    const { getCurrentSettings, toPublicSettings } = await import('./services/settings');
+    const { settings } = await getCurrentSettings();
+    return c.json({
+      success: true,
+      data: toPublicSettings(settings),
+    });
+  });
+
   // Root Welcome
   app.get('/', (c) => {
     return c.json({

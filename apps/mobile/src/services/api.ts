@@ -3,6 +3,7 @@ import {
   PairDeviceInput,
   PairDeviceResponse,
   Invitation,
+  PublicWeddingSettings,
 } from '@wedding/contracts';
 
 export class MobileApiError extends Error {
@@ -52,6 +53,21 @@ export async function verifyDevice(serverUrl: string, deviceToken: string): Prom
   } catch {
     return false;
   }
+}
+
+export async function fetchPublicWeddingSettings(
+  serverUrl: string,
+): Promise<PublicWeddingSettings | null> {
+  try {
+    const res = await fetch(`${serverUrl}/api/settings/public`);
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.success) {
+      return data.data;
+    }
+  } catch {
+    // Non-blocking fallback for offline situations
+  }
+  return null;
 }
 
 export async function createMobileInvitation(

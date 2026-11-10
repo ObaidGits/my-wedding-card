@@ -1,4 +1,4 @@
-import { InvitationPublicView } from '@wedding/contracts';
+import { InvitationPublicView, PublicWeddingSettings } from '@wedding/contracts';
 
 const API_BASE = '/api';
 
@@ -8,6 +8,17 @@ export async function fetchInvitation(token: string): Promise<InvitationPublicVi
 
   if (!res.ok || !data.success) {
     throw new Error(data.error?.message || 'Failed to load invitation');
+  }
+
+  return data.data;
+}
+
+export async function fetchPublicSettings(): Promise<PublicWeddingSettings> {
+  const res = await fetch(`${API_BASE}/settings/public`);
+  const data = await res.json();
+
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to load public settings');
   }
 
   return data.data;

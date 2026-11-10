@@ -4,6 +4,7 @@ import {
   CreateInvitationInput,
   DeviceView,
   PairingCodeView,
+  WeddingSettings,
 } from '@wedding/contracts';
 
 const API_BASE = '/api/admin';
@@ -125,4 +126,67 @@ export async function revokeDevice(deviceId: string): Promise<void> {
   if (!res.ok || !data.success) {
     throw new Error(data.error?.message || 'Failed to revoke device');
   }
+}
+
+// -------------------------------------------------------------
+// Wedding Settings Management API
+// -------------------------------------------------------------
+
+export async function fetchWeddingSettings(): Promise<{
+  settings: WeddingSettings;
+  version: number;
+}> {
+  const res = await fetch(`${API_BASE}/settings`, { headers: getHeaders() });
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to fetch wedding settings');
+  }
+  return data.data;
+}
+
+export async function updateWeddingSettings(
+  settings: WeddingSettings,
+): Promise<{ settings: WeddingSettings; version: number }> {
+  const res = await fetch(`${API_BASE}/settings`, {
+    method: 'PUT',
+    headers: getHeaders(),
+    body: JSON.stringify(settings),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to update wedding settings');
+  }
+  return data.data;
+}
+
+export async function resetWeddingSettings(): Promise<{
+  settings: WeddingSettings;
+  version: number;
+}> {
+  const res = await fetch(`${API_BASE}/settings/reset`, {
+    method: 'POST',
+    headers: getHeaders(),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to reset wedding settings');
+  }
+  return data.data;
+}
+
+export async function fetchSettingsHistory(): Promise<
+  Array<{
+    id: string;
+    version: number;
+    changedBy: string;
+    createdAt: string;
+    settings: WeddingSettings;
+  }>
+> {
+  const res = await fetch(`${API_BASE}/settings/history`, { headers: getHeaders() });
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to fetch settings history');
+  }
+  return data.data;
 }

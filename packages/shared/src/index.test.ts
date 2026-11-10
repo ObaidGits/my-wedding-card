@@ -6,7 +6,12 @@ import {
   generateDeviceToken,
 } from './token';
 import { buildInvitationUrl, buildShareMessage } from './url';
-import { formatEventTitle, sanitizeInput } from './format';
+import {
+  formatEventTitle,
+  sanitizeInput,
+  formatPersonalizedGreeting,
+  formatWebGreeting,
+} from './format';
 
 describe('Shared Utilities', () => {
   describe('Token Generation & Validation', () => {
@@ -76,6 +81,33 @@ describe('Shared Utilities', () => {
 
     it('sanitizes dangerous characters', () => {
       expect(sanitizeInput('<script>alert(1)</script> Uncle')).toBe('scriptalert(1)/script Uncle');
+    });
+
+    it('formats personalized greetings according to style preferences', () => {
+      expect(formatPersonalizedGreeting('MD Faizan', 'formal_family')).toBe('MD Faizan & Family');
+      expect(formatPersonalizedGreeting('Tariq Anwar', 'formal_family')).toBe(
+        'Mr. Tariq Anwar & Family',
+      );
+      expect(formatPersonalizedGreeting('Tariq Anwar and Family', 'formal_family')).toBe(
+        'Tariq Anwar and Family',
+      );
+      expect(formatPersonalizedGreeting('Tariq Anwar', 'formal_individual')).toBe(
+        'Mr. Tariq Anwar',
+      );
+      expect(formatPersonalizedGreeting('Tariq Anwar', 'cordial')).toBe('Tariq Anwar');
+      // Edge cases: female honorifics, empty string, already formatted titles
+      expect(formatPersonalizedGreeting('Ms. Aisha', 'formal_individual')).toBe('Ms. Aisha');
+      expect(formatPersonalizedGreeting('Mrs. Amina', 'formal_family')).toBe('Mrs. Amina & Family');
+      expect(formatPersonalizedGreeting('', 'formal_family')).toBe('Honoured Guest & Family');
+      expect(formatPersonalizedGreeting('   ', 'formal_individual')).toBe('Honoured Guest');
+    });
+
+    it('formats warm web greeting for guest landing screen', () => {
+      expect(formatWebGreeting('MD Faizan')).toBe('Dear MD Faizan');
+      expect(formatWebGreeting('Uncle Tariq')).toBe('Dear Uncle Tariq');
+      expect(formatWebGreeting('Dear Farhan')).toBe('Dear Farhan');
+      expect(formatWebGreeting('')).toBe('Dear Guest');
+      expect(formatWebGreeting('   ')).toBe('Dear Guest');
     });
   });
 });

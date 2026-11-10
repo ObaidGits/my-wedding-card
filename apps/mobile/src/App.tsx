@@ -23,13 +23,20 @@ import {
   saveServerUrl,
   DeviceCredentials,
 } from './services/storage';
-import { pairDevice, recordShareSheetOpened, MobileApiError } from './services/api';
+import {
+  pairDevice,
+  recordShareSheetOpened,
+  MobileApiError,
+  fetchPublicWeddingSettings,
+} from './services/api';
 import { createLocalDraft, syncOutboxItem, OutboxItem, getOutboxItems } from './services/outbox';
 
 export default function App() {
   const [credentials, setCredentials] = useState<DeviceCredentials | null>(null);
   const [serverUrl, setServerUrlState] = useState<string>('http://localhost:3001');
   const [initialLoading, setInitialLoading] = useState(true);
+  const [weddingTitle, setWeddingTitle] = useState('Hafsha & Zeeshan');
+  const [walimaDisplayLabel, setWalimaDisplayLabel] = useState('Walima');
 
   // Pairing State
   const [pairingCode, setPairingCode] = useState('');
@@ -51,7 +58,7 @@ export default function App() {
     message?: string;
   } | null>(null);
 
-  // Initialize storage
+  // Initialize storage & dynamic settings
   useEffect(() => {
     async function init() {
       try {
@@ -59,6 +66,13 @@ export default function App() {
         setCredentials(creds);
         setServerUrlState(url);
         setCustomServerUrl(url);
+
+        fetchPublicWeddingSettings(url).then((s) => {
+          if (s) {
+            if (s.couple?.coupleDisplayName) setWeddingTitle(s.couple.coupleDisplayName);
+            if (s.walima?.displayLabel) setWalimaDisplayLabel(s.walima.displayLabel);
+          }
+        });
       } finally {
         setInitialLoading(false);
       }
@@ -151,7 +165,15 @@ export default function App() {
       setActiveItem({ ...synced });
     } catch (err: unknown) {
       if (err instanceof MobileApiError && err.code === 'DUPLICATE_INVITATION') {
-        setDuplicateWarning(err.details);
+        setDuplicateWarning(
+          err.details as {
+            id?: string;
+            token?: string;
+            guestName?: string;
+            eventType?: string;
+            message?: string;
+          },
+        );
       }
       // Re-read draft from outbox to update status
       const updated = getOutboxItems().find((i) => i.localId === draft.localId);
@@ -250,7 +272,7 @@ export default function App() {
         >
           <View style={styles.header}>
             <Text style={styles.headerArabic}>بِسْمِ اللَّهِ</Text>
-            <Text style={styles.headerTitle}>Hafsha & Zeeshan</Text>
+            <Text style={styles.headerTitle}>{weddingTitle}</Text>
             <Text style={styles.headerSubtitle}>Parent Device Activation</Text>
           </View>
 
@@ -341,7 +363,7 @@ export default function App() {
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerArabic}>بِسْمِ اللَّهِ</Text>
-          <Text style={styles.headerTitle}>Hafsha & Zeeshan</Text>
+          <Text style={styles.headerTitle}>{weddingTitle}</Text>
           <Text style={styles.headerSubtitle}>Wedding Invitation Generator</Text>
         </View>
 
@@ -389,7 +411,7 @@ export default function App() {
                   eventType === 'walima' && styles.eventButtonTextActive,
                 ]}
               >
-                Walima
+                {walimaDisplayLabel}
               </Text>
             </TouchableOpacity>
           </View>

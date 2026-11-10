@@ -1,4 +1,6 @@
 import { getDatabase } from './client';
+import { DEFAULT_WEDDING_SETTINGS } from '@wedding/contracts';
+import crypto from 'crypto';
 
 export function runMigrations(customDb?: ReturnType<typeof getDatabase>) {
   const db = customDb || getDatabase();
@@ -59,6 +61,25 @@ export function runMigrations(customDb?: ReturnType<typeof getDatabase>) {
 
     CREATE INDEX IF NOT EXISTS idx_activities_invitation_id ON invitation_activities(invitation_id);
     CREATE INDEX IF NOT EXISTS idx_activities_activity_type ON invitation_activities(activity_type);
+
+    CREATE TABLE IF NOT EXISTS wedding_settings (
+      id TEXT PRIMARY KEY,
+      version INTEGER NOT NULL DEFAULT 1,
+      data TEXT NOT NULL,
+      updated_by TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS wedding_settings_history (
+      id TEXT PRIMARY KEY,
+      version INTEGER NOT NULL,
+      data TEXT NOT NULL,
+      changed_by TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_settings_history_version ON wedding_settings_history(version);
   `);
 
   // Safe additive check for device_id column on existing databases
@@ -68,6 +89,27 @@ export function runMigrations(customDb?: ReturnType<typeof getDatabase>) {
     db.exec(
       'ALTER TABLE invitations ADD COLUMN device_id TEXT REFERENCES devices(id) ON DELETE SET NULL;',
     );
+  }
+
+  // Seed default wedding settings if none exist
+  const existingSettings = db
+    .prepare('SELECT id FROM wedding_settings WHERE id = ?')
+    .get('default');
+  if (!existingSettings) {
+    const now = new Date().toISOString();
+    db.prepare(
+      `
+      INSERT INTO wedding_settings (id, version, data, updated_by, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `,
+    ).run('default', 1, JSON.stringify(DEFAULT_WEDDING_SETTINGS), 'system_seed', now, now);
+
+    db.prepare(
+      `
+      INSERT INTO wedding_settings_history (id, version, data, changed_by, created_at)
+      VALUES (?, ?, ?, ?, ?)
+    `,
+    ).run(crypto.randomUUID(), 1, JSON.stringify(DEFAULT_WEDDING_SETTINGS), 'system_seed', now);
   }
 
   return true;

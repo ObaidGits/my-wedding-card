@@ -4,6 +4,7 @@ import { invitations, invitationActivities } from '../db/schema';
 import { eq, sql } from 'drizzle-orm';
 import { isValidToken } from '@wedding/shared';
 import { InvitationPublicView, InvitationStatus } from '@wedding/contracts';
+import { getCurrentSettings, resolveEventDetails, toPublicSettings } from '../services/settings';
 import crypto from 'crypto';
 
 export const invitationsRouter = new Hono();
@@ -103,16 +104,24 @@ invitationsRouter.get('/:token', async (c) => {
     })();
   }
 
+  const { settings } = await getCurrentSettings();
+  const { eventTitle, coupleNames, personalizedGreeting, webGreeting, eventDetails } =
+    resolveEventDetails(result.eventType as 'baraat' | 'walima', settings, result.guestName);
+
   const publicData: InvitationPublicView = {
     token: result.token,
     guestName: result.guestName,
+    personalizedGreeting,
+    webGreeting,
     eventType: result.eventType as 'baraat' | 'walima',
-    eventTitle: result.eventType === 'baraat' ? 'Baraat Celebration' : 'Walima Reception',
-    coupleNames: 'Hafsha & Zeeshan',
+    eventTitle,
+    coupleNames,
     status: newStatus as InvitationStatus,
     viewCount: newViewCount,
     downloadCount: result.downloadCount,
     createdAt: result.createdAt,
+    eventDetails,
+    settings: toPublicSettings(settings),
   };
 
   return c.json({
