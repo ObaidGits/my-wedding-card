@@ -271,7 +271,7 @@ export default function App() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.header}>
-            <Text style={styles.headerArabic}>بِسْمِ اللَّهِ</Text>
+            <Text style={styles.headerEmblem}>H ❦ Z</Text>
             <Text style={styles.headerTitle}>{weddingTitle}</Text>
             <Text style={styles.headerSubtitle}>Parent Device Activation</Text>
           </View>
@@ -362,7 +362,7 @@ export default function App() {
 
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerArabic}>بِسْمِ اللَّهِ</Text>
+          <Text style={styles.headerEmblem}>H ❦ Z</Text>
           <Text style={styles.headerTitle}>{weddingTitle}</Text>
           <Text style={styles.headerSubtitle}>Wedding Invitation Generator</Text>
         </View>
@@ -588,9 +588,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginVertical: 14,
   },
-  headerArabic: {
-    fontSize: 20,
+  headerEmblem: {
+    fontSize: 16,
     color: '#C5A059',
+    letterSpacing: 2,
+    fontWeight: '700',
     marginBottom: 4,
   },
   headerTitle: {

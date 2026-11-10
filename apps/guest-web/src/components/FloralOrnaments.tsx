@@ -244,3 +244,41 @@ export const BotanicalFloralHeader: React.FC<{ color?: string; leafColor?: strin
     <circle cx="295" cy="13" r="2" fill={color} opacity="0.8" />
   </svg>
 );
+
+// Kinetic Arched Golden Border that animates stroke drawing on card opening
+export const KineticArchedBorder: React.FC<{ color?: string }> = ({ color = '#C5A059' }) => (
+  <svg
+    style={{
+      position: 'absolute',
+      inset: '6px',
+      width: 'calc(100% - 12px)',
+      height: 'calc(100% - 12px)',
+      pointerEvents: 'none',
+      zIndex: 2,
+    }}
+    viewBox="0 0 400 650"
+    preserveAspectRatio="none"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    {/* Outer Arched Golden Kinetic Stroke */}
+    <path
+      d="M 16 190 A 184 184 0 0 1 384 190 L 384 634 A 14 14 0 0 1 370 648 L 30 648 A 14 14 0 0 1 16 634 Z"
+      stroke={color}
+      strokeWidth="1.6"
+      vectorEffect="non-scaling-stroke"
+      className="kinetic-stroke"
+      opacity="0.85"
+    />
+    {/* Inner Delicate Inset Hairline Stroke */}
+    <path
+      d="M 24 190 A 176 176 0 0 1 376 190 L 376 626 A 10 10 0 0 1 366 636 L 34 636 A 10 10 0 0 1 24 626 Z"
+      stroke={color}
+      strokeWidth="0.8"
+      strokeDasharray="4 2"
+      vectorEffect="non-scaling-stroke"
+      className="kinetic-stroke"
+      opacity="0.55"
+    />
+  </svg>
+);

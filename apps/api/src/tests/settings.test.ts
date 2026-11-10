@@ -29,9 +29,9 @@ describe('Wedding Settings & Single Source of Truth Tests', () => {
     const body = (await res.json()) as any;
     expect(body.success).toBe(true);
     expect(body.data.isDemo).toBe(true);
-    expect(body.data.couple.coupleDisplayName).toBe('Groom & Bride');
-    expect(body.data.baraat.hallName).toBe('Sample Wedding Hall');
-    expect(body.data.walima.hallName).toBe('Sample Banquet Garden');
+    expect(body.data.couple.coupleDisplayName).toBe('Hafsha & Zeeshan');
+    expect(body.data.baraat.hallName).toBe('The Grand Imperial Ballroom');
+    expect(body.data.walima.hallName).toBe('Royal Orchid Gardens');
   });
 
   it('GET /api/admin/settings returns the complete wedding settings and version', async () => {
@@ -41,7 +41,7 @@ describe('Wedding Settings & Single Source of Truth Tests', () => {
     const body = (await res.json()) as any;
     expect(body.success).toBe(true);
     expect(body.data.version).toBe(1);
-    expect(body.data.settings.couple.groomFullName).toBe('Groom Name');
+    expect(body.data.settings.couple.groomFullName).toBe('Zeeshan Khan');
   });
 
   it('PUT /api/admin/settings updates settings, increments version, and stores audit history', async () => {
@@ -108,8 +108,8 @@ describe('Wedding Settings & Single Source of Truth Tests', () => {
     const guestRes1 = await app.request(`/api/invitations/${token}`);
     expect(guestRes1.status).toBe(200);
     const guestData1 = ((await guestRes1.json()) as any).data;
-    expect(guestData1.coupleNames).toBe('Groom & Bride');
-    expect(guestData1.eventDetails.hallName).toBe('Sample Wedding Hall');
+    expect(guestData1.coupleNames).toBe('Hafsha & Zeeshan');
+    expect(guestData1.eventDetails.hallName).toBe('The Grand Imperial Ballroom');
     expect(guestData1.personalizedGreeting).toBe('Dr. Tariq Anwar & Family');
     expect(guestData1.webGreeting).toBe('Dear Dr. Tariq Anwar');
 
@@ -118,7 +118,7 @@ describe('Wedding Settings & Single Source of Truth Tests', () => {
       ...DEFAULT_WEDDING_SETTINGS,
       couple: {
         ...DEFAULT_WEDDING_SETTINGS.couple,
-        coupleDisplayName: 'Hafsha & Zeeshan',
+        coupleDisplayName: 'Hafsha Weds Zeeshan',
       },
       baraat: {
         ...DEFAULT_WEDDING_SETTINGS.baraat,
@@ -142,7 +142,7 @@ describe('Wedding Settings & Single Source of Truth Tests', () => {
     const guestRes2 = await app.request(`/api/invitations/${token}`);
     expect(guestRes2.status).toBe(200);
     const guestData2 = ((await guestRes2.json()) as any).data;
-    expect(guestData2.coupleNames).toBe('Hafsha & Zeeshan');
+    expect(guestData2.coupleNames).toBe('Hafsha Weds Zeeshan');
     expect(guestData2.eventDetails.hallName).toBe('Gulshan Garden Banquet');
     expect(guestData2.personalizedGreeting).toBe('Dr. Tariq Anwar');
     expect(guestData2.webGreeting).toBe('Dear Dr. Tariq Anwar');
@@ -170,7 +170,7 @@ describe('Wedding Settings & Single Source of Truth Tests', () => {
     const resetRes = await app.request('/api/admin/settings/reset', { method: 'POST' });
     expect(resetRes.status).toBe(200);
     const resetBody = (await resetRes.json()) as any;
-    expect(resetBody.data.settings.couple.coupleDisplayName).toBe('Groom & Bride');
+    expect(resetBody.data.settings.couple.coupleDisplayName).toBe('Hafsha & Zeeshan');
     expect(resetBody.data.settings.isDemo).toBe(true);
   });
 });

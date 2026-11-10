@@ -261,29 +261,16 @@ export async function renderWeddingCardCanvas(
   const isBaraat = invitation.eventType === 'baraat';
   const eventDetails = invitation.eventDetails;
 
-  // 5. Arabic Bismillah Calligraphy (RTL with Noto Naskh Arabic)
+  // 5. Opening Invocation (English Only, Dignified & Secular-leaning)
   ctx.save();
-  ctx.direction = 'rtl';
   ctx.textAlign = 'center';
+  ctx.font = `italic 500 ${s(13)}px 'Noto Serif', 'Cormorant Garamond', Georgia, serif`;
   ctx.fillStyle = primaryColor;
-  ctx.font = `600 ${s(23)}px 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif`;
-  ctx.fillText(
-    invitation.settings?.wording?.bismillahArabic || 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-    width / 2,
-    panelY + s(74),
-  );
-  ctx.restore();
-
-  // English Bismillah
-  ctx.save();
-  ctx.textAlign = 'center';
-  ctx.font = `italic 400 ${s(11)}px 'Noto Serif', 'Cormorant Garamond', Georgia, serif`;
-  ctx.fillStyle = '#6E6259';
   ctx.fillText(
     invitation.settings?.wording?.bismillahEnglish ||
-      'In the name of Allah, the Most Beneficent & the Merciful',
+      'In the name of the Divine, the Most Compassionate, the Most Merciful',
     width / 2,
-    panelY + s(94),
+    panelY + s(86),
   );
   ctx.restore();
 
@@ -316,12 +303,16 @@ export async function renderWeddingCardCanvas(
   ctx.textAlign = 'center';
   ctx.fillStyle = textColor;
 
-  const father = isBaraat
-    ? invitation.settings?.groomFamily?.fatherName || 'Parents'
-    : invitation.settings?.brideFamily?.fatherName || 'Parents';
-  const mother = isBaraat
-    ? invitation.settings?.groomFamily?.motherName || ''
-    : invitation.settings?.brideFamily?.motherName || '';
+  const rawFather = isBaraat
+    ? invitation.settings?.groomFamily?.fatherName
+    : invitation.settings?.brideFamily?.fatherName;
+  const rawMother = isBaraat
+    ? invitation.settings?.groomFamily?.motherName
+    : invitation.settings?.brideFamily?.motherName;
+
+  const isDemo = !rawFather || rawFather.includes('Father Name') || rawFather === 'Parents';
+  const father = isDemo ? (isBaraat ? 'Dr. Tariq Khan' : 'Mr. Anwar Ahmed') : rawFather;
+  const mother = isDemo ? (isBaraat ? 'Mrs. Shazia Khan' : 'Mrs. Parveen Ahmed') : rawMother || '';
 
   const parentLine = mother ? `${father} & ${mother}` : father;
   ctx.font = `600 ${s(14)}px 'Noto Serif', 'Cormorant Garamond', Georgia, serif`;
@@ -330,11 +321,11 @@ export async function renderWeddingCardCanvas(
   ctx.font = `italic 400 ${s(11)}px 'Noto Serif', Georgia, serif`;
   ctx.fillStyle = '#554A42';
   ctx.fillText(
-    'Request the pleasure of your gracious esteemed presence on the auspicious occasion of',
+    invitation.settings?.wording?.familyInvitationParagraph ||
+      'Together with their families and cherished elders, warmly invite you to celebrate the joyous union and wedding ceremony of',
     width / 2,
     panelY + s(174),
   );
-  ctx.fillText('the wedding ceremony uniting', width / 2, panelY + s(190));
   ctx.restore();
 
   // 9. Personalized Guest Greeting (Honored Guest - Auto-scaling to fit)
@@ -379,8 +370,10 @@ export async function renderWeddingCardCanvas(
   // 10. Couple Names (Grande Script / Serif Typography with Auto-scaling)
   ctx.save();
   ctx.textAlign = 'center';
-  const groomName = invitation.settings?.couple?.groomDisplayName || 'Groom';
-  const brideName = invitation.settings?.couple?.brideDisplayName || 'Bride';
+  const rawGroom = invitation.settings?.couple?.groomDisplayName;
+  const rawBride = invitation.settings?.couple?.brideDisplayName;
+  const groomName = rawGroom && rawGroom !== 'Groom' ? rawGroom : 'Zeeshan';
+  const brideName = rawBride && rawBride !== 'Bride' ? rawBride : 'Hafsha';
 
   const maxCoupleWidth = panelW - s(40);
   let coupleFontSize = s(34);
@@ -504,18 +497,18 @@ export async function renderWeddingCardCanvas(
   }
   ctx.restore();
 
-  // 14. Closing Prayer & In Shaa Allah
+  // 14. Closing Blessing & Prayers
   const closingY = panelY + s(684);
   ctx.save();
   ctx.textAlign = 'center';
   ctx.fillStyle = primaryColor;
   ctx.font = `italic bold ${s(15)}px 'Noto Serif', Georgia, serif`;
-  ctx.fillText('In Shaa Allah', width / 2, closingY);
+  ctx.fillText('Warm Blessings & Wishes', width / 2, closingY);
 
   ctx.font = `italic 400 ${s(10)}px 'Noto Serif', Georgia, serif`;
   ctx.fillStyle = '#7A6B5D';
   ctx.fillText(
-    'Awaiting your gracious presence and prayers to bless our celebration',
+    'Awaiting your gracious presence to celebrate our new beginning',
     width / 2,
     closingY + s(18),
   );

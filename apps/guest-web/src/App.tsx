@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { InvitationPublicView, DEFAULT_WEDDING_SETTINGS } from '@wedding/contracts';
 import { fetchInvitation, fetchPublicSettings } from './services/api';
 import { InvitationCard } from './components/InvitationCard';
+import { RoyalEnvelope } from './components/RoyalEnvelope';
+import { GoldDustCanvas } from './components/GoldDustCanvas';
+import { AmbientAudioToggle } from './components/AmbientAudio';
 import { AlertCircle, Loader2 } from 'lucide-react';
 
 export function App() {
@@ -9,6 +12,7 @@ export function App() {
   const [invitation, setInvitation] = useState<InvitationPublicView | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isEnvelopeOpened, setIsEnvelopeOpened] = useState(false);
 
   // Extract token from path /invite/:token or query string ?token=xyz
   useEffect(() => {
@@ -45,7 +49,7 @@ export function App() {
           setInvitation(data);
           updateSocialMeta(
             `${data.eventTitle} | ${data.coupleNames}`,
-            `In Shaa Allah — Celebrating the auspicious wedding ceremony of ${data.coupleNames}.`,
+            `Together with their families, cordially invite you to celebrate the wedding union of ${data.coupleNames}.`,
           );
           setLoading(false);
         })
@@ -88,7 +92,7 @@ export function App() {
           setInvitation(previewInvitation);
           updateSocialMeta(
             `Wedding Invitation Preview | ${coupleNames}`,
-            `In Shaa Allah — Celebrating the wedding ceremony of ${coupleNames}.`,
+            `Together with their families, cordially invite you to celebrate the wedding union of ${coupleNames}.`,
           );
           setLoading(false);
         })
@@ -136,14 +140,17 @@ export function App() {
           setInvitation(fallbackInvitation);
           updateSocialMeta(
             `Wedding Invitation Preview | ${coupleNames}`,
-            `In Shaa Allah — Celebrating the wedding ceremony of ${coupleNames}.`,
+            `Together with their families, cordially invite you to celebrate the wedding union of ${coupleNames}.`,
           );
           setLoading(false);
         });
     }
   }, []);
 
-  const coupleDisplayName = invitation?.coupleNames || 'Wedding Celebration';
+  const coupleDisplayName =
+    invitation?.coupleNames && invitation.coupleNames !== 'Groom & Bride'
+      ? invitation.coupleNames
+      : 'Hafsha & Zeeshan';
 
   return (
     <div
@@ -152,56 +159,101 @@ export function App() {
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: '#FAF7F2',
+        position: 'relative',
       }}
     >
-      <header style={{ textAlign: 'center', padding: '1rem 0 0.5rem' }}>
-        <h3
+      {/* Living Atmosphere: Floating Gold Embers Particles */}
+      <GoldDustCanvas />
+
+      {/* Zero-Cost Ambient Royal Music Synthesizer */}
+      <AmbientAudioToggle />
+
+      {/* Royal Header */}
+      <header
+        style={{
+          textAlign: 'center',
+          padding: '1rem 3.5rem 0.5rem',
+          position: 'relative',
+          zIndex: 10,
+        }}
+      >
+        <div
           style={{
-            fontFamily: 'var(--font-serif)',
-            fontSize: '1.25rem',
-            letterSpacing: '2px',
-            color: '#C5A059',
+            fontFamily: "'Cinzel', serif",
+            fontSize: 'clamp(0.65rem, 2.8vw, 0.75rem)',
+            letterSpacing: 'clamp(1.5px, 0.6vw, 3px)',
+            color: '#D4AF37',
             textTransform: 'uppercase',
-            fontWeight: 600,
+            fontWeight: 700,
+            marginBottom: '0.2rem',
+          }}
+        >
+          ✦ Royal Wedding Celebration ✦
+        </div>
+        <h3
+          className="gold-foil-text"
+          style={{
+            fontFamily: "'Playfair Display', serif",
+            fontSize: 'clamp(1.15rem, 4.5vw, 1.6rem)',
+            letterSpacing: '1px',
+            fontWeight: 700,
+            fontStyle: 'italic',
           }}
         >
           {coupleDisplayName}
         </h3>
       </header>
 
-      <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      {/* Main Experience Body */}
+      <main
+        style={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          position: 'relative',
+          zIndex: 10,
+        }}
+      >
         {loading ? (
-          <div style={{ textAlign: 'center', color: '#C5A059', padding: '3rem' }}>
-            <Loader2 size={36} className="animate-spin" style={{ margin: '0 auto 1rem' }} />
-            <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.1rem' }}>
-              Loading your wedding invitation...
+          <div style={{ textAlign: 'center', color: '#D4AF37', padding: '3rem' }}>
+            <Loader2 size={38} className="animate-spin" style={{ margin: '0 auto 1rem' }} />
+            <p
+              style={{
+                fontFamily: "'Cinzel', serif",
+                fontSize: '1rem',
+                letterSpacing: '1px',
+                color: '#F7E8AA',
+              }}
+            >
+              Preparing your personalized royal invitation...
             </p>
           </div>
         ) : error ? (
           <div
             style={{
               maxWidth: '440px',
-              padding: '2rem',
-              backgroundColor: '#fff',
+              padding: '2.25rem 1.75rem',
+              backgroundColor: '#FFFDFB',
               borderRadius: '16px',
-              boxShadow: '0 8px 24px rgba(0,0,0,0.06)',
+              boxShadow: '0 12px 32px rgba(0,0,0,0.4)',
               textAlign: 'center',
-              border: '1px solid #EAE0D0',
+              border: '1.5px solid rgba(197, 160, 89, 0.4)',
             }}
           >
-            <AlertCircle size={40} color="#591B26" style={{ margin: '0 auto 1rem' }} />
+            <AlertCircle size={42} color="#591B26" style={{ margin: '0 auto 1rem' }} />
             <h3
               style={{
-                fontFamily: 'var(--font-serif)',
+                fontFamily: "'Playfair Display', serif",
                 color: '#591B26',
                 marginBottom: '0.5rem',
-                fontSize: '1.3rem',
+                fontSize: '1.35rem',
+                fontWeight: 700,
               }}
             >
               Invitation Not Found
             </h3>
-            <p style={{ color: '#666', fontSize: '0.9rem', lineHeight: 1.5 }}>
+            <p style={{ color: '#554A42', fontSize: '0.9rem', lineHeight: 1.55 }}>
               The personalized invitation link you followed may be invalid or has expired. Please
               verify the link provided by the host.
             </p>
@@ -212,33 +264,60 @@ export function App() {
               <div
                 style={{
                   textAlign: 'center',
-                  padding: '6px 14px',
-                  backgroundColor: '#EFE7DA',
-                  borderRadius: '20px',
-                  fontSize: '0.75rem',
-                  color: '#666',
-                  maxWidth: '380px',
-                  margin: '0 auto 0.75rem',
+                  padding: '7px 16px',
+                  backgroundColor: 'rgba(212, 175, 55, 0.12)',
+                  border: '1px solid rgba(212, 175, 55, 0.35)',
+                  borderRadius: '24px',
+                  fontSize: '0.78rem',
+                  fontFamily: "'Cinzel', serif",
+                  color: '#F7E8AA',
+                  maxWidth: '420px',
+                  margin: '0 auto 1rem',
+                  letterSpacing: '0.5px',
+                  backdropFilter: 'blur(6px)',
                 }}
               >
                 Template Preview Mode &bull; Open personalized link /invite/:token
               </div>
             )}
-            <InvitationCard invitation={invitation} />
+
+            {/* Stage 1: Interactive Royal Envelope Opening Ceremony */}
+            {!isEnvelopeOpened ? (
+              <RoyalEnvelope
+                invitation={invitation}
+                onOpen={() => setIsEnvelopeOpened(true)}
+                isOpened={false}
+              />
+            ) : (
+              /* Stage 2: Card Unveiled with Smooth Emergence & Replay Controls */
+              <div className="animate-card-emerge" style={{ width: '100%' }}>
+                <RoyalEnvelope
+                  invitation={invitation}
+                  onOpen={() => {}}
+                  isOpened={true}
+                  onReplay={() => setIsEnvelopeOpened(false)}
+                />
+                <InvitationCard invitation={invitation} />
+              </div>
+            )}
           </div>
         ) : null}
       </main>
 
+      {/* Royal Footer */}
       <footer
         style={{
           textAlign: 'center',
-          padding: '1.5rem',
-          fontSize: '0.8rem',
-          color: '#7A6B5D',
-          fontFamily: 'var(--font-serif)',
+          padding: '1.5rem 0.5rem',
+          fontSize: '0.82rem',
+          color: '#C5A059',
+          fontFamily: "'Cinzel', serif",
+          letterSpacing: '1px',
+          position: 'relative',
+          zIndex: 10,
         }}
       >
-        Wedding Celebration of {coupleDisplayName} &bull; In Shaa Allah &bull; With Prayers & Love
+        Wedding Celebration of {coupleDisplayName} &bull; With Blessings, Love & Prayers
       </footer>
     </div>
   );

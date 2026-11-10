@@ -1123,7 +1123,7 @@ export const WeddingSettingsModal: React.FC<WeddingSettingsModalProps> = ({
                             color: '#475569',
                           }}
                         >
-                          Bismillah Arabic Text
+                          Opening Arabic Text (Optional)
                         </label>
                         <input
                           type="text"
@@ -2543,17 +2543,19 @@ export const WeddingSettingsModal: React.FC<WeddingSettingsModalProps> = ({
                         >
                           {webPreviewStep === 'card' && (
                             <div>
-                              <div
-                                style={{
-                                  fontSize: '1.4rem',
-                                  fontFamily: "'Noto Naskh Arabic', 'Amiri', serif",
-                                  color: settings.design.primaryColor,
-                                  marginBottom: '4px',
-                                  direction: 'rtl',
-                                }}
-                              >
-                                {settings.wording.bismillahArabic}
-                              </div>
+                              {settings.wording.bismillahArabic ? (
+                                <div
+                                  style={{
+                                    fontSize: '1.4rem',
+                                    fontFamily: "'Noto Naskh Arabic', 'Amiri', serif",
+                                    color: settings.design.primaryColor,
+                                    marginBottom: '4px',
+                                    direction: 'rtl',
+                                  }}
+                                >
+                                  {settings.wording.bismillahArabic}
+                                </div>
+                              ) : null}
                               <div
                                 style={{
                                   fontSize: '0.75rem',
@@ -2674,7 +2676,7 @@ export const WeddingSettingsModal: React.FC<WeddingSettingsModalProps> = ({
                                   marginBottom: '6px',
                                 }}
                               >
-                                R.S.V.P. & In Shaa Allah
+                                R.S.V.P. & Warm Blessings
                               </div>
                               <div
                                 style={{ fontSize: '0.9rem', fontWeight: 600, color: '#1A1816' }}
@@ -2699,7 +2701,7 @@ export const WeddingSettingsModal: React.FC<WeddingSettingsModalProps> = ({
                                   marginTop: '12px',
                                 }}
                               >
-                                In Shaa Allah
+                                Warm Blessings & Wishes
                               </div>
                             </div>
                           )}
@@ -2720,17 +2722,19 @@ export const WeddingSettingsModal: React.FC<WeddingSettingsModalProps> = ({
                           margin: '0 auto',
                         }}
                       >
-                        <div
-                          style={{
-                            fontSize: '1.4rem',
-                            fontFamily: "'Noto Naskh Arabic', 'Amiri', serif",
-                            color: settings.design.primaryColor,
-                            marginBottom: '4px',
-                            direction: 'rtl',
-                          }}
-                        >
-                          {settings.wording.bismillahArabic}
-                        </div>
+                        {settings.wording.bismillahArabic ? (
+                          <div
+                            style={{
+                              fontSize: '1.4rem',
+                              fontFamily: "'Noto Naskh Arabic', 'Amiri', serif",
+                              color: settings.design.primaryColor,
+                              marginBottom: '4px',
+                              direction: 'rtl',
+                            }}
+                          >
+                            {settings.wording.bismillahArabic}
+                          </div>
+                        ) : null}
                         <div
                           style={{
                             fontSize: '0.8rem',
@@ -2815,17 +2819,19 @@ export const WeddingSettingsModal: React.FC<WeddingSettingsModalProps> = ({
                           margin: '0 auto',
                         }}
                       >
-                        <div
-                          style={{
-                            fontSize: '1.4rem',
-                            fontFamily: "'Noto Naskh Arabic', 'Amiri', serif",
-                            color: settings.design.primaryColor,
-                            marginBottom: '4px',
-                            direction: 'rtl',
-                          }}
-                        >
-                          {settings.wording.bismillahArabic}
-                        </div>
+                        {settings.wording.bismillahArabic ? (
+                          <div
+                            style={{
+                              fontSize: '1.4rem',
+                              fontFamily: "'Noto Naskh Arabic', 'Amiri', serif",
+                              color: settings.design.primaryColor,
+                              marginBottom: '4px',
+                              direction: 'rtl',
+                            }}
+                          >
+                            {settings.wording.bismillahArabic}
+                          </div>
+                        ) : null}
                         <div
                           style={{
                             fontSize: '0.8rem',

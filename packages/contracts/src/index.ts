@@ -109,28 +109,32 @@ export const familyInfoSchema = z.object({
 });
 
 export const wordingSchema = z.object({
-  bismillahArabic: z.string().trim().default('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'),
+  bismillahArabic: z.string().trim().default(''),
   bismillahEnglish: z
     .string()
     .trim()
-    .default('In the name of Allah, the Most Beneficent & the Merciful'),
+    .default('In the name of God, the Most Gracious, the Most Merciful'),
   familyInvitationParagraph: z
     .string()
     .trim()
     .default(
-      'Request the pleasure of your gracious esteemed presence on the auspicious occasion of the wedding ceremony uniting',
+      'Together with their families, cordially invite you to celebrate the joyous union and wedding ceremony of',
     ),
-  nikahWording: z.string().trim().default('Nikah Ceremony'),
+  nikahWording: z.string().trim().default('Wedding Ceremony & Solemnization'),
   coupleIntroduction: z.string().trim().default('Together with their families'),
   closingPrayer: z
     .string()
     .trim()
-    .default('In Shaa Allah\nAwaiting your gracious presence to bless the couple with your Du’as'),
+    .default(
+      'With the blessings of Almighty God\nAwaiting your gracious presence and heartfelt warm wishes to bless the couple',
+    ),
   quranicVerse: z
     .string()
     .trim()
     .optional()
-    .default('“And We created you in pairs” — Surah An-Naba (78:8)'),
+    .default(
+      '“And among His signs is that He created for you companions, and placed between you affection and mercy.” — Chapter 30, Verse 21',
+    ),
 });
 
 export const programmeItemSchema = z.object({
@@ -230,83 +234,84 @@ export interface ResolvedEventDetails {
 export const DEFAULT_WEDDING_SETTINGS: WeddingSettings = {
   isDemo: true,
   couple: {
-    groomFullName: 'Groom Name',
-    groomDisplayName: 'Groom',
-    brideFullName: 'Bride Name',
-    brideDisplayName: 'Bride',
-    coupleDisplayName: 'Groom & Bride',
-    weddingTitle: 'Wedding Celebration',
-    weddingTagline: 'In the Name of Allah, the Most Beneficent & the Merciful',
+    groomFullName: 'Zeeshan Khan',
+    groomDisplayName: 'Zeeshan',
+    brideFullName: 'Hafsha Khatoon',
+    brideDisplayName: 'Hafsha',
+    coupleDisplayName: 'Hafsha & Zeeshan',
+    weddingTitle: 'Wedding Celebration of Hafsha & Zeeshan',
+    weddingTagline: 'In the name of the Divine, the Most Compassionate, the Most Merciful',
   },
   groomFamily: {
-    fatherName: 'Mr. Father Name',
-    motherName: 'Mrs. Mother Name',
-    guardianNames: 'Guardians & Family',
-    familyIntroduction: 'Cordially invite you with warm hearts to join our joy',
+    fatherName: 'Dr. Tariq Khan',
+    motherName: 'Mrs. Shazia Khan',
+    guardianNames: 'Khan Family & Elders',
+    familyIntroduction: 'Cordially invite you with warm hearts to join our celebration',
     familyAddress: 'Kolkata, West Bengal',
-    contactDetails: '+91 ** **** ****',
+    contactDetails: '+91 98300 12345',
   },
   brideFamily: {
-    fatherName: 'Mr. Bride Father',
-    motherName: 'Mrs. Bride Mother',
-    guardianNames: 'Guardians & Family',
-    familyIntroduction: 'Cordially invite you with warm hearts to join our joy',
+    fatherName: 'Mr. Anwar Ahmed',
+    motherName: 'Mrs. Parveen Ahmed',
+    guardianNames: 'Ahmed Family & Elders',
+    familyIntroduction: 'Cordially invite you with warm hearts to join our celebration',
     familyAddress: 'Kolkata, West Bengal',
-    contactDetails: '+91 ** **** ****',
+    contactDetails: '+91 98300 67890',
   },
   wording: {
-    bismillahArabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-    bismillahEnglish: 'In the name of Allah, the Most Beneficent & the Merciful',
+    bismillahArabic: '',
+    bismillahEnglish: 'In the name of the Divine, the Most Compassionate, the Most Merciful',
     familyInvitationParagraph:
-      'Request the pleasure of your gracious esteemed presence on the auspicious occasion of the wedding ceremony uniting',
-    nikahWording: 'Nikah Ceremony',
+      'Together with their families and cherished elders, warmly invite you to celebrate the joyous union and wedding ceremony of',
+    nikahWording: 'Wedding Ceremony & Solemnization',
     coupleIntroduction: 'Together with their families',
     closingPrayer:
-      'In Shaa Allah\nAwaiting your gracious presence to bless the couple with your Du’as',
-    quranicVerse: '“And We created you in pairs” — Surah An-Naba (78:8)',
+      'With the blessings of Almighty God\nAwaiting your gracious presence and heartfelt warm wishes to bless the couple.',
+    quranicVerse:
+      '“And of His wonders is that He created for you companions, and placed between your hearts affection, warmth, and mercy.” — Chapter 30, Verse 21',
   },
   baraat: {
-    eventTitle: 'Baraat Ceremony',
-    displayLabel: 'Baraat',
+    eventTitle: 'Baraat Ceremony & Solemnization',
+    displayLabel: 'Baraat Ceremony',
     eventDate: '2026-12-24',
     eventDay: 'Thursday',
     time: '8:00 PM Onwards',
     programme: [
-      { time: '8:00 PM', title: 'Arrival of Guests & Welcome Dinner' },
-      { time: '9:00 PM', title: 'Arrival of Barat' },
-      { time: '9:30 PM', title: 'Nikah Ceremony' },
-      { time: '11:00 PM', title: 'Rukhsati & Du’a' },
+      { time: '8:00 PM', title: 'Arrival of Guests & Welcome Refreshments' },
+      { time: '9:00 PM', title: 'Grand Arrival of Baraat' },
+      { time: '9:30 PM', title: 'Wedding Ceremony & Vows' },
+      { time: '11:00 PM', title: 'Celebration Banquet & Warm Farewell' },
     ],
-    hallName: 'Sample Wedding Hall',
-    address: '123 Demo Garden Street, Park Area',
-    cityStatePin: 'Kolkata, West Bengal - 700001',
-    googleMapsUrl: 'https://maps.google.com/?q=Sample+Wedding+Hall+Kolkata',
-    rsvpContact: '+91 ** **** ****',
+    hallName: 'The Grand Imperial Ballroom',
+    address: 'Park Palace Grounds, 12 Park Avenue',
+    cityStatePin: 'Kolkata, West Bengal - 700016',
+    googleMapsUrl: 'https://maps.google.com/?q=Kolkata+West+Bengal',
+    rsvpContact: '+91 98300 12345',
   },
   walima: {
-    eventTitle: 'Dawat-e-Walima',
+    eventTitle: 'Wedding Reception (Walima)',
     displayLabel: 'Reception (Walima)',
     eventDate: '2026-12-26',
     eventDay: 'Saturday',
     time: '8:00 PM Onwards',
     programme: [
       { time: '8:00 PM', title: 'Reception of Honored Guests' },
-      { time: '8:30 PM', title: 'Dawat-e-Walima Dinner' },
-      { time: '10:00 PM', title: 'Blessings & Du’a' },
+      { time: '8:30 PM', title: 'Celebratory Banquet & Dinner' },
+      { time: '10:00 PM', title: 'Blessings, Felicitation & Warm Wishes' },
     ],
-    hallName: 'Sample Banquet Garden',
-    address: '456 Demo Avenue, City Centre',
-    cityStatePin: 'Kolkata, West Bengal - 700014',
-    googleMapsUrl: 'https://maps.google.com/?q=Sample+Banquet+Garden+Kolkata',
-    rsvpContact: '+91 ** **** ****',
+    hallName: 'Royal Orchid Gardens',
+    address: '78 Emerald Boulevard, Prince Anwar Shah Road',
+    cityStatePin: 'Kolkata, West Bengal - 700045',
+    googleMapsUrl: 'https://maps.google.com/?q=Kolkata+West+Bengal',
+    rsvpContact: '+91 98300 67890',
   },
   rsvp: {
-    groomContactName: 'Groom Family',
-    groomContactPhone: '+91 ** **** ****',
-    groomContactWhatsapp: '+91 ** **** ****',
-    brideContactName: 'Bride Family',
-    brideContactPhone: '+91 ** **** ****',
-    brideContactWhatsapp: '+91 ** **** ****',
+    groomContactName: 'Dr. Tariq Khan',
+    groomContactPhone: '+91 98300 12345',
+    groomContactWhatsapp: '+91 98300 12345',
+    brideContactName: 'Mr. Anwar Ahmed',
+    brideContactPhone: '+91 98300 67890',
+    brideContactWhatsapp: '+91 98300 67890',
     visibility: 'public',
     greetingStyle: 'formal_family',
   },
