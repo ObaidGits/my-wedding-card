@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
-import { db } from '../db/client';
-import { invitations } from '../db/schema';
-import { eq, like, desc } from 'drizzle-orm';
-import { createInvitationSchema, InvitationStats } from '@wedding/contracts';
-import { generateSecureToken } from '@wedding/shared';
+import { db, getDatabase } from '../db/client';
+import { invitations, invitationActivities, pairingCodes, devices } from '../db/schema';
+import { eq, like, desc, and, sql } from 'drizzle-orm';
+import { createInvitationSchema, InvitationStats, DeviceView } from '@wedding/contracts';
+import { generateSecureToken, generatePairingCode } from '@wedding/shared';
 import crypto from 'crypto';
 
 export const adminRouter = new Hono();
@@ -53,7 +53,7 @@ adminRouter.get('/invitations', async (c) => {
   });
 });
 
-// Create a new invitation
+// Create a new invitation (with duplicate check)
 adminRouter.post('/invitations', async (c) => {
   try {
     const body = await c.req.json();
@@ -74,6 +74,41 @@ adminRouter.post('/invitations', async (c) => {
     }
 
     const { guestName, eventType, maxGuests, notes } = parsed.data;
+    const cleanGuestName = guestName.trim();
+
+    // Check for duplicate invitation
+    const existing = await db
+      .select()
+      .from(invitations)
+      .where(
+        and(
+          sql`LOWER(${invitations.guestName}) = LOWER(${cleanGuestName})`,
+          eq(invitations.eventType, eventType),
+        ),
+      )
+      .get();
+
+    if (existing && !body.allowDuplicate) {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'DUPLICATE_INVITATION',
+            message: `An invitation for "${cleanGuestName}" (${eventType}) already exists.`,
+            existing: {
+              id: existing.id,
+              token: existing.token,
+              guestName: existing.guestName,
+              eventType: existing.eventType,
+              status: existing.status,
+              createdAt: existing.createdAt,
+            },
+          },
+        },
+        409,
+      );
+    }
+
     const now = new Date().toISOString();
     const token = generateSecureToken(12);
     const id = crypto.randomUUID();
@@ -81,7 +116,7 @@ adminRouter.post('/invitations', async (c) => {
     const newRecord = {
       id,
       token,
-      guestName,
+      guestName: cleanGuestName,
       eventType,
       maxGuests: maxGuests ?? 1,
       status: 'created',
@@ -89,11 +124,26 @@ adminRouter.post('/invitations', async (c) => {
       downloadCount: 0,
       lastViewedAt: null,
       notes: notes || null,
+      deviceId: null,
       createdAt: now,
       updatedAt: now,
     };
 
-    await db.insert(invitations).values(newRecord);
+    const sqliteDb = getDatabase();
+    sqliteDb.transaction(() => {
+      db.insert(invitations).values(newRecord).run();
+
+      db.insert(invitationActivities)
+        .values({
+          id: crypto.randomUUID(),
+          invitationId: id,
+          activityType: 'invitation_created',
+          userAgent: 'Admin Dashboard',
+          ipHash: null,
+          createdAt: now,
+        })
+        .run();
+    })();
 
     return c.json(
       {
@@ -189,5 +239,85 @@ adminRouter.delete('/invitations/:id', async (c) => {
   return c.json({
     success: true,
     data: { id, deleted: true },
+  });
+});
+
+// -------------------------------------------------------------
+// Device Management Endpoints
+// -------------------------------------------------------------
+
+// Generate a one-time pairing code for parents (expires in 15 minutes)
+adminRouter.post('/devices/pairing-code', async (c) => {
+  const code = generatePairingCode();
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + 15 * 60 * 1000).toISOString(); // 15 mins
+
+  await db.insert(pairingCodes).values({
+    id: crypto.randomUUID(),
+    code,
+    expiresAt,
+    usedAt: null,
+    createdAt: now.toISOString(),
+  });
+
+  return c.json({
+    success: true,
+    data: {
+      code,
+      expiresAt,
+    },
+  });
+});
+
+// List all paired devices
+adminRouter.get('/devices', async (c) => {
+  const allDevices = await db.select().from(devices).orderBy(desc(devices.createdAt)).all();
+
+  const formatted: DeviceView[] = allDevices.map((d) => ({
+    id: d.id,
+    name: d.name,
+    status: d.status as 'active' | 'revoked',
+    lastSeenAt: d.lastSeenAt,
+    createdAt: d.createdAt,
+    revokedAt: d.revokedAt,
+  }));
+
+  return c.json({
+    success: true,
+    data: formatted,
+  });
+});
+
+// Revoke a device's access immediately
+adminRouter.post('/devices/:id/revoke', async (c) => {
+  const id = c.req.param('id');
+  const device = await db.select().from(devices).where(eq(devices.id, id)).get();
+
+  if (!device) {
+    return c.json(
+      {
+        success: false,
+        error: { code: 'NOT_FOUND', message: 'Device not found.' },
+      },
+      404,
+    );
+  }
+
+  const now = new Date().toISOString();
+  await db
+    .update(devices)
+    .set({
+      status: 'revoked',
+      revokedAt: now,
+    })
+    .where(eq(devices.id, id));
+
+  return c.json({
+    success: true,
+    data: {
+      id,
+      status: 'revoked',
+      revokedAt: now,
+    },
   });
 });

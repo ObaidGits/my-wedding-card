@@ -1,4 +1,10 @@
-import { Invitation, InvitationStats, CreateInvitationInput } from '@wedding/contracts';
+import {
+  Invitation,
+  InvitationStats,
+  CreateInvitationInput,
+  DeviceView,
+  PairingCodeView,
+} from '@wedding/contracts';
 
 const API_BASE = '/api/admin';
 
@@ -85,4 +91,38 @@ export async function downloadExportCsv(): Promise<void> {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+export async function createPairingCode(): Promise<PairingCodeView> {
+  const res = await fetch(`${API_BASE}/devices/pairing-code`, {
+    method: 'POST',
+    headers: getHeaders(),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to generate pairing code');
+  }
+  return data.data;
+}
+
+export async function fetchDevices(): Promise<DeviceView[]> {
+  const res = await fetch(`${API_BASE}/devices`, {
+    headers: getHeaders(),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to fetch devices');
+  }
+  return data.data;
+}
+
+export async function revokeDevice(deviceId: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/devices/${deviceId}/revoke`, {
+    method: 'POST',
+    headers: getHeaders(),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to revoke device');
+  }
 }

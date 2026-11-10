@@ -48,3 +48,13 @@ By utilizing React Native's official `Share.share()` API:
 - WhatsApp appears natively at the top of recent chats.
 - Parents retain full visual confirmation before dispatching the invitation message.
 - Zero unofficial libraries are introduced.
+
+---
+
+## 5. Device Keystore & Credential Security
+
+- Device credentials (`deviceToken`) are stored securely using `expo-secure-store`.
+- On Android, `expo-secure-store` encrypts data using keys managed by the hardware-backed **Android Keystore system** (AES-256 GCM).
+- On iOS, credentials reside within the native **Keychain Services**.
+- The mobile application never stores master administrator credentials or `ADMIN_TOKEN_SECRET`.
+- If an authorized parent device is ever lost or replaced, an administrator can revoke the device instantly from the Admin Dashboard (`POST /api/admin/devices/:id/revoke`).

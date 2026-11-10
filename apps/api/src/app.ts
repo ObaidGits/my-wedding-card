@@ -4,6 +4,8 @@ import { logger } from 'hono/logger';
 import { healthRouter } from './routes/health';
 import { invitationsRouter } from './routes/invitations';
 import { adminRouter } from './routes/admin';
+import { authRouter } from './routes/auth';
+import { mobileRouter } from './routes/mobile';
 
 export function createApp() {
   const app = new Hono();
@@ -24,7 +26,7 @@ export function createApp() {
         return allowed[0] || 'http://localhost:5173';
       },
       allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-      allowHeaders: ['Content-Type', 'Authorization', 'x-admin-token'],
+      allowHeaders: ['Content-Type', 'Authorization', 'x-admin-token', 'x-device-token'],
       exposeHeaders: ['Content-Disposition'],
       credentials: true,
     });
@@ -58,6 +60,8 @@ export function createApp() {
 
   // Mount Routes
   app.route('/health', healthRouter);
+  app.route('/api/auth', authRouter);
+  app.route('/api/mobile', mobileRouter);
   app.route('/api/invitations', invitationsRouter);
   app.route('/api/admin', adminRouter);
 
@@ -69,6 +73,8 @@ export function createApp() {
       endpoints: {
         health: '/health',
         publicInvitation: '/api/invitations/:token',
+        devicePairing: '/api/auth/pair',
+        mobileInvitations: '/api/mobile/invitations',
         adminInvitations: '/api/admin/invitations',
         adminStats: '/api/admin/stats',
       },

@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Live SQLite Backup Script
-# Uses SQLite's online backup API (.backup) to guarantee clean snapshot without stopping the API
+# Prioritizes native better-sqlite3 runner (requires zero external system packages)
+# Falls back to system sqlite3 CLI if node/tsx is not present
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 DATA_DIR="${ROOT_DIR}/data"
@@ -18,23 +19,32 @@ if [ ! -f "${DB_FILE}" ]; then
   exit 1
 fi
 
-echo "[$(date)] Starting live backup of ${DB_FILE}..."
-
-# Safe online backup command
-sqlite3 "${DB_FILE}" ".backup '${BACKUP_FILE}'"
-
-# Verify backup integrity
-INTEGRITY=$(sqlite3 "${BACKUP_FILE}" "PRAGMA integrity_check;")
-if [ "${INTEGRITY}" != "ok" ]; then
-  echo "Error: Backup integrity check failed: ${INTEGRITY}" >&2
-  rm -f "${BACKUP_FILE}"
-  exit 1
+if command -v pnpm &> /dev/null; then
+  echo "[$(date)] Executing native SQLite backup via better-sqlite3..."
+  cd "${ROOT_DIR}"
+  pnpm --filter @wedding/api exec tsx "${ROOT_DIR}/infra/self-host/backup-sqlite.ts"
+  exit 0
 fi
 
-# Compress backup
-gzip -9 "${BACKUP_FILE}"
-echo "[$(date)] Backup completed successfully: ${BACKUP_FILE}.gz"
+# Fallback: system sqlite3 CLI
+if command -v sqlite3 &> /dev/null; then
+  echo "[$(date)] Starting live backup of ${DB_FILE} via sqlite3 CLI..."
+  sqlite3 "${DB_FILE}" ".backup '${BACKUP_FILE}'"
 
-# Retention: keep last 14 backups
-find "${BACKUP_DIR}" -name "wedding_backup_*.db.gz" -type f -mtime +14 -delete
-echo "[$(date)] Retention cleanup completed."
+  INTEGRITY=$(sqlite3 "${BACKUP_FILE}" "PRAGMA integrity_check;")
+  if [ "${INTEGRITY}" != "ok" ]; then
+    echo "Error: Backup integrity check failed: ${INTEGRITY}" >&2
+    rm -f "${BACKUP_FILE}"
+    exit 1
+  fi
+
+  gzip -9 "${BACKUP_FILE}"
+  echo "[$(date)] Backup completed successfully: ${BACKUP_FILE}.gz"
+
+  find "${BACKUP_DIR}" -name "wedding_backup_*.db.gz" -type f -mtime +14 -delete
+  echo "[$(date)] Retention cleanup completed."
+  exit 0
+fi
+
+echo "Error: Neither pnpm nor sqlite3 CLI is available to perform backup." >&2
+exit 1

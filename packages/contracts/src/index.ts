@@ -3,10 +3,28 @@ import { z } from 'zod';
 export const EVENT_TYPES = ['baraat', 'walima'] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
-export const INVITATION_STATUSES = ['created', 'sent', 'viewed', 'downloaded'] as const;
+// Refined statuses distinguishing share-sheet invocation from delivery and views
+export const INVITATION_STATUSES = [
+  'created',
+  'share_opened',
+  'viewed',
+  'downloaded',
+  // Backward compatibility alias:
+  'sent',
+] as const;
 export type InvitationStatus = (typeof INVITATION_STATUSES)[number];
 
-export const ACTIVITY_TYPES = ['view', 'download', 'share'] as const;
+export const ACTIVITY_TYPES = [
+  'invitation_created',
+  'share_sheet_opened',
+  'guest_view',
+  'card_download',
+  'bot_crawl',
+  // Legacy short names:
+  'view',
+  'download',
+  'share',
+] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 
 // Input Validation Schemas
@@ -25,11 +43,33 @@ export const createInvitationSchema = z.object({
 
 export type CreateInvitationInput = z.infer<typeof createInvitationSchema>;
 
+export const createMobileInvitationSchema = createInvitationSchema.extend({
+  allowDuplicate: z.boolean().optional().default(false),
+});
+
+export type CreateMobileInvitationInput = z.infer<typeof createMobileInvitationSchema>;
+
 export const updateInvitationSchema = createInvitationSchema.partial().extend({
   status: z.enum(INVITATION_STATUSES).optional(),
 });
 
 export type UpdateInvitationInput = z.infer<typeof updateInvitationSchema>;
+
+// Device Pairing Schemas
+export const pairDeviceSchema = z.object({
+  pairingCode: z
+    .string()
+    .trim()
+    .min(4, { message: 'Pairing code must be at least 4 characters' })
+    .max(32),
+  deviceName: z
+    .string()
+    .trim()
+    .min(2, { message: 'Device name must be at least 2 characters' })
+    .max(64),
+});
+
+export type PairDeviceInput = z.infer<typeof pairDeviceSchema>;
 
 // Invitation Entity Model
 export interface Invitation {
@@ -43,6 +83,7 @@ export interface Invitation {
   downloadCount: number;
   lastViewedAt: string | null;
   notes: string | null;
+  deviceId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -78,6 +119,27 @@ export interface InvitationActivity {
   userAgent?: string | null;
   ipHash?: string | null;
   createdAt: string;
+}
+
+// Device & Pairing Models
+export interface DeviceView {
+  id: string;
+  name: string;
+  status: 'active' | 'revoked';
+  lastSeenAt: string | null;
+  createdAt: string;
+  revokedAt: string | null;
+}
+
+export interface PairingCodeView {
+  code: string;
+  expiresAt: string;
+}
+
+export interface PairDeviceResponse {
+  deviceId: string;
+  deviceToken: string;
+  deviceName: string;
 }
 
 // API Response Envelopes

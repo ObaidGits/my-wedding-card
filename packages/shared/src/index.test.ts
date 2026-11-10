@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { generateSecureToken, isValidToken } from './token';
+import {
+  generateSecureToken,
+  isValidToken,
+  generatePairingCode,
+  generateDeviceToken,
+} from './token';
 import { buildInvitationUrl, buildShareMessage } from './url';
 import { formatEventTitle, sanitizeInput } from './format';
 
@@ -12,6 +17,24 @@ describe('Shared Utilities', () => {
       expect(token1).toHaveLength(12);
       expect(token2).toHaveLength(12);
       expect(token1).not.toEqual(token2);
+    });
+
+    it('generates formatted human-friendly pairing codes', () => {
+      const code1 = generatePairingCode();
+      const code2 = generatePairingCode();
+
+      expect(code1).toMatch(/^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
+      expect(code2).toMatch(/^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
+      expect(code1).not.toEqual(code2);
+    });
+
+    it('generates high-entropy device tokens prefixed with dt_', () => {
+      const dt1 = generateDeviceToken();
+      const dt2 = generateDeviceToken();
+
+      expect(dt1).toMatch(/^dt_[0-9a-f]{64}$/);
+      expect(dt2).toMatch(/^dt_[0-9a-f]{64}$/);
+      expect(dt1).not.toEqual(dt2);
     });
 
     it('validates tokens correctly', () => {

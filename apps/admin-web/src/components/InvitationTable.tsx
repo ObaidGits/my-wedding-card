@@ -120,23 +120,28 @@ export const InvitationTable: React.FC<InvitationTableProps> = ({ invitations, o
                       padding: '2px 8px',
                       borderRadius: '12px',
                       fontSize: '0.75rem',
-                      fontWeight: 500,
+                      fontWeight: 600,
                       backgroundColor:
                         inv.status === 'downloaded'
                           ? '#f0fdf4'
                           : inv.status === 'viewed'
                             ? '#fefce8'
-                            : '#f8fafc',
+                            : inv.status === 'share_opened'
+                              ? '#eff6ff'
+                              : '#f8fafc',
                       color:
                         inv.status === 'downloaded'
                           ? '#15803d'
                           : inv.status === 'viewed'
                             ? '#a16207'
-                            : '#64748b',
-                      textTransform: 'capitalize',
+                            : inv.status === 'share_opened'
+                              ? '#2563eb'
+                              : '#64748b',
                     }}
                   >
-                    {inv.status}
+                    {inv.status === 'share_opened'
+                      ? 'Share Opened'
+                      : inv.status.charAt(0).toUpperCase() + inv.status.slice(1)}
                   </span>
                 </td>
                 <td style={{ padding: '0.75rem 1rem', color: '#475569' }}>{inv.maxGuests}</td>

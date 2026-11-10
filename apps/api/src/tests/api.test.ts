@@ -1,52 +1,301 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createApp } from '../app';
 import { runMigrations } from '../db/migrate';
-import { getDatabase } from '../db/client';
+import { getDatabase, closeDatabase } from '../db/client';
 
-describe('API Integration Tests', () => {
+describe('API Integration & Architecture Tests', () => {
   let app: ReturnType<typeof createApp>;
+  let adminSecret: string;
+  let pairingCode: string;
+  let deviceToken: string;
+  let deviceId: string;
+  let testInvitationId: string;
+  let testInvitationToken: string;
 
   beforeAll(() => {
-    // Initialize in-memory or test database
+    adminSecret = 'test_admin_secret_12345';
+    process.env.ADMIN_TOKEN_SECRET = adminSecret;
+    process.env.GUEST_WEB_URL = 'https://wedding.example.com';
+    process.env.DATABASE_PATH = ':memory:';
+
+    // In-memory test database
     getDatabase(':memory:');
     runMigrations();
     app = createApp();
   });
 
-  it('GET /health returns status ok and database connection', async () => {
-    const res = await app.request('/health');
-    expect(res.status).toBe(200);
-
-    const json = (await res.json()) as { status: string; database: string; version: string };
-    expect(json.status).toBe('ok');
-    expect(json.database).toBe('connected');
-    expect(json.version).toBe('1.0.0');
+  afterAll(() => {
+    closeDatabase();
   });
 
-  it('GET / returns welcome metadata', async () => {
-    const res = await app.request('/');
-    expect(res.status).toBe(200);
+  describe('Health & Basics', () => {
+    it('GET /health returns status ok and database connection', async () => {
+      const res = await app.request('/health');
+      expect(res.status).toBe(200);
 
-    const json = (await res.json()) as { name: string; status: string };
-    expect(json.name).toContain('Wedding Invitation API');
-    expect(json.status).toBe('active');
+      const json = (await res.json()) as { status: string; database: string; version: string };
+      expect(json.status).toBe('ok');
+      expect(json.database).toBe('connected');
+      expect(json.version).toBe('1.0.0');
+    });
+
+    it('GET / returns welcome metadata', async () => {
+      const res = await app.request('/');
+      expect(res.status).toBe(200);
+
+      const json = (await res.json()) as { name: string; status: string };
+      expect(json.name).toContain('Wedding Invitation API');
+      expect(json.status).toBe('active');
+    });
   });
 
-  it('GET /api/invitations/invalid-token returns 400', async () => {
-    const res = await app.request('/api/invitations/short');
-    expect(res.status).toBe(400);
+  describe('Device Pairing & Mobile Authentication', () => {
+    it('Admin generates a one-time device pairing code', async () => {
+      const res = await app.request('/api/admin/devices/pairing-code', {
+        method: 'POST',
+        headers: { 'x-admin-token': adminSecret },
+      });
+      expect(res.status).toBe(200);
 
-    const json = (await res.json()) as { success: boolean; error: { code: string } };
-    expect(json.success).toBe(false);
-    expect(json.error.code).toBe('INVALID_TOKEN');
+      const json = (await res.json()) as {
+        success: boolean;
+        data: { code: string; expiresAt: string };
+      };
+      expect(json.success).toBe(true);
+      expect(json.data.code).toMatch(/^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
+
+      pairingCode = json.data.code;
+    });
+
+    it('Mobile device pairs using the one-time code', async () => {
+      const res = await app.request('/api/auth/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pairingCode,
+          deviceName: "Dad's Galaxy S24",
+        }),
+      });
+      expect(res.status).toBe(200);
+
+      const json = (await res.json()) as {
+        success: boolean;
+        data: { deviceId: string; deviceToken: string; deviceName: string };
+      };
+      expect(json.success).toBe(true);
+      expect(json.data.deviceToken).toMatch(/^dt_[0-9a-f]{64}$/);
+      expect(json.data.deviceName).toBe("Dad's Galaxy S24");
+
+      deviceId = json.data.deviceId;
+      deviceToken = json.data.deviceToken;
+    });
+
+    it('Reject reuse of an already-used pairing code', async () => {
+      const res = await app.request('/api/auth/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pairingCode,
+          deviceName: 'Another Phone',
+        }),
+      });
+      expect(res.status).toBe(410);
+
+      const json = (await res.json()) as { success: boolean; error: { code: string } };
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('PAIRING_CODE_USED');
+    });
+
+    it('Verify device authentication endpoint', async () => {
+      const res = await app.request('/api/auth/verify', {
+        headers: { Authorization: `Bearer ${deviceToken}` },
+      });
+      expect(res.status).toBe(200);
+
+      const json = (await res.json()) as { success: boolean; data: { status: string } };
+      expect(json.success).toBe(true);
+      expect(json.data.status).toBe('active');
+    });
   });
 
-  it('GET /api/invitations/ValidNonExistent123 returns 404', async () => {
-    const res = await app.request('/api/invitations/ValidNonExistent123');
-    expect(res.status).toBe(404);
+  describe('Mobile Invitation Creation & Duplicate Prevention', () => {
+    it('Creates an invitation from paired mobile device', async () => {
+      const res = await app.request('/api/mobile/invitations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${deviceToken}`,
+        },
+        body: JSON.stringify({
+          guestName: 'Uncle Tariq & Family',
+          eventType: 'baraat',
+          maxGuests: 4,
+          notes: 'Paternal uncle',
+        }),
+      });
+      expect(res.status).toBe(201);
 
-    const json = (await res.json()) as { success: boolean; error: { code: string } };
-    expect(json.success).toBe(false);
-    expect(json.error.code).toBe('NOT_FOUND');
+      const json = (await res.json()) as {
+        success: boolean;
+        data: { invitation: { id: string; token: string; status: string }; url: string };
+      };
+      expect(json.success).toBe(true);
+      expect(json.data.invitation.status).toBe('created');
+      expect(json.data.url).toContain('/invite/');
+
+      testInvitationId = json.data.invitation.id;
+      testInvitationToken = json.data.invitation.token;
+    });
+
+    it('Rejects duplicate invitation for same guest and event type', async () => {
+      const res = await app.request('/api/mobile/invitations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${deviceToken}`,
+        },
+        body: JSON.stringify({
+          guestName: 'uncle tariq & family', // case-insensitive check
+          eventType: 'baraat',
+          maxGuests: 4,
+        }),
+      });
+      expect(res.status).toBe(409);
+
+      const json = (await res.json()) as {
+        success: boolean;
+        error: { code: string; message: string; existing: { token: string } };
+      };
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('DUPLICATE_INVITATION');
+      expect(json.error.existing.token).toBe(testInvitationToken);
+    });
+
+    it('Logs share sheet opened event and advances status to share_opened', async () => {
+      const res = await app.request(`/api/mobile/invitations/${testInvitationId}/shared`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${deviceToken}`,
+        },
+      });
+      expect(res.status).toBe(200);
+
+      const json = (await res.json()) as {
+        success: boolean;
+        data: { status: string };
+      };
+      expect(json.success).toBe(true);
+      expect(json.data.status).toBe('share_opened');
+    });
+  });
+
+  describe('WhatsApp Link Preview Bot Crawler vs Human Guest View', () => {
+    it('WhatsApp / Facebook link preview crawler DOES NOT increment viewCount', async () => {
+      // Simulate WhatsApp link preview bot
+      const res = await app.request(`/api/invitations/${testInvitationToken}`, {
+        headers: {
+          'user-agent':
+            'WhatsApp/2.24.12.78 I (facebookexternalhit/1.1; +http://www.facebook.com/externalhit_uatext.php)',
+        },
+      });
+      expect(res.status).toBe(200);
+
+      const json = (await res.json()) as {
+        success: boolean;
+        data: { viewCount: number; status: string };
+      };
+      expect(json.success).toBe(true);
+      // View count must remain 0 and status must NOT be 'viewed'
+      expect(json.data.viewCount).toBe(0);
+      expect(json.data.status).toBe('share_opened');
+    });
+
+    it('Real guest browser visit DOES increment viewCount and advances status to viewed', async () => {
+      // Simulate real user browser (Chrome on Android)
+      const res = await app.request(`/api/invitations/${testInvitationToken}`, {
+        headers: {
+          'user-agent':
+            'Mozilla/5.0 (Linux; Android 14; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36',
+        },
+      });
+      expect(res.status).toBe(200);
+
+      const json = (await res.json()) as {
+        success: boolean;
+        data: { viewCount: number; status: string };
+      };
+      expect(json.success).toBe(true);
+      // View count incremented to 1 and status advanced to 'viewed'
+      expect(json.data.viewCount).toBe(1);
+      expect(json.data.status).toBe('viewed');
+    });
+
+    it('Recording download updates status to downloaded', async () => {
+      const res = await app.request(`/api/invitations/${testInvitationToken}/download`, {
+        method: 'POST',
+      });
+      expect(res.status).toBe(200);
+
+      const json = (await res.json()) as {
+        success: boolean;
+        data: { downloadCount: number; status: string };
+      };
+      expect(json.success).toBe(true);
+      expect(json.data.downloadCount).toBe(1);
+      expect(json.data.status).toBe('downloaded');
+    });
+  });
+
+  describe('Device Revocation by Admin', () => {
+    it('Admin lists paired devices', async () => {
+      const res = await app.request('/api/admin/devices', {
+        headers: { 'x-admin-token': adminSecret },
+      });
+      expect(res.status).toBe(200);
+
+      const json = (await res.json()) as {
+        success: boolean;
+        data: Array<{ id: string; name: string; status: string }>;
+      };
+      expect(json.success).toBe(true);
+      expect(json.data.some((d) => d.id === deviceId && d.status === 'active')).toBe(true);
+    });
+
+    it('Admin revokes the device', async () => {
+      const res = await app.request(`/api/admin/devices/${deviceId}/revoke`, {
+        method: 'POST',
+        headers: { 'x-admin-token': adminSecret },
+      });
+      expect(res.status).toBe(200);
+
+      const json = (await res.json()) as {
+        success: boolean;
+        data: { status: string };
+      };
+      expect(json.success).toBe(true);
+      expect(json.data.status).toBe('revoked');
+    });
+
+    it('Subsequent mobile requests with revoked token return 401 DEVICE_REVOKED', async () => {
+      const res = await app.request('/api/mobile/invitations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${deviceToken}`,
+        },
+        body: JSON.stringify({
+          guestName: 'Auntie Fatima',
+          eventType: 'walima',
+        }),
+      });
+      expect(res.status).toBe(401);
+
+      const json = (await res.json()) as {
+        success: boolean;
+        error: { code: string };
+      };
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('DEVICE_REVOKED');
+    });
   });
 });

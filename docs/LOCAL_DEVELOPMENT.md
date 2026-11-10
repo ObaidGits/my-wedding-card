@@ -64,9 +64,29 @@ pnpm dev:mobile
 - Ensure your mobile device is on the same local Wi-Fi network as your computer.
 - Set `EXPO_PUBLIC_API_URL=http://<your-local-ip>:3001` in your `.env` file for physical device communication.
 
+### Mobile Device Pairing & Testing Workflow
+
+1. Start API and Admin Web (`pnpm dev:api` and `pnpm dev:admin`).
+2. Open Admin Web at `http://localhost:5174`, click **Mobile Devices**, and click **Generate Pairing Code** (yields an 8-character code, e.g., `4K8P-9XY2`).
+3. In the mobile app screen, enter your development server URL (e.g. `http://<local-ip>:3001` or `http://localhost:3001` on Android emulator / loopback `10.0.2.2:3001`).
+4. Enter the pairing code and tap **Activate Device**.
+5. The device is now authorized; you can create invitations and test native Android sharing.
+
 ---
 
-## 3. Verification & Quality Gates
+## 3. Database Backup & Restore
+
+```bash
+# Create a live verified backup using SQLite's online backup API
+pnpm db:backup
+
+# Restore from a backup archive
+pnpm db:restore backups/wedding_backup_<timestamp>.db.gz
+```
+
+---
+
+## 4. Verification & Quality Gates
 
 Run these commands before committing any code:
 

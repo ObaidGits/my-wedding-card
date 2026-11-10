@@ -18,6 +18,8 @@
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,yml,yaml}\"",
     "db:migrate": "pnpm --filter @wedding/api db:migrate",
+    "db:backup": "pnpm --filter @wedding/api exec tsx ../../infra/self-host/backup-sqlite.ts",
+    "db:restore": "pnpm --filter @wedding/api exec tsx ../../infra/self-host/restore-sqlite.ts",
     "doctor": "pnpm --filter @wedding/mobile doctor"
   },
   "devDependencies": {

@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { db } from '../db/client';
+import { db, getDatabase } from '../db/client';
 import { invitations, invitationActivities } from '../db/schema';
 import { eq, sql } from 'drizzle-orm';
 import { isValidToken } from '@wedding/shared';
@@ -12,6 +12,15 @@ export const invitationsRouter = new Hono();
 function hashIp(ip?: string | null): string | null {
   if (!ip) return null;
   return crypto.createHash('sha256').update(ip).digest('hex').substring(0, 16);
+}
+
+// Regex to detect link preview crawlers (WhatsApp, Facebook, Telegram, etc.)
+export const BOT_USER_AGENT_REGEX =
+  /facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|bingbot|Googlebot|Baiduspider|YandexBot|Applebot|Slackbot|Discordbot/i;
+
+export function isBotCrawler(userAgent: string | undefined | null): boolean {
+  if (!userAgent) return false;
+  return BOT_USER_AGENT_REGEX.test(userAgent);
 }
 
 // Public endpoint to retrieve personalized invitation by token
@@ -40,28 +49,59 @@ invitationsRouter.get('/:token', async (c) => {
     );
   }
 
-  // Record view activity and increment view counter
+  const userAgent = c.req.header('user-agent') || null;
+  const isBot = isBotCrawler(userAgent);
   const now = new Date().toISOString();
-  await db
-    .update(invitations)
-    .set({
-      viewCount: sql`${invitations.viewCount} + 1`,
-      lastViewedAt: now,
-      status: result.status === 'created' ? 'viewed' : result.status,
-      updatedAt: now,
-    })
-    .where(eq(invitations.id, result.id));
-
-  // Log activity safely
   const clientIp = c.req.header('x-forwarded-for') || c.req.header('cf-connecting-ip');
-  await db.insert(invitationActivities).values({
-    id: crypto.randomUUID(),
-    invitationId: result.id,
-    activityType: 'view',
-    userAgent: c.req.header('user-agent') || null,
-    ipHash: hashIp(clientIp),
-    createdAt: now,
-  });
+
+  let newViewCount = result.viewCount;
+  let newStatus = result.status;
+
+  const sqliteDb = getDatabase();
+
+  if (isBot) {
+    // PREVIEW BOT: Record crawl event for diagnostics, but DO NOT count as human guest visit
+    sqliteDb.transaction(() => {
+      db.insert(invitationActivities)
+        .values({
+          id: crypto.randomUUID(),
+          invitationId: result.id,
+          activityType: 'bot_crawl',
+          userAgent,
+          ipHash: hashIp(clientIp),
+          createdAt: now,
+        })
+        .run();
+    })();
+  } else {
+    // REAL GUEST BROWSER: Increment view count and update status
+    newViewCount = result.viewCount + 1;
+    newStatus =
+      result.status === 'created' || result.status === 'share_opened' ? 'viewed' : result.status;
+
+    sqliteDb.transaction(() => {
+      db.update(invitations)
+        .set({
+          viewCount: sql`${invitations.viewCount} + 1`,
+          lastViewedAt: now,
+          status: newStatus,
+          updatedAt: now,
+        })
+        .where(eq(invitations.id, result.id))
+        .run();
+
+      db.insert(invitationActivities)
+        .values({
+          id: crypto.randomUUID(),
+          invitationId: result.id,
+          activityType: 'guest_view',
+          userAgent,
+          ipHash: hashIp(clientIp),
+          createdAt: now,
+        })
+        .run();
+    })();
+  }
 
   const publicData: InvitationPublicView = {
     token: result.token,
@@ -69,8 +109,8 @@ invitationsRouter.get('/:token', async (c) => {
     eventType: result.eventType as 'baraat' | 'walima',
     eventTitle: result.eventType === 'baraat' ? 'Baraat Celebration' : 'Walima Reception',
     coupleNames: 'Hafsha & Zeeshan',
-    status: (result.status === 'created' ? 'viewed' : result.status) as InvitationStatus,
-    viewCount: result.viewCount + 1,
+    status: newStatus as InvitationStatus,
+    viewCount: newViewCount,
     downloadCount: result.downloadCount,
     createdAt: result.createdAt,
   };
@@ -108,24 +148,30 @@ invitationsRouter.post('/:token/download', async (c) => {
   }
 
   const now = new Date().toISOString();
-  await db
-    .update(invitations)
-    .set({
-      downloadCount: sql`${invitations.downloadCount} + 1`,
-      status: 'downloaded',
-      updatedAt: now,
-    })
-    .where(eq(invitations.id, result.id));
-
   const clientIp = c.req.header('x-forwarded-for') || c.req.header('cf-connecting-ip');
-  await db.insert(invitationActivities).values({
-    id: crypto.randomUUID(),
-    invitationId: result.id,
-    activityType: 'download',
-    userAgent: c.req.header('user-agent') || null,
-    ipHash: hashIp(clientIp),
-    createdAt: now,
-  });
+
+  const sqliteDb = getDatabase();
+  sqliteDb.transaction(() => {
+    db.update(invitations)
+      .set({
+        downloadCount: sql`${invitations.downloadCount} + 1`,
+        status: 'downloaded',
+        updatedAt: now,
+      })
+      .where(eq(invitations.id, result.id))
+      .run();
+
+    db.insert(invitationActivities)
+      .values({
+        id: crypto.randomUUID(),
+        invitationId: result.id,
+        activityType: 'card_download',
+        userAgent: c.req.header('user-agent') || null,
+        ipHash: hashIp(clientIp),
+        createdAt: now,
+      })
+      .run();
+  })();
 
   return c.json({
     success: true,

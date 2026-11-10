@@ -70,6 +70,10 @@ It enables parents to generate unique, personalized wedding invitation links for
 4. **Anonymized Analytics**: Never record raw guest IP addresses. The API records a truncated SHA-256 hash of IP addresses (`ipHash`) for bot prevention while preserving guest privacy.
 5. **Admin Route Protection**: Admin endpoints (`/api/admin/*`) require secret token verification (`x-admin-token` header or `ADMIN_TOKEN_SECRET`).
 6. **Zero-Cost Constraint**: NEVER install paid services, paid cloud databases, or commercial messaging SDKs.
+7. **Mobile Secret Isolation**: NEVER embed `ADMIN_TOKEN_SECRET` in the mobile app. Authorize parent devices exclusively using one-time ephemeral pairing codes (`POST /api/auth/pair`) that issue revocable device credentials stored in the hardware-backed Android Keystore / iOS Keychain (`expo-secure-store`).
+8. **Offline Outbox Invariant**: Never emit a public shareable invitation URL or open WhatsApp sharing until the backend API confirms database persistence and returns the unique cryptographic token.
+9. **Crawler Bot Filtering**: Link preview crawlers (WhatsApp, Facebook `facebookexternalhit`, Twitterbot, etc.) must NEVER increment guest view counters or change status to `viewed`.
+10. **Native Sharing Integrity**: Native share sheet invocation indicates intent to share (`share_opened`), NEVER delivery confirmation or message read status.
 
 ---
 

@@ -57,3 +57,14 @@ Admin endpoints require authentication via:
 2. Header `Authorization: Bearer <secret>`
 
 The backend verifies the incoming token against `ADMIN_TOKEN_SECRET` using constant-time string comparison to prevent timing attacks.
+
+---
+
+## 5. Mobile Device Authorization & Pairing Security
+
+- **Strict Secret Separation**: Parent mobile devices never know, store, or receive `ADMIN_TOKEN_SECRET`.
+- **Ephemeral Pairing Exchange**: Mobile pairing uses a single-use 8-character code (`XXXX-XXXX`, drawn from a 32-character unambiguous alphabet) that expires in 15 minutes.
+- **Cryptographic Device Credentials**: Upon valid redemption (`POST /api/auth/pair`), the server issues a 256-bit random device token prefixed with `dt_` (`crypto.randomBytes(32).toString('hex')`).
+- **Hashed Database Storage**: The server stores only the SHA-256 hash of the device token (`device_token_hash`) in the `devices` table, ensuring device credentials cannot be recovered even if the database snapshot is compromised.
+- **Hardware-Backed Keystore**: The mobile app stores the token in the hardware-backed Android Keystore / iOS Keychain via `expo-secure-store`.
+- **Instant Revocability**: Administrators can revoke any individual device immediately from the Admin Dashboard, which sets `status = 'revoked'`. Subsequent requests with that token are rejected with `401 DEVICE_REVOKED`.

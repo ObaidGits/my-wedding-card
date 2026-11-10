@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
@@ -14,71 +14,199 @@ import {
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { EventType } from '@wedding/contracts';
-import { generateSecureToken, buildInvitationUrl, buildShareMessage } from '@wedding/shared';
+import { buildShareMessage } from '@wedding/shared';
+import {
+  getDeviceCredentials,
+  saveDeviceCredentials,
+  clearDeviceCredentials,
+  getServerUrl,
+  saveServerUrl,
+  DeviceCredentials,
+} from './services/storage';
+import { pairDevice, recordShareSheetOpened, MobileApiError } from './services/api';
+import { createLocalDraft, syncOutboxItem, OutboxItem, getOutboxItems } from './services/outbox';
 
 export default function App() {
+  const [credentials, setCredentials] = useState<DeviceCredentials | null>(null);
+  const [serverUrl, setServerUrlState] = useState<string>('http://localhost:3001');
+  const [initialLoading, setInitialLoading] = useState(true);
+
+  // Pairing State
+  const [pairingCode, setPairingCode] = useState('');
+  const [deviceName, setDeviceName] = useState("Parent's Phone");
+  const [pairingLoading, setPairingLoading] = useState(false);
+  const [customServerUrl, setCustomServerUrl] = useState('');
+
+  // Invitation Form State
   const [guestName, setGuestName] = useState('');
   const [eventType, setEventType] = useState<EventType>('baraat');
-  const [loading, setLoading] = useState(false);
-  const [invitationUrl, setInvitationUrl] = useState<string | null>(null);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [activeItem, setActiveItem] = useState<OutboxItem | null>(null);
   const [copied, setCopied] = useState(false);
+  const [duplicateWarning, setDuplicateWarning] = useState<{
+    id?: string;
+    token?: string;
+    guestName?: string;
+    eventType?: string;
+    message?: string;
+  } | null>(null);
 
-  // Base URL for guest invitation web app
-  const baseUrl = process.env.EXPO_PUBLIC_INVITATION_BASE_URL || 'http://localhost:5173';
-  const apiUrl = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3001';
+  // Initialize storage
+  useEffect(() => {
+    async function init() {
+      try {
+        const [creds, url] = await Promise.all([getDeviceCredentials(), getServerUrl()]);
+        setCredentials(creds);
+        setServerUrlState(url);
+        setCustomServerUrl(url);
+      } finally {
+        setInitialLoading(false);
+      }
+    }
+    init();
+  }, []);
 
-  const handleGenerate = async () => {
-    const trimmed = guestName.trim();
-    if (trimmed.length < 2) {
-      Alert.alert('Please enter guest name', 'Guest name should have at least 2 characters.');
+  // Handle Pairing
+  const handlePairDevice = async () => {
+    const code = pairingCode.trim();
+    if (code.length < 4) {
+      Alert.alert('Invalid Code', 'Please enter a valid pairing code from the Admin Dashboard.');
       return;
     }
 
-    setLoading(true);
-    setCopied(false);
-
+    setPairingLoading(true);
     try {
-      // Attempt backend API registration
-      const response = await fetch(`${apiUrl}/api/admin/invitations`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          guestName: trimmed,
-          eventType,
-          maxGuests: 1,
-        }),
+      const targetUrl = customServerUrl.trim() || serverUrl;
+      const res = await pairDevice(targetUrl, {
+        pairingCode: code,
+        deviceName: deviceName.trim() || "Parent's Phone",
       });
 
-      if (response.ok) {
-        const data = await response.json();
-        const url = buildInvitationUrl(baseUrl, data.data.token);
-        setInvitationUrl(url);
-      } else {
-        // Fallback: Generate valid local token if offline
-        const localToken = generateSecureToken(12);
-        const url = buildInvitationUrl(baseUrl, localToken);
-        setInvitationUrl(url);
-      }
-    } catch {
-      // Resilient fallback when API is temporarily offline
-      const localToken = generateSecureToken(12);
-      const url = buildInvitationUrl(baseUrl, localToken);
-      setInvitationUrl(url);
+      const newCreds: DeviceCredentials = {
+        deviceId: res.deviceId,
+        deviceToken: res.deviceToken,
+        deviceName: res.deviceName,
+      };
+
+      await Promise.all([saveDeviceCredentials(newCreds), saveServerUrl(targetUrl)]);
+      setCredentials(newCreds);
+      setServerUrlState(targetUrl);
+      Alert.alert('Device Paired!', `Phone is now registered as "${res.deviceName}".`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Pairing failed';
+      Alert.alert('Pairing Error', msg);
     } finally {
-      setLoading(false);
+      setPairingLoading(false);
     }
   };
 
+  const handleUnpair = () => {
+    Alert.alert(
+      'Unpair Device',
+      'Are you sure you want to remove this phone registration? You will need a new pairing code to reconnect.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Unpair',
+          style: 'destructive',
+          onPress: async () => {
+            await clearDeviceCredentials();
+            setCredentials(null);
+            setActiveItem(null);
+          },
+        },
+      ],
+    );
+  };
+
+  // Create & Sync Invitation
+  const handleCreateInvitation = async (forceAllowDuplicate = false) => {
+    const trimmed = guestName.trim();
+    if (trimmed.length < 2) {
+      Alert.alert('Enter Guest Name', 'Guest name must be at least 2 characters.');
+      return;
+    }
+
+    if (!credentials) {
+      Alert.alert('Device Not Paired', 'Please pair this device before creating invitations.');
+      return;
+    }
+
+    setActionLoading(true);
+    setCopied(false);
+    setDuplicateWarning(null);
+
+    // 1. Create offline draft first (Outbox strategy)
+    const draft = createLocalDraft(trimmed, eventType, 1);
+    setActiveItem(draft);
+
+    // 2. Attempt immediate synchronization with server
+    try {
+      const synced = await syncOutboxItem(
+        draft.localId,
+        serverUrl,
+        credentials.deviceToken,
+        forceAllowDuplicate,
+      );
+      setActiveItem({ ...synced });
+    } catch (err: unknown) {
+      if (err instanceof MobileApiError && err.code === 'DUPLICATE_INVITATION') {
+        setDuplicateWarning(err.details);
+      }
+      // Re-read draft from outbox to update status
+      const updated = getOutboxItems().find((i) => i.localId === draft.localId);
+      if (updated) {
+        setActiveItem({ ...updated });
+      }
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Retry Syncing an Outbox Item
+  const handleRetrySync = async () => {
+    if (!activeItem || !credentials) return;
+    setActionLoading(true);
+    try {
+      const synced = await syncOutboxItem(
+        activeItem.localId,
+        serverUrl,
+        credentials.deviceToken,
+        true,
+      );
+      setActiveItem({ ...synced });
+      setDuplicateWarning(null);
+    } catch (err: unknown) {
+      const updated = getOutboxItems().find((i) => i.localId === activeItem.localId);
+      if (updated) setActiveItem({ ...updated });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Open Native Android Share Sheet
   const handleShare = async () => {
-    if (!invitationUrl) return;
+    if (!activeItem?.syncedUrl || !credentials) return;
 
     try {
-      const message = buildShareMessage(guestName, eventType, invitationUrl);
+      const message = buildShareMessage(
+        activeItem.guestName,
+        activeItem.eventType,
+        activeItem.syncedUrl,
+      );
+
+      // Log share sheet invocation to server audit trail in background
+      if (activeItem.syncedInvitation) {
+        recordShareSheetOpened(
+          serverUrl,
+          credentials.deviceToken,
+          activeItem.syncedInvitation.id,
+        ).catch(() => {});
+      }
+
       await Share.share({
         message,
-        title: `Wedding Invitation - ${eventType === 'baraat' ? 'Baraat' : 'Walima'}`,
+        title: `Wedding Invitation - ${activeItem.eventType === 'baraat' ? 'Baraat' : 'Walima'}`,
       });
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Could not open share sheet';
@@ -86,23 +214,130 @@ export default function App() {
     }
   };
 
+  // Copy Link Only
   const handleCopy = async () => {
-    if (!invitationUrl) return;
-    await Clipboard.setStringAsync(invitationUrl);
+    if (!activeItem?.syncedUrl) return;
+    await Clipboard.setStringAsync(activeItem.syncedUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
 
   const handleReset = () => {
     setGuestName('');
-    setInvitationUrl(null);
+    setActiveItem(null);
     setCopied(false);
+    setDuplicateWarning(null);
   };
 
+  if (initialLoading) {
+    return (
+      <SafeAreaView style={[styles.container, styles.centered]}>
+        <ActivityIndicator size="large" color="#C5A059" />
+      </SafeAreaView>
+    );
+  }
+
+  // ----------------------------------------------------------------------
+  // VIEW A: Unpaired Device Setup Screen
+  // ----------------------------------------------------------------------
+  if (!credentials) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor="#FAF7F2" />
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.header}>
+            <Text style={styles.headerArabic}>بِسْمِ اللَّهِ</Text>
+            <Text style={styles.headerTitle}>Hafsha & Zeeshan</Text>
+            <Text style={styles.headerSubtitle}>Parent Device Activation</Text>
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.pairingTitle}>Pair This Phone</Text>
+            <Text style={styles.pairingNotice}>
+              To protect the wedding guest list, this phone must be paired with the server before
+              generating invitations. Ask the wedding administrator for a 1-time Pairing Code.
+            </Text>
+
+            <Text style={styles.label}>1. Pairing Code (8 Characters)</Text>
+            <TextInput
+              style={[styles.input, styles.codeInput]}
+              placeholder="e.g. K7M2-9P4W"
+              placeholderTextColor="#999"
+              autoCapitalize="characters"
+              autoCorrect={false}
+              value={pairingCode}
+              onChangeText={setPairingCode}
+            />
+
+            <Text style={[styles.label, { marginTop: 14 }]}>2. Device Name</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="e.g. Dad's Galaxy S24"
+              placeholderTextColor="#999"
+              value={deviceName}
+              onChangeText={setDeviceName}
+            />
+
+            <Text style={[styles.label, { marginTop: 14 }]}>3. Server Address</Text>
+            <TextInput
+              style={[styles.input, { fontSize: 14 }]}
+              placeholder="http://192.168.1.100:3001"
+              placeholderTextColor="#999"
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={customServerUrl}
+              onChangeText={setCustomServerUrl}
+            />
+            <Text style={styles.hint}>
+              For local Wi-Fi testing, use your computer's LAN IP or production domain.
+            </Text>
+
+            <TouchableOpacity
+              style={[styles.primaryButton, pairingLoading && styles.buttonDisabled]}
+              onPress={handlePairDevice}
+              disabled={pairingLoading}
+              activeOpacity={0.85}
+            >
+              {pairingLoading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.primaryButtonText}>Activate & Connect Phone</Text>
+              )}
+            </TouchableOpacity>
+
+            <View style={styles.securityNote}>
+              <Text style={styles.securityNoteText}>
+                🔒 Security: Pairing issues a revocable credential stored securely in Android
+                Keystore. The master admin secret is never stored on this phone.
+              </Text>
+            </View>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // ----------------------------------------------------------------------
+  // VIEW B: Paired Invitation Generator & Outbox
+  // ----------------------------------------------------------------------
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FAF7F2" />
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        {/* Device Status Bar */}
+        <View style={styles.topBar}>
+          <View style={styles.deviceBadge}>
+            <View style={styles.onlineDot} />
+            <Text style={styles.deviceNameText}>Paired: {credentials.deviceName}</Text>
+          </View>
+          <TouchableOpacity onPress={handleUnpair} activeOpacity={0.7}>
+            <Text style={styles.unpairText}>Disconnect</Text>
+          </TouchableOpacity>
+        </View>
+
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerArabic}>بِسْمِ اللَّهِ</Text>
@@ -161,12 +396,12 @@ export default function App() {
 
           {/* Generate Button */}
           <TouchableOpacity
-            style={[styles.primaryButton, loading && styles.buttonDisabled]}
-            onPress={handleGenerate}
-            disabled={loading}
+            style={[styles.primaryButton, actionLoading && styles.buttonDisabled]}
+            onPress={() => handleCreateInvitation(false)}
+            disabled={actionLoading}
             activeOpacity={0.85}
           >
-            {loading ? (
+            {actionLoading ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
               <Text style={styles.primaryButtonText}>Create Invitation Link</Text>
@@ -174,31 +409,103 @@ export default function App() {
           </TouchableOpacity>
         </View>
 
-        {/* Generated Result Card */}
-        {invitationUrl && (
-          <View style={[styles.card, styles.resultCard]}>
-            <Text style={styles.resultTitle}>Invitation Ready for {guestName}!</Text>
-            <Text style={styles.resultUrl} numberOfLines={2}>
-              {invitationUrl}
+        {/* Duplicate Warning Prompt */}
+        {duplicateWarning && (
+          <View style={[styles.card, styles.warningCard]}>
+            <Text style={styles.warningTitle}>⚠️ Duplicate Invitation Warning</Text>
+            <Text style={styles.warningText}>
+              An active invitation for "{duplicateWarning.guestName}" already exists on the server!
             </Text>
-
-            {/* Share via WhatsApp / Native Share */}
             <TouchableOpacity
-              style={styles.whatsappButton}
-              onPress={handleShare}
+              style={styles.duplicateButton}
+              onPress={() => handleCreateInvitation(true)}
               activeOpacity={0.85}
             >
-              <Text style={styles.whatsappButtonText}>Share (WhatsApp / Messages)</Text>
+              <Text style={styles.duplicateButtonText}>Force Create Separate Link Anyway</Text>
             </TouchableOpacity>
+          </View>
+        )}
 
-            {/* Copy Button */}
-            <TouchableOpacity style={styles.copyButton} onPress={handleCopy} activeOpacity={0.85}>
-              <Text style={styles.copyButtonText}>
-                {copied ? 'Link Copied to Clipboard!' : 'Copy Link Only'}
-              </Text>
-            </TouchableOpacity>
+        {/* Result & Outbox Status Card */}
+        {activeItem && (
+          <View
+            style={[
+              styles.card,
+              activeItem.status === 'synced' ? styles.resultCardSynced : styles.resultCardOffline,
+            ]}
+          >
+            {activeItem.status === 'synced' ? (
+              <>
+                <View style={styles.statusPillSynced}>
+                  <Text style={styles.statusPillText}>✓ Verified on Server</Text>
+                </View>
+                <Text style={styles.resultTitle}>Ready for {activeItem.guestName}!</Text>
+                <Text style={styles.resultUrl} numberOfLines={2}>
+                  {activeItem.syncedUrl}
+                </Text>
 
-            {/* Create Another */}
+                {/* Share via WhatsApp / Native Share */}
+                <TouchableOpacity
+                  style={styles.whatsappButton}
+                  onPress={handleShare}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.whatsappButtonText}>
+                    Open Share Sheet (WhatsApp / Messages)
+                  </Text>
+                </TouchableOpacity>
+
+                {/* Copy Button */}
+                <TouchableOpacity
+                  style={styles.copyButton}
+                  onPress={handleCopy}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.copyButtonText}>
+                    {copied ? 'Link Copied to Clipboard!' : 'Copy Link Only'}
+                  </Text>
+                </TouchableOpacity>
+
+                <Text style={styles.shareDisclaimer}>
+                  Note: Share Sheet Invocation opens your phone's sharing menu. WhatsApp delivery
+                  depends on sending the message.
+                </Text>
+              </>
+            ) : (
+              <>
+                <View style={styles.statusPillOffline}>
+                  <Text style={styles.statusPillOfflineText}>
+                    {activeItem.status === 'syncing'
+                      ? '⏳ Syncing...'
+                      : '⚠️ Saved in Outbox (Offline)'}
+                  </Text>
+                </View>
+                <Text style={styles.resultTitle}>Saved as Draft: {activeItem.guestName}</Text>
+                <Text style={styles.offlineNotice}>
+                  No public invitation URL is generated until this draft is synced with the server.
+                  Links cannot be sent via WhatsApp while offline to prevent broken links for
+                  guests.
+                </Text>
+                {activeItem.errorMessage && (
+                  <Text style={styles.errorText}>Reason: {activeItem.errorMessage}</Text>
+                )}
+
+                <TouchableOpacity
+                  style={styles.retryButton}
+                  onPress={handleRetrySync}
+                  disabled={actionLoading}
+                  activeOpacity={0.85}
+                >
+                  {actionLoading ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.retryButtonText}>🔄 Sync & Connect Now</Text>
+                  )}
+                </TouchableOpacity>
+              </>
+            )}
+
+            {/* Reset / Create Another */}
             <TouchableOpacity style={styles.resetButton} onPress={handleReset} activeOpacity={0.7}>
               <Text style={styles.resetButtonText}>+ Create Another Invitation</Text>
             </TouchableOpacity>
@@ -214,13 +521,50 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FAF7F2',
   },
+  centered: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   scrollContent: {
     padding: 20,
     paddingBottom: 40,
   },
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  deviceBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ECFDF5',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+  },
+  onlineDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#059669',
+    marginRight: 6,
+  },
+  deviceNameText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#065F46',
+  },
+  unpairText: {
+    fontSize: 12,
+    color: '#991B1B',
+    fontWeight: '500',
+  },
   header: {
     alignItems: 'center',
-    marginVertical: 18,
+    marginVertical: 14,
   },
   headerArabic: {
     fontSize: 20,
@@ -251,8 +595,20 @@ const styles = StyleSheet.create({
     elevation: 2,
     marginBottom: 20,
   },
+  pairingTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#1E293B',
+    marginBottom: 6,
+  },
+  pairingNotice: {
+    fontSize: 13,
+    color: '#64748B',
+    lineHeight: 18,
+    marginBottom: 16,
+  },
   label: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
     color: '#2A2A2A',
     marginBottom: 8,
@@ -263,9 +619,16 @@ const styles = StyleSheet.create({
     borderColor: '#D8CEBF',
     borderRadius: 10,
     paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 18,
+    paddingVertical: 12,
+    fontSize: 16,
     color: '#1A1A1A',
+  },
+  codeInput: {
+    fontSize: 20,
+    letterSpacing: 2,
+    fontWeight: '700',
+    textAlign: 'center',
+    color: '#1E293B',
   },
   hint: {
     fontSize: 12,
@@ -305,37 +668,104 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     backgroundColor: '#C5A059',
-    paddingVertical: 16,
+    paddingVertical: 15,
     borderRadius: 30,
     alignItems: 'center',
-    marginTop: 24,
+    marginTop: 22,
   },
   buttonDisabled: {
     opacity: 0.7,
   },
   primaryButtonText: {
     color: '#FFFFFF',
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '700',
   },
-  resultCard: {
-    borderColor: '#C5A059',
+  securityNote: {
+    marginTop: 16,
+    padding: 12,
+    backgroundColor: '#F8FAFC',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  securityNoteText: {
+    fontSize: 12,
+    color: '#64748B',
+    lineHeight: 16,
+  },
+  resultCardSynced: {
+    borderColor: '#10B981',
     borderWidth: 1.5,
-    backgroundColor: '#FDFCF7',
+    backgroundColor: '#F0FDF4',
+  },
+  resultCardOffline: {
+    borderColor: '#F59E0B',
+    borderWidth: 1.5,
+    backgroundColor: '#FFFBEB',
+  },
+  statusPillSynced: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#D1FAE5',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginBottom: 8,
+  },
+  statusPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#065F46',
+  },
+  statusPillOffline: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginBottom: 8,
+  },
+  statusPillOfflineText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#92400E',
   },
   resultTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#1C3B2B',
+    color: '#1E293B',
     marginBottom: 8,
   },
   resultUrl: {
     fontSize: 13,
-    color: '#666',
-    backgroundColor: '#EFE8DC',
+    color: '#475569',
+    backgroundColor: '#E2E8F0',
     padding: 10,
     borderRadius: 8,
     marginBottom: 16,
+  },
+  offlineNotice: {
+    fontSize: 13,
+    color: '#92400E',
+    lineHeight: 18,
+    marginBottom: 14,
+  },
+  errorText: {
+    fontSize: 12,
+    color: '#DC2626',
+    marginBottom: 12,
+  },
+  retryButton: {
+    backgroundColor: '#D97706',
+    paddingVertical: 14,
+    borderRadius: 30,
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  retryButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
   },
   whatsappButton: {
     backgroundColor: '#25D366',
@@ -346,21 +776,55 @@ const styles = StyleSheet.create({
   },
   whatsappButtonText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
   },
   copyButton: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
     borderColor: '#C5A059',
-    paddingVertical: 13,
+    paddingVertical: 12,
     borderRadius: 30,
     alignItems: 'center',
     marginBottom: 10,
   },
   copyButtonText: {
     color: '#C5A059',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  shareDisclaimer: {
+    fontSize: 11,
+    color: '#94A3B8',
+    fontStyle: 'italic',
+    textAlign: 'center',
+    marginTop: 6,
+  },
+  warningCard: {
+    borderColor: '#F59E0B',
+    backgroundColor: '#FFFBEB',
+  },
+  warningTitle: {
     fontSize: 15,
+    fontWeight: '700',
+    color: '#B45309',
+    marginBottom: 6,
+  },
+  warningText: {
+    fontSize: 13,
+    color: '#78350F',
+    marginBottom: 12,
+  },
+  duplicateButton: {
+    backgroundColor: '#B45309',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    alignItems: 'center',
+  },
+  duplicateButtonText: {
+    color: '#FFFFFF',
+    fontSize: 13,
     fontWeight: '600',
   },
   resetButton: {

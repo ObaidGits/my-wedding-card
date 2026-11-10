@@ -10,7 +10,8 @@ import {
 import { StatsCards } from './components/StatsCards';
 import { InvitationTable } from './components/InvitationTable';
 import { CreateModal } from './components/CreateModal';
-import { Plus, Download, Search, RefreshCw } from 'lucide-react';
+import { DeviceManagerModal } from './components/DeviceManagerModal';
+import { Plus, Download, Search, RefreshCw, Smartphone } from 'lucide-react';
 
 export function App() {
   const [stats, setStats] = useState<InvitationStats | null>(null);
@@ -19,6 +20,7 @@ export function App() {
   const [search, setSearch] = useState('');
   const [eventTypeFilter, setEventTypeFilter] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -77,6 +79,24 @@ export function App() {
 
         <div style={{ display: 'flex', gap: '0.75rem' }}>
           <button
+            onClick={() => setIsDeviceModalOpen(true)}
+            style={{
+              padding: '0.6rem 1rem',
+              backgroundColor: '#fff',
+              border: '1px solid #cbd5e1',
+              color: '#334155',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontWeight: 500,
+              cursor: 'pointer',
+            }}
+          >
+            <Smartphone size={16} />
+            Mobile Devices
+          </button>
+
+          <button
             onClick={() => downloadExportCsv()}
             style={{
               padding: '0.6rem 1rem',
@@ -87,6 +107,7 @@ export function App() {
               alignItems: 'center',
               gap: '6px',
               fontWeight: 500,
+              cursor: 'pointer',
             }}
           >
             <Download size={16} />
@@ -104,6 +125,7 @@ export function App() {
               alignItems: 'center',
               gap: '6px',
               fontWeight: 600,
+              cursor: 'pointer',
             }}
           >
             <Plus size={16} />
@@ -202,6 +224,9 @@ export function App() {
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleCreate}
       />
+
+      {/* Device Management Modal */}
+      <DeviceManagerModal isOpen={isDeviceModalOpen} onClose={() => setIsDeviceModalOpen(false)} />
     </div>
   );
 }
