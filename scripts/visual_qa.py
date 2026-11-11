@@ -48,34 +48,41 @@ def run_visual_qa():
 
             # Click Wax Seal to open invitation
             page_desktop.click('button:has-text("Skip to Invitation"), [aria-label*="Break royal wax seal"]')
-            page_desktop.wait_for_timeout(1200)
+            page_desktop.wait_for_timeout(1400)
 
-            # Capture Desktop Card (Chapter 1: Sacred Union)
+            # Capture Desktop Card (Act I: Sacred Union)
             page_desktop.screenshot(path=f"{output_dir}/03-desktop-card-redesign.png", full_page=True)
             print("Saved 03-desktop-card-redesign.png")
 
-            # Click Chapter 2: Schedule & Venue
-            page_desktop.click('button:has-text("Schedule")')
-            page_desktop.wait_for_timeout(600)
+            # Click "Shower Blessings" button to trigger flower shower
+            if page_desktop.query_selector('.floating-shower-btn'):
+                page_desktop.click('.floating-shower-btn')
+                page_desktop.wait_for_timeout(600)
+                page_desktop.screenshot(path=f"{output_dir}/11-desktop-flower-shower.png", full_page=True)
+                print("Saved 11-desktop-flower-shower.png")
+
+            # Scroll to Itinerary & Venue
+            page_desktop.click('.floating-chapter-btn:has-text("Schedule")')
+            page_desktop.wait_for_timeout(700)
             page_desktop.screenshot(path=f"{output_dir}/05-desktop-schedule-venue-redesign.png", full_page=True)
             print("Saved 05-desktop-schedule-venue-redesign.png")
 
-            # Click Chapter 3: Family & Blessings
-            page_desktop.click('button:has-text("Blessings")')
-            page_desktop.wait_for_timeout(600)
+            # Scroll to Blessings
+            page_desktop.click('.floating-chapter-btn:has-text("Blessings")')
+            page_desktop.wait_for_timeout(700)
             page_desktop.screenshot(path=f"{output_dir}/07-desktop-family-blessings-redesign.png", full_page=True)
             print("Saved 07-desktop-family-blessings-redesign.png")
 
-            # Click Chapter 4: Keepsake Card
-            page_desktop.click('button:has-text("Keepsake")')
-            page_desktop.wait_for_timeout(600)
+            # Scroll to Keepsake
+            page_desktop.click('.floating-chapter-btn:has-text("Keepsake")')
+            page_desktop.wait_for_timeout(700)
             page_desktop.screenshot(path=f"{output_dir}/09-desktop-keepsake-card-redesign.png", full_page=True)
             print("Saved 09-desktop-keepsake-card-redesign.png")
 
             page_desktop.close()
             context_desktop.close()
 
-            # 2. Mobile Experience (375 x 812 - iPhone SE / X standard)
+            # 2. Mobile Experience (375 x 812 - iPhone standard)
             print("Capturing Mobile Views (375x812)...")
             context_mobile = browser.new_context(
                 viewport={"width": 375, "height": 812},
@@ -94,27 +101,34 @@ def run_visual_qa():
 
             # Click Wax Seal to open invitation on mobile
             page_mobile.click('button:has-text("Skip to Invitation"), [aria-label*="Break royal wax seal"]')
-            page_mobile.wait_for_timeout(1200)
+            page_mobile.wait_for_timeout(1400)
 
-            # Capture Mobile Card (Chapter 1)
+            # Capture Mobile Card (Act I)
             page_mobile.screenshot(path=f"{output_dir}/04-mobile-card-redesign.png", full_page=True)
             print("Saved 04-mobile-card-redesign.png")
 
-            # Click Chapter 2 on mobile
-            page_mobile.click('button:has-text("Schedule")')
-            page_mobile.wait_for_timeout(600)
+            # Click Flower Shower on mobile
+            if page_mobile.query_selector('.floating-shower-btn'):
+                page_mobile.click('.floating-shower-btn')
+                page_mobile.wait_for_timeout(600)
+                page_mobile.screenshot(path=f"{output_dir}/12-mobile-flower-shower.png", full_page=True)
+                print("Saved 12-mobile-flower-shower.png")
+
+            # Click Schedule on mobile
+            page_mobile.click('.floating-chapter-btn:has-text("Schedule")')
+            page_mobile.wait_for_timeout(700)
             page_mobile.screenshot(path=f"{output_dir}/06-mobile-schedule-venue-redesign.png", full_page=True)
             print("Saved 06-mobile-schedule-venue-redesign.png")
 
-            # Click Chapter 3 on mobile
-            page_mobile.click('button:has-text("Blessings")')
-            page_mobile.wait_for_timeout(600)
+            # Click Blessings on mobile
+            page_mobile.click('.floating-chapter-btn:has-text("Blessings")')
+            page_mobile.wait_for_timeout(700)
             page_mobile.screenshot(path=f"{output_dir}/08-mobile-family-blessings-redesign.png", full_page=True)
             print("Saved 08-mobile-family-blessings-redesign.png")
 
-            # Click Chapter 4 on mobile
-            page_mobile.click('button:has-text("Keepsake")')
-            page_mobile.wait_for_timeout(600)
+            # Click Keepsake on mobile
+            page_mobile.click('.floating-chapter-btn:has-text("Keepsake")')
+            page_mobile.wait_for_timeout(700)
             page_mobile.screenshot(path=f"{output_dir}/10-mobile-keepsake-card-redesign.png", full_page=True)
             print("Saved 10-mobile-keepsake-card-redesign.png")
 
@@ -126,7 +140,7 @@ def run_visual_qa():
             context_narrow = browser.new_context(viewport={"width": 320, "height": 650})
             page_narrow = context_narrow.new_page()
             page_narrow.goto("http://localhost:5173", wait_until="networkidle")
-            page_narrow.wait_for_timeout(600)
+            page_narrow.wait_for_timeout(800)
             # Verify no horizontal scrollbar / overflow
             scroll_width = page_narrow.evaluate("document.documentElement.scrollWidth")
             client_width = page_narrow.evaluate("document.documentElement.clientWidth")

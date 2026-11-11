@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { InvitationPublicView, DEFAULT_WEDDING_SETTINGS } from '@wedding/contracts';
 import { fetchInvitation, fetchPublicSettings } from './services/api';
 import { InvitationCard } from './components/InvitationCard';
 import { RoyalEnvelope } from './components/RoyalEnvelope';
 import { AtmosphericBackground } from './components/ornaments';
 import { AmbientAudioToggle } from './components/AmbientAudio';
+import { FlowerShower, FlowerShowerHandle } from './components/FlowerShower';
 import { AlertCircle, Loader2 } from 'lucide-react';
 
 export function App() {
@@ -12,6 +13,7 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isEnvelopeOpened, setIsEnvelopeOpened] = useState(false);
+  const flowerShowerRef = useRef<FlowerShowerHandle>(null);
 
   // Extract token from path /invite/:token or query string ?token=xyz
   useEffect(() => {
@@ -262,21 +264,42 @@ export function App() {
             {!isEnvelopeOpened ? (
               <RoyalEnvelope
                 invitation={invitation}
-                onOpen={() => setIsEnvelopeOpened(true)}
+                onOpen={() => {
+                  setIsEnvelopeOpened(true);
+                  flowerShowerRef.current?.burst(40);
+                }}
+                onPetalBurst={() => flowerShowerRef.current?.burst(40)}
                 isOpened={false}
               />
             ) : (
-              /* Stage 2: Card Unveiled with Smooth Emergence */
+              /* Stage 2: Card Unveiled with Smooth Emergence as Seamless Royal Farmaan */
               <div className="animate-card-emerge" style={{ width: '100%' }}>
                 <InvitationCard
                   invitation={invitation}
                   onReplay={() => setIsEnvelopeOpened(false)}
+                  onTriggerShower={() => flowerShowerRef.current?.burst(35)}
                 />
               </div>
             )}
           </div>
         ) : null}
       </main>
+
+      {/* Interactive Celebratory Flower Shower Engine (0% idle CPU) */}
+      <FlowerShower ref={flowerShowerRef} />
+
+      {/* Floating Shower Blessings Button */}
+      {isEnvelopeOpened && (
+        <button
+          onClick={() => flowerShowerRef.current?.burst(45)}
+          className="floating-shower-btn"
+          title="Shower rose and jasmine petals on the couple"
+          aria-label="Shower rose and jasmine petals"
+        >
+          <span style={{ fontSize: '1.15rem' }}>🌸</span>
+          <span>Shower Blessings</span>
+        </button>
+      )}
 
       {/* Royal Footer */}
       <footer

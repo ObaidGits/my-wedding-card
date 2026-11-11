@@ -20,19 +20,16 @@ export const LayeredArchFrame: React.FC<LayeredArchFrameProps> = ({
   children,
   className = '',
   goldColor = '#C6A15B',
-  backgroundColor = '#FFFDF9',
   minHeight = '520px',
 }) => {
   return (
     <div
-      className={`layered-arch-panel ${className}`}
+      className={`layered-arch-panel tactile-cotton-paper ${className}`}
       style={{
         position: 'relative',
-        backgroundColor,
         borderRadius: '160px 160px 18px 18px',
         border: `2px solid ${goldColor}`,
-        boxShadow:
-          '0 16px 40px -10px rgba(0, 0, 0, 0.12), inset 0 0 45px rgba(235, 222, 200, 0.45)',
+        boxShadow: '0 18px 45px -8px rgba(0, 0, 0, 0.2), inset 0 0 50px rgba(220, 205, 175, 0.25)',
         padding: '3rem 1.25rem 2rem',
         textAlign: 'center',
         minHeight: typeof minHeight === 'number' ? `${minHeight}px` : minHeight,
