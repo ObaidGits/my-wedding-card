@@ -50,31 +50,28 @@ def run_visual_qa():
             page_desktop.click('button:has-text("Skip to Invitation"), [aria-label*="Break royal wax seal"]')
             page_desktop.wait_for_timeout(1400)
 
-            # Capture Desktop Card (Act I: Sacred Union)
+            # Capture Desktop Card I: Wedding Invitation
             page_desktop.screenshot(path=f"{output_dir}/03-desktop-card-redesign.png", full_page=True)
             print("Saved 03-desktop-card-redesign.png")
 
-            # Click "Shower Blessings" button to trigger flower shower
-            if page_desktop.query_selector('.floating-shower-btn'):
-                page_desktop.click('.floating-shower-btn')
-                page_desktop.wait_for_timeout(600)
-                page_desktop.screenshot(path=f"{output_dir}/11-desktop-flower-shower.png", full_page=True)
-                print("Saved 11-desktop-flower-shower.png")
-
-            # Scroll to Itinerary & Venue
-            page_desktop.click('.floating-chapter-btn:has-text("Schedule")')
+            # Switch to Card II: Schedule
+            page_desktop.click('button:has-text("Schedule")')
             page_desktop.wait_for_timeout(700)
             page_desktop.screenshot(path=f"{output_dir}/05-desktop-schedule-venue-redesign.png", full_page=True)
             print("Saved 05-desktop-schedule-venue-redesign.png")
 
-            # Scroll to Blessings
-            page_desktop.click('.floating-chapter-btn:has-text("Blessings")')
+            # Switch to Card III: Venue
+            page_desktop.click('button:has-text("Venue")')
             page_desktop.wait_for_timeout(700)
             page_desktop.screenshot(path=f"{output_dir}/07-desktop-family-blessings-redesign.png", full_page=True)
             print("Saved 07-desktop-family-blessings-redesign.png")
 
-            # Scroll to Keepsake
-            page_desktop.click('.floating-chapter-btn:has-text("Keepsake")')
+            # Switch to Card IV: Blessings
+            page_desktop.click('button:has-text("Blessings")')
+            page_desktop.wait_for_timeout(700)
+
+            # Switch to Card V: Keepsake
+            page_desktop.click('button:has-text("Keepsake")')
             page_desktop.wait_for_timeout(700)
             page_desktop.screenshot(path=f"{output_dir}/09-desktop-keepsake-card-redesign.png", full_page=True)
             print("Saved 09-desktop-keepsake-card-redesign.png")
@@ -103,31 +100,24 @@ def run_visual_qa():
             page_mobile.click('button:has-text("Skip to Invitation"), [aria-label*="Break royal wax seal"]')
             page_mobile.wait_for_timeout(1400)
 
-            # Capture Mobile Card (Act I)
+            # Capture Mobile Card I: Invitation
             page_mobile.screenshot(path=f"{output_dir}/04-mobile-card-redesign.png", full_page=True)
             print("Saved 04-mobile-card-redesign.png")
 
-            # Click Flower Shower on mobile
-            if page_mobile.query_selector('.floating-shower-btn'):
-                page_mobile.click('.floating-shower-btn')
-                page_mobile.wait_for_timeout(600)
-                page_mobile.screenshot(path=f"{output_dir}/12-mobile-flower-shower.png", full_page=True)
-                print("Saved 12-mobile-flower-shower.png")
-
-            # Click Schedule on mobile
-            page_mobile.click('.floating-chapter-btn:has-text("Schedule")')
+            # Switch to Card II: Schedule on mobile
+            page_mobile.click('button:has-text("Schedule")')
             page_mobile.wait_for_timeout(700)
             page_mobile.screenshot(path=f"{output_dir}/06-mobile-schedule-venue-redesign.png", full_page=True)
             print("Saved 06-mobile-schedule-venue-redesign.png")
 
-            # Click Blessings on mobile
-            page_mobile.click('.floating-chapter-btn:has-text("Blessings")')
+            # Switch to Card III: Venue on mobile
+            page_mobile.click('button:has-text("Venue")')
             page_mobile.wait_for_timeout(700)
             page_mobile.screenshot(path=f"{output_dir}/08-mobile-family-blessings-redesign.png", full_page=True)
             print("Saved 08-mobile-family-blessings-redesign.png")
 
-            # Click Keepsake on mobile
-            page_mobile.click('.floating-chapter-btn:has-text("Keepsake")')
+            # Switch to Card V: Keepsake on mobile
+            page_mobile.click('button:has-text("Keepsake")')
             page_mobile.wait_for_timeout(700)
             page_mobile.screenshot(path=f"{output_dir}/10-mobile-keepsake-card-redesign.png", full_page=True)
             print("Saved 10-mobile-keepsake-card-redesign.png")

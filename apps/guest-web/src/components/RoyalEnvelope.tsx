@@ -9,7 +9,6 @@ interface RoyalEnvelopeProps {
   onOpen: () => void;
   isOpened: boolean;
   onReplay?: () => void;
-  onPetalBurst?: () => void;
 }
 
 /**
@@ -27,7 +26,6 @@ export const RoyalEnvelope: React.FC<RoyalEnvelopeProps> = ({
   onOpen,
   isOpened,
   onReplay,
-  onPetalBurst,
 }) => {
   const [isOpening, setIsOpening] = useState(false);
   const [hasCracked, setHasCracked] = useState(false);
@@ -48,7 +46,6 @@ export const RoyalEnvelope: React.FC<RoyalEnvelopeProps> = ({
     // 2. Physical seal crack along organic fissure with spark burst
     setTimeout(() => {
       setHasCracked(true);
-      if (onPetalBurst) onPetalBurst();
     }, 250);
 
     // 3. Complete emergence and unveil the invitation card
@@ -62,7 +59,6 @@ export const RoyalEnvelope: React.FC<RoyalEnvelopeProps> = ({
   const handleSkipDirectly = (e: React.MouseEvent) => {
     e.stopPropagation();
     royalAudio.playSealChime(true);
-    if (onPetalBurst) onPetalBurst();
     onOpen();
   };
 
