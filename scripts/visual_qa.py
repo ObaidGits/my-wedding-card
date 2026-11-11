@@ -43,7 +43,13 @@ def run_visual_qa():
             page_desktop.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
 
             page_desktop.goto("http://localhost:5173", wait_until="networkidle")
-            page_desktop.wait_for_timeout(1000)
+            # Capture Royal Preloader in action
+            page_desktop.wait_for_timeout(500)
+            page_desktop.screenshot(path=f"{output_dir}/00-royal-preloader.png", full_page=True)
+            print("Saved 00-royal-preloader.png")
+
+            # Wait for Royal Preloader to complete and fade out
+            page_desktop.wait_for_timeout(2000)
 
             # Capture Desktop Envelope
             page_desktop.screenshot(path=f"{output_dir}/01-desktop-envelope-redesign.png", full_page=True)
@@ -51,33 +57,29 @@ def run_visual_qa():
 
             # Click Wax Seal to open invitation
             page_desktop.locator('text=Touch Seal to Open').first.click(force=True)
-            page_desktop.wait_for_timeout(1400)
+            page_desktop.wait_for_timeout(1600)
 
-            # Capture Desktop Card I: Wedding Invitation
+            # Capture Desktop Card I: 3D Wedding Invitation Face
             page_desktop.screenshot(path=f"{output_dir}/03-desktop-card-redesign.png", full_page=True)
             print("Saved 03-desktop-card-redesign.png")
 
             # Switch to Card II: Schedule
             page_desktop.click('button:has-text("Schedule")')
-            page_desktop.wait_for_timeout(700)
+            page_desktop.wait_for_timeout(900)
             page_desktop.screenshot(path=f"{output_dir}/05-desktop-schedule-venue-redesign.png", full_page=True)
             print("Saved 05-desktop-schedule-venue-redesign.png")
 
-            # Switch to Card III: Venue
-            page_desktop.click('button:has-text("Venue")')
-            page_desktop.wait_for_timeout(700)
+            # Click Flip to Monogram Back cover
+            page_desktop.click('button:has-text("Flip to Monogram Back")')
+            page_desktop.wait_for_timeout(1000)
             page_desktop.screenshot(path=f"{output_dir}/07-desktop-family-blessings-redesign.png", full_page=True)
-            print("Saved 07-desktop-family-blessings-redesign.png")
+            print("Saved 07-desktop-family-blessings-redesign.png (3D Monogram Back)")
 
-            # Switch to Card IV: Blessings
-            page_desktop.click('button:has-text("Blessings")')
-            page_desktop.wait_for_timeout(700)
-
-            # Switch to Card V: Keepsake
-            page_desktop.click('button:has-text("Keepsake")')
-            page_desktop.wait_for_timeout(700)
+            # Switch to Classic Reader View
+            page_desktop.click('button:has-text("Classic Reader")')
+            page_desktop.wait_for_timeout(900)
             page_desktop.screenshot(path=f"{output_dir}/09-desktop-keepsake-card-redesign.png", full_page=True)
-            print("Saved 09-desktop-keepsake-card-redesign.png")
+            print("Saved 09-desktop-keepsake-card-redesign.png (Classic Reader)")
 
             page_desktop.close()
             context_desktop.close()
@@ -93,7 +95,7 @@ def run_visual_qa():
             page_mobile = context_mobile.new_page()
 
             page_mobile.goto("http://localhost:5173", wait_until="networkidle")
-            page_mobile.wait_for_timeout(1000)
+            page_mobile.wait_for_timeout(2500)
 
             # Capture Mobile Envelope
             page_mobile.screenshot(path=f"{output_dir}/02-mobile-envelope-redesign.png", full_page=True)
@@ -101,29 +103,29 @@ def run_visual_qa():
 
             # Click Wax Seal to open invitation on mobile
             page_mobile.locator('text=Touch Seal to Open').first.click(force=True)
-            page_mobile.wait_for_timeout(1400)
+            page_mobile.wait_for_timeout(1600)
 
-            # Capture Mobile Card I: Invitation
+            # Capture Mobile Card I: 3D Invitation
             page_mobile.screenshot(path=f"{output_dir}/04-mobile-card-redesign.png", full_page=True)
             print("Saved 04-mobile-card-redesign.png")
 
             # Switch to Card II: Schedule on mobile
             page_mobile.click('button:has-text("Schedule")')
-            page_mobile.wait_for_timeout(700)
+            page_mobile.wait_for_timeout(900)
             page_mobile.screenshot(path=f"{output_dir}/06-mobile-schedule-venue-redesign.png", full_page=True)
             print("Saved 06-mobile-schedule-venue-redesign.png")
 
-            # Switch to Card III: Venue on mobile
-            page_mobile.click('button:has-text("Venue")')
-            page_mobile.wait_for_timeout(700)
+            # Flip card on mobile
+            page_mobile.click('button:has-text("Flip to Monogram Back")')
+            page_mobile.wait_for_timeout(1000)
             page_mobile.screenshot(path=f"{output_dir}/08-mobile-family-blessings-redesign.png", full_page=True)
-            print("Saved 08-mobile-family-blessings-redesign.png")
+            print("Saved 08-mobile-family-blessings-redesign.png (Mobile 3D Monogram Back)")
 
-            # Switch to Card V: Keepsake on mobile
-            page_mobile.click('button:has-text("Keepsake")')
-            page_mobile.wait_for_timeout(700)
+            # Switch to Classic Reader on mobile
+            page_mobile.click('button:has-text("Classic Reader")')
+            page_mobile.wait_for_timeout(900)
             page_mobile.screenshot(path=f"{output_dir}/10-mobile-keepsake-card-redesign.png", full_page=True)
-            print("Saved 10-mobile-keepsake-card-redesign.png")
+            print("Saved 10-mobile-keepsake-card-redesign.png (Mobile Classic Reader)")
 
             page_mobile.close()
             context_mobile.close()

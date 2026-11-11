@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { InvitationPublicView, DEFAULT_WEDDING_SETTINGS } from '@wedding/contracts';
 import { fetchInvitation, fetchPublicSettings } from './services/api';
-import { InvitationCard } from './components/InvitationCard';
+import { CardSuite3D } from './components/CardSuite3D';
 import { RoyalEnvelope } from './components/RoyalEnvelope';
+import { RoyalPreloader } from './components/RoyalPreloader';
 import { AtmosphericBackground } from './components/ornaments';
 import { AmbientAudioToggle } from './components/AmbientAudio';
 import { AlertCircle, Loader2 } from 'lucide-react';
@@ -160,6 +161,9 @@ export function App() {
         position: 'relative',
       }}
     >
+      {/* Royal Cinematic Preloader with Monogram Crest */}
+      <RoyalPreloader coupleNames={coupleDisplayName} />
+
       {/* Living Royal Emerald Environment with Botanical Foliage */}
       <AtmosphericBackground />
 
@@ -266,12 +270,9 @@ export function App() {
                 isOpened={false}
               />
             ) : (
-              /* Stage 2: 3D Royal Physical Card Suite Unveiled */
+              /* Stage 2: Three.js 3D Royal Physical Card Suite Unveiled */
               <div className="animate-card-emerge" style={{ width: '100%' }}>
-                <InvitationCard
-                  invitation={invitation}
-                  onReplay={() => setIsEnvelopeOpened(false)}
-                />
+                <CardSuite3D invitation={invitation} />
               </div>
             )}
           </div>
