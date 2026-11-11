@@ -9,26 +9,36 @@ import {
   Image as ImageIcon,
   MessageCircle,
   Sparkles,
+  Heart,
+  Clock,
+  Users,
+  RotateCcw,
 } from 'lucide-react';
 import { InvitationPublicView } from '@wedding/contracts';
 import { recordDownload } from '../services/api';
 import { downloadCardAsPdf, downloadCardAsJpg } from '../services/cardCanvas';
-import {
-  RibbonBow,
-  OrnateDivider,
-  CornerFlourish,
-  BotanicalFloralHeader,
-  KineticArchedBorder,
-} from './FloralOrnaments';
 import { CardTilt } from './CardTilt';
 import { CountdownTimer } from './CountdownTimer';
+import {
+  BismillahCalligraphy,
+  BotanicalBorderFrame,
+  LayeredArchFrame,
+  OrnateArabesqueDivider,
+} from './ornaments';
 
 interface InvitationCardProps {
   invitation: InvitationPublicView;
+  onReplay?: () => void;
 }
 
-export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) => {
-  const [activeTab, setActiveTab] = useState<'card' | 'programme' | 'rsvp'>('card');
+type ChapterTab = 'card' | 'programme' | 'family' | 'keepsake';
+
+/**
+ * Royal Botanical Heirloom Wedding Keepsake Card
+ * Recreates the physical wedding invitation as an editorial luxury stationery booklet.
+ */
+export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation, onReplay }) => {
+  const [activeTab, setActiveTab] = useState<ChapterTab>('card');
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [downloadingJpg, setDownloadingJpg] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState<string | null>(null);
@@ -47,17 +57,68 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
     !family?.fatherName ||
     family.fatherName.includes('Father Name') ||
     family.fatherName.includes('Sample');
+
   const father = isDemoFallback
     ? isBaraat
       ? 'Dr. Tariq Khan'
       : 'Mr. Anwar Ahmed'
     : family?.fatherName || fallbackFamily?.fatherName || 'Parents & Family';
+
   const mother = isDemoFallback
     ? isBaraat
       ? 'Mrs. Shazia Khan'
       : 'Mrs. Parveen Ahmed'
     : family?.motherName || fallbackFamily?.motherName || '';
+
   const familyLine = mother ? `${father} & ${mother}` : father;
+
+  // Safe localized date parsing (immune to UTC timezone shift bugs)
+  const parseDateParts = (dStr?: string) => {
+    if (!dStr) return { day: '24', month: 'December', year: '2026', suffix: 'th' };
+    const parts = dStr.split('-');
+    if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+      const year = parts[0];
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      const dayNum = parseInt(parts[2], 10);
+      const suffix =
+        dayNum % 10 === 1 && dayNum !== 11
+          ? 'st'
+          : dayNum % 10 === 2 && dayNum !== 12
+            ? 'nd'
+            : dayNum % 10 === 3 && dayNum !== 13
+              ? 'rd'
+              : 'th';
+      const monthNames = [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ];
+      const month = monthNames[monthIdx] || 'December';
+      return { day: String(dayNum), month, year, suffix };
+    }
+    return { day: '24', month: 'December', year: '2026', suffix: 'th' };
+  };
+
+  const formatLongDate = (dStr?: string) => {
+    if (!dStr) return '';
+    const { day, month, year, suffix } = parseDateParts(dStr);
+    return `${day}${suffix} ${month} ${year}`;
+  };
+
+  const dateParts = parseDateParts(eventDetails.eventDate);
+
+  // Guest greeting and family redundancy protection
+  const guestGreetingText = invitation.webGreeting || `Dear ${invitation.guestName}`;
+  const alreadyHasFamily = /family/i.test(guestGreetingText);
 
   // Handle PDF Download
   const handleDownloadPdf = async () => {
@@ -160,229 +221,121 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
+  const chapters: { id: ChapterTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'card', label: 'Invitation', icon: <Heart size={14} /> },
+    { id: 'programme', label: 'Schedule', icon: <Clock size={14} /> },
+    { id: 'family', label: 'Blessings', icon: <Users size={14} /> },
+    { id: 'keepsake', label: 'Keepsake', icon: <Sparkles size={14} /> },
+  ];
+
   return (
     <div
       style={{
         width: '100%',
-        maxWidth: '580px',
+        maxWidth: '560px',
         margin: '0 auto',
-        padding: '0.75rem',
+        padding: '0.25rem',
       }}
     >
-      {/* Booklet Navigation Tabs */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          gap: '8px',
-          marginBottom: '1.25rem',
-          backgroundColor: 'rgba(250, 245, 237, 0.95)',
-          padding: '6px',
-          borderRadius: '32px',
-          border: '1px solid rgba(197, 160, 89, 0.4)',
-          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.1)',
-        }}
-        role="tablist"
-      >
-        <button
-          onClick={() => setActiveTab('card')}
-          style={{
-            flex: 1,
-            padding: '9px 14px',
-            borderRadius: '24px',
-            border: 'none',
-            fontSize: '0.85rem',
-            fontFamily: "'Cinzel', serif",
-            fontWeight: activeTab === 'card' ? 700 : 600,
-            letterSpacing: '0.5px',
-            backgroundColor: activeTab === 'card' ? '#C5A059' : 'transparent',
-            color: activeTab === 'card' ? '#FFF' : '#5A4B3A',
-            cursor: 'pointer',
-            transition: 'all 0.25s ease',
-            boxShadow: activeTab === 'card' ? '0 2px 8px rgba(197, 160, 89, 0.4)' : 'none',
-          }}
-          role="tab"
-          aria-selected={activeTab === 'card'}
-        >
-          Invitation Card
-        </button>
-        <button
-          onClick={() => setActiveTab('programme')}
-          style={{
-            flex: 1,
-            padding: '9px 14px',
-            borderRadius: '24px',
-            border: 'none',
-            fontSize: '0.85rem',
-            fontFamily: "'Cinzel', serif",
-            fontWeight: activeTab === 'programme' ? 700 : 600,
-            letterSpacing: '0.5px',
-            backgroundColor: activeTab === 'programme' ? '#C5A059' : 'transparent',
-            color: activeTab === 'programme' ? '#FFF' : '#5A4B3A',
-            cursor: 'pointer',
-            transition: 'all 0.25s ease',
-            boxShadow: activeTab === 'programme' ? '0 2px 8px rgba(197, 160, 89, 0.4)' : 'none',
-          }}
-          role="tab"
-          aria-selected={activeTab === 'programme'}
-        >
-          Schedule & Venue
-        </button>
-        <button
-          onClick={() => setActiveTab('rsvp')}
-          style={{
-            flex: 1,
-            padding: '9px 14px',
-            borderRadius: '24px',
-            border: 'none',
-            fontSize: '0.85rem',
-            fontFamily: "'Cinzel', serif",
-            fontWeight: activeTab === 'rsvp' ? 700 : 600,
-            letterSpacing: '0.5px',
-            backgroundColor: activeTab === 'rsvp' ? '#C5A059' : 'transparent',
-            color: activeTab === 'rsvp' ? '#FFF' : '#5A4B3A',
-            cursor: 'pointer',
-            transition: 'all 0.25s ease',
-            boxShadow: activeTab === 'rsvp' ? '0 2px 8px rgba(197, 160, 89, 0.4)' : 'none',
-          }}
-          role="tab"
-          aria-selected={activeTab === 'rsvp'}
-        >
-          RSVP & Blessings
-        </button>
-      </div>
+      {/* Chapter Story Navigation Bar */}
+      <nav aria-label="Invitation Chapters" className="invitation-nav-grid">
+        {chapters.map((ch) => {
+          const isActive = activeTab === ch.id;
+          return (
+            <button
+              key={ch.id}
+              onClick={() => setActiveTab(ch.id)}
+              className={`nav-chapter-btn ${isActive ? 'active' : ''}`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '5px',
+                padding: '8px 6px',
+                borderRadius: '20px',
+                border: isActive ? '1px solid #C6A15B' : '1px solid transparent',
+                fontSize: '0.78rem',
+                fontFamily: "var(--font-display, 'Cinzel', serif)",
+                fontWeight: isActive ? 700 : 600,
+                letterSpacing: '0.5px',
+                backgroundColor: isActive ? '#C6A15B' : 'transparent',
+                color: isActive ? '#FFFDF9' : '#5A4B3A',
+                cursor: 'pointer',
+                transition: 'all 0.25s ease',
+                boxShadow: isActive ? '0 3px 10px rgba(198, 161, 91, 0.35)' : 'none',
+                minHeight: '44px',
+              }}
+              role="tab"
+              aria-selected={isActive}
+            >
+              {ch.icon}
+              <span>{ch.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {/* Main Physical Card Recreation Container with 3D Tilt */}
       <CardTilt>
-        <div
-          className="glint-container"
-          style={{
-            position: 'relative',
-            backgroundColor: '#FAF7F2',
-            borderRadius: '24px',
-            padding: '1.25rem',
-            boxShadow:
-              '0 30px 60px -12px rgba(0, 0, 0, 0.4), 0 12px 24px -8px rgba(197, 160, 89, 0.15)',
-            border: '2px solid rgba(197, 160, 89, 0.45)',
-            overflow: 'hidden',
-          }}
-        >
-          {/* Outer Botanical Garland Header */}
-          <BotanicalFloralHeader color="#C5A059" leafColor="#5A6B56" />
-
-          {/* Central Arched Card Panel */}
-          <div
-            style={{
-              position: 'relative',
-              backgroundColor: '#FFFDFB',
-              borderRadius: '200px 200px 16px 16px',
-              border: '2px solid #C5A059',
-              padding: '2.5rem 1.5rem 2rem',
-              boxShadow: 'inset 0 0 40px rgba(245, 235, 220, 0.5)',
-              textAlign: 'center',
-              marginTop: '0.5rem',
-            }}
-          >
-            {/* Kinetic Golden SVG Border - Animates Stroke Drawing upon view */}
-            <KineticArchedBorder color="#C5A059" />
-
-            {/* Corner Flourishes */}
-            <div
-              style={{
-                position: 'absolute',
-                bottom: '12px',
-                left: '12px',
-                pointerEvents: 'none',
-                zIndex: 3,
-              }}
-            >
-              <CornerFlourish position="bottom-left" size={24} color="#C5A059" />
-            </div>
-            <div
-              style={{
-                position: 'absolute',
-                bottom: '12px',
-                right: '12px',
-                pointerEvents: 'none',
-                zIndex: 3,
-              }}
-            >
-              <CornerFlourish position="bottom-right" size={24} color="#C5A059" />
-            </div>
-
-            {/* Golden Ribbon Bow at the Apex */}
-            <div
-              style={{
-                marginTop: '-1.5rem',
-                marginBottom: '0.75rem',
-                position: 'relative',
-                zIndex: 4,
-              }}
-            >
-              <RibbonBow size={64} color="#C5A059" />
-            </div>
-
-            {/* TAB 1: FORMAL INVITATION CARD */}
+        <BotanicalBorderFrame goldColor="#C6A15B" leafColor="#6A7D63" blossomColor="#C79B79">
+          {/* Central Islamic Architectural Arch Frame */}
+          <LayeredArchFrame goldColor="#C6A15B" backgroundColor="#FFFDF9">
+            {/* CHAPTER 1: THE INVITATION CARD */}
             {activeTab === 'card' && (
-              <div className="animate-fade-in" style={{ position: 'relative', zIndex: 4 }}>
-                {/* English Opening Invocation - Refined Secular-Leaning Muslim Warmth */}
-                <div
-                  style={{
-                    fontFamily: "'Cinzel', serif",
-                    fontSize: '0.74rem',
-                    letterSpacing: '2.5px',
-                    color: '#8C6D33',
-                    textTransform: 'uppercase',
-                    fontWeight: 700,
-                    marginBottom: '0.2rem',
-                  }}
-                >
-                  In the Name of the Divine
-                </div>
+              <div className="animate-fade-in" style={{ padding: '0.25rem 0' }}>
+                {/* Authentic Arabic Bismillah Calligraphy */}
+                <BismillahCalligraphy color="#C6A15B" height={52} />
+
+                {/* Poetic English Invocation */}
                 <p
                   style={{
-                    fontSize: '0.88rem',
+                    fontSize: '0.84rem',
                     fontStyle: 'italic',
-                    fontFamily: 'var(--font-serif)',
+                    fontFamily: "var(--font-serif, 'Noto Serif', serif)",
                     color: '#5A4B3A',
-                    marginBottom: '0.75rem',
+                    marginTop: '0.35rem',
+                    marginBottom: '0.5rem',
                     fontWeight: 500,
+                    letterSpacing: '0.2px',
                   }}
                 >
-                  {wording?.bismillahEnglish || 'The Most Compassionate, the Most Merciful'}
+                  {wording?.bismillahEnglish ||
+                    'In the name of Allah, the Most Gracious, the Most Merciful'}
                 </p>
 
-                <OrnateDivider width="180px" color="#C5A059" />
+                <OrnateArabesqueDivider width="200px" color="#C6A15B" />
 
                 {/* Event Badge */}
                 <div
                   style={{
                     display: 'inline-block',
-                    backgroundColor: isBaraat ? 'rgba(89, 27, 38, 0.08)' : 'rgba(28, 59, 43, 0.08)',
-                    color: isBaraat ? '#591B26' : '#1C3B2B',
-                    padding: '5px 20px',
-                    borderRadius: '20px',
-                    fontSize: '0.8rem',
-                    fontFamily: "'Cinzel', serif",
+                    backgroundColor: isBaraat
+                      ? 'rgba(122, 28, 40, 0.08)'
+                      : 'rgba(25, 57, 43, 0.08)',
+                    color: isBaraat ? '#7A1C28' : '#19392B',
+                    padding: '6px 20px',
+                    borderRadius: '24px',
+                    fontSize: '0.76rem',
+                    fontFamily: "var(--font-display, 'Cinzel', serif)",
                     fontWeight: 700,
                     letterSpacing: '1.5px',
                     textTransform: 'uppercase',
-                    margin: '0.65rem 0',
-                    border: '1px solid rgba(197, 160, 89, 0.3)',
+                    margin: '0.45rem 0 0.75rem',
+                    border: '1.5px solid rgba(198, 161, 91, 0.4)',
                   }}
                 >
                   {invitation.eventTitle}
                 </div>
 
-                {/* Parents Request */}
-                <div style={{ margin: '0.75rem 0' }}>
+                {/* Parents Announcement */}
+                <div style={{ margin: '0.65rem 0' }}>
                   <p
                     style={{
-                      fontFamily: "'Cinzel', serif",
-                      fontSize: '1.05rem',
+                      fontFamily: "var(--font-display, 'Cinzel', serif)",
+                      fontSize: '1.02rem',
                       fontWeight: 700,
                       color: '#2C221E',
-                      marginBottom: '0.25rem',
+                      marginBottom: '0.2rem',
                       letterSpacing: '0.5px',
                     }}
                   >
@@ -390,9 +343,9 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
                   </p>
                   <p
                     style={{
-                      fontSize: '0.88rem',
+                      fontSize: '0.86rem',
                       fontStyle: 'italic',
-                      fontFamily: 'var(--font-serif)',
+                      fontFamily: "var(--font-serif, 'Noto Serif', serif)",
                       color: '#554A42',
                       maxWidth: '430px',
                       margin: '0 auto',
@@ -400,62 +353,88 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
                     }}
                   >
                     {wording?.familyInvitationParagraph ||
-                      'Together with their families, cordially invite you to celebrate the joyous union and wedding ceremony of'}
+                      'Together with their families and cherished elders, cordially invite you to celebrate the joyous union and wedding ceremony of'}
                   </p>
                 </div>
 
-                {/* Personalized Guest Badge */}
-                <div
-                  style={{
-                    margin: '1.25rem auto',
-                    padding: '1.1rem 1rem',
-                    backgroundColor: '#FAF5ED',
-                    borderRadius: '14px',
-                    border: '1.5px solid rgba(197, 160, 89, 0.4)',
-                    maxWidth: '440px',
-                    boxShadow: '0 4px 16px rgba(90, 70, 30, 0.06)',
-                  }}
-                >
+                {/* Distinguished Editorial Guest Greeting */}
+                <div style={{ margin: '1.15rem auto 0.85rem' }}>
                   <div
                     style={{
                       fontSize: '0.7rem',
                       textTransform: 'uppercase',
                       letterSpacing: '2.5px',
                       color: '#8C6D33',
-                      marginBottom: '0.25rem',
-                      fontFamily: "'Cinzel', serif",
+                      marginBottom: '0.3rem',
+                      fontFamily: "var(--font-display, 'Cinzel', serif)",
                       fontWeight: 700,
                     }}
                   >
-                    Honored Guest
+                    ✦ Exclusively Presented To ✦
                   </div>
                   <h2
                     style={{
-                      fontFamily: "'Playfair Display', serif",
-                      fontSize: 'clamp(1.3rem, 5vw, 1.75rem)',
+                      fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                      fontSize: 'clamp(1.35rem, 5vw, 1.85rem)',
                       fontWeight: 700,
                       color: '#1A1816',
                       letterSpacing: '0.5px',
                       wordBreak: 'break-word',
-                      overflowWrap: 'break-word',
+                      lineHeight: 1.25,
+                      textShadow: '0 1px 2px rgba(140, 109, 51, 0.15)',
                     }}
                   >
-                    {invitation.webGreeting || `Dear ${invitation.guestName}`}
+                    {guestGreetingText}
                   </h2>
+                  {!alreadyHasFamily && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        marginTop: '0.3rem',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: '32px',
+                          height: '1px',
+                          background: 'linear-gradient(90deg, transparent, #C6A15B)',
+                        }}
+                      />
+                      <span
+                        style={{
+                          color: '#8C6D33',
+                          fontSize: '0.82rem',
+                          fontStyle: 'italic',
+                          fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                        }}
+                      >
+                        & Family
+                      </span>
+                      <div
+                        style={{
+                          width: '32px',
+                          height: '1px',
+                          background: 'linear-gradient(90deg, #C6A15B, transparent)',
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
 
-                {/* Couple Names with Metallic Gold Foil Shimmer */}
-                <div style={{ margin: '1.25rem 0' }}>
+                {/* Couple Names Centerpiece with Metallic Gold Foil */}
+                <div style={{ margin: '1.15rem 0' }}>
                   <h1
                     className="gold-foil-text"
                     style={{
-                      fontFamily: "'Playfair Display', var(--font-serif)",
-                      fontSize: 'clamp(2rem, 7vw, 2.7rem)',
+                      fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                      fontSize: 'clamp(2rem, 7vw, 2.75rem)',
                       fontStyle: 'italic',
                       fontWeight: 700,
                       lineHeight: 1.15,
                       wordBreak: 'break-word',
-                      overflowWrap: 'break-word',
                     }}
                   >
                     {couple?.brideDisplayName && couple.brideDisplayName !== 'Bride'
@@ -467,21 +446,21 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '12px',
-                      margin: '0.35rem 0',
+                      gap: '14px',
+                      margin: '0.3rem 0',
                     }}
                   >
                     <div
                       style={{
-                        width: '46px',
+                        width: '48px',
                         height: '1px',
-                        background: 'linear-gradient(90deg, transparent, #C5A059)',
+                        background: 'linear-gradient(90deg, transparent, #C6A15B)',
                       }}
                     />
                     <span
                       style={{
                         fontStyle: 'italic',
-                        fontFamily: "'Playfair Display', serif",
+                        fontFamily: "var(--font-serif, 'Playfair Display', serif)",
                         fontSize: '1.2rem',
                         color: '#8C6D33',
                         fontWeight: 600,
@@ -491,22 +470,21 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
                     </span>
                     <div
                       style={{
-                        width: '46px',
+                        width: '48px',
                         height: '1px',
-                        background: 'linear-gradient(90deg, #C5A059, transparent)',
+                        background: 'linear-gradient(90deg, #C6A15B, transparent)',
                       }}
                     />
                   </div>
                   <h1
                     className="gold-foil-text"
                     style={{
-                      fontFamily: "'Playfair Display', var(--font-serif)",
-                      fontSize: 'clamp(2rem, 7vw, 2.7rem)',
+                      fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                      fontSize: 'clamp(2rem, 7vw, 2.75rem)',
                       fontStyle: 'italic',
                       fontWeight: 700,
                       lineHeight: 1.15,
                       wordBreak: 'break-word',
-                      overflowWrap: 'break-word',
                     }}
                   >
                     {couple?.groomDisplayName && couple.groomDisplayName !== 'Groom'
@@ -515,16 +493,16 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
                   </h1>
                 </div>
 
-                {/* Secular-Leaning Inspirational Verse */}
+                {/* Sacred Quranic Verse */}
                 {wording?.quranicVerse && (
                   <p
                     style={{
-                      fontSize: '0.85rem',
+                      fontSize: '0.84rem',
                       fontStyle: 'italic',
-                      fontFamily: 'var(--font-serif)',
-                      color: '#6E6259',
-                      maxWidth: '410px',
-                      margin: '0.85rem auto',
+                      fontFamily: "var(--font-serif, 'Noto Serif', serif)",
+                      color: '#554A42',
+                      maxWidth: '420px',
+                      margin: '0.75rem auto',
                       lineHeight: 1.5,
                     }}
                   >
@@ -532,128 +510,134 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
                   </p>
                 )}
 
-                {/* Date & Venue Snippet */}
+                {/* Date & Venue Teaser (Responsive stacked layout) */}
                 <div
                   style={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                    gap: '1.25rem',
-                    fontSize: '0.88rem',
-                    color: '#4A3E36',
-                    marginTop: '1.25rem',
-                    paddingTop: '0.85rem',
-                    borderTop: '1px dashed rgba(197, 160, 89, 0.5)',
+                    fontSize: '0.86rem',
+                    color: '#493426',
+                    marginTop: '1.15rem',
+                    paddingTop: '0.75rem',
+                    borderTop: '1px dashed rgba(198, 161, 91, 0.55)',
+                    fontWeight: 600,
+                    textAlign: 'center',
+                    lineHeight: 1.5,
                   }}
                 >
                   <div>
-                    <strong>{eventDetails.eventDay}</strong>, {eventDetails.eventDate}
+                    <strong>{eventDetails.eventDay}</strong> &bull;{' '}
+                    {formatLongDate(eventDetails.eventDate)}
                   </div>
-                  <div>&bull;</div>
-                  <div>{eventDetails.hallName}</div>
+                  <div style={{ color: '#8C6D33', fontSize: '0.82rem', marginTop: '2px' }}>
+                    {eventDetails.hallName}
+                  </div>
                 </div>
               </div>
             )}
 
-            {/* TAB 2: SCHEDULE & VENUE */}
+            {/* CHAPTER 2: SCHEDULE & VENUE */}
             {activeTab === 'programme' && (
-              <div className="animate-fade-in" style={{ padding: '0.5rem 0' }}>
+              <div className="animate-fade-in" style={{ padding: '0.25rem 0' }}>
                 <div
                   style={{
-                    fontSize: '0.75rem',
-                    fontFamily: "'Cinzel', serif",
+                    fontSize: '0.74rem',
+                    fontFamily: "var(--font-display, 'Cinzel', serif)",
                     textTransform: 'uppercase',
                     letterSpacing: '2.5px',
                     color: '#8C6D33',
                     fontWeight: 700,
-                    marginBottom: '0.5rem',
+                    marginBottom: '0.35rem',
                   }}
                 >
                   Event Schedule & Itinerary
                 </div>
 
-                {/* Live Countdown Timer */}
+                {/* Slender Countdown Ribbon */}
                 <CountdownTimer
                   eventDate={eventDetails.eventDate}
                   eventTitle={invitation.eventTitle}
                 />
 
-                {/* Stepped Date Card */}
+                {/* Formal Date Announcement Crest */}
                 <div
                   style={{
-                    backgroundColor: '#FAF7F0',
-                    border: '1.5px solid #EAE0D0',
-                    borderRadius: '14px',
-                    padding: '1.1rem',
                     margin: '0 auto 1.25rem',
-                    maxWidth: '380px',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.04)',
+                    maxWidth: '420px',
+                    textAlign: 'center',
                   }}
                 >
                   <div
                     style={{
-                      fontSize: '0.8rem',
+                      fontSize: '0.78rem',
                       color: '#7A6B5D',
                       textTransform: 'uppercase',
-                      fontFamily: "'Cinzel', serif",
-                      letterSpacing: '1px',
+                      fontFamily: "var(--font-display, 'Cinzel', serif)",
+                      letterSpacing: '2px',
+                      fontWeight: 700,
                     }}
                   >
                     {eventDetails.eventDay}
                   </div>
                   <div
                     style={{
-                      fontFamily: "'Cinzel', serif",
-                      fontSize: '2.6rem',
+                      fontFamily: "var(--font-display, 'Cinzel', serif)",
+                      fontSize: 'clamp(2.4rem, 8vw, 3rem)',
                       fontWeight: 700,
-                      color: '#C5A059',
+                      color: '#C6A15B',
                       lineHeight: 1,
-                      margin: '6px 0',
+                      margin: '4px 0',
                     }}
                   >
-                    {eventDetails.eventDate.split('-')[2] || '24'}
+                    {dateParts.day}
                   </div>
                   <div
                     style={{
                       fontSize: '0.88rem',
-                      fontWeight: 600,
+                      fontWeight: 700,
                       color: '#2C221E',
-                      letterSpacing: '1px',
+                      letterSpacing: '1.5px',
                       textTransform: 'uppercase',
+                      fontFamily: "var(--font-display, 'Cinzel', serif)",
                     }}
                   >
-                    {new Date(eventDetails.eventDate).toLocaleString('default', {
-                      month: 'long',
-                    }) || 'December'}{' '}
-                    {eventDetails.eventDate.split('-')[0] || '2026'}
+                    {dateParts.month} {dateParts.year}
                   </div>
-                  <div style={{ fontSize: '0.88rem', color: '#554A42', marginTop: '6px' }}>
+                  <div
+                    style={{
+                      fontSize: '0.86rem',
+                      color: '#554A42',
+                      marginTop: '4px',
+                    }}
+                  >
                     Arrival & Reception: <strong>{eventDetails.time}</strong>
                   </div>
                 </div>
 
-                {/* Detailed Programme Times */}
+                <OrnateArabesqueDivider width="220px" color="#C6A15B" />
+
+                {/* Detailed Programme Itinerary Timeline */}
                 {eventDetails.programme && eventDetails.programme.length > 0 && (
                   <div
                     style={{
                       textAlign: 'left',
                       maxWidth: '420px',
-                      margin: '0 auto 1.5rem',
+                      margin: '1rem auto 1.5rem',
                       padding: '0 0.5rem',
                     }}
                   >
-                    <h4
+                    <h3
                       style={{
-                        fontFamily: "'Cinzel', serif",
-                        fontSize: '1rem',
+                        fontFamily: "var(--font-display, 'Cinzel', serif)",
+                        fontSize: '0.9rem',
                         color: '#2C221E',
-                        marginBottom: '0.75rem',
+                        marginBottom: '0.65rem',
                         textAlign: 'center',
                         fontWeight: 700,
                         letterSpacing: '1px',
+                        textTransform: 'uppercase',
                       }}
                     >
-                      Celebration Itinerary
-                    </h4>
+                      Celebration Programme
+                    </h3>
                     {eventDetails.programme.map((item, idx) => (
                       <div
                         key={idx}
@@ -661,16 +645,16 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          padding: '10px 12px',
-                          borderBottom: '1px solid #F0EAE0',
-                          fontSize: '0.9rem',
+                          padding: '9px 10px',
+                          borderBottom: '1px solid rgba(198, 161, 91, 0.2)',
+                          fontSize: '0.88rem',
                         }}
                       >
                         <span
                           style={{
                             fontWeight: 700,
-                            color: '#C5A059',
-                            fontFamily: "'Cinzel', serif",
+                            color: '#8C6D33',
+                            fontFamily: "var(--font-display, 'Cinzel', serif)",
                             minWidth: '95px',
                           }}
                         >
@@ -684,17 +668,14 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
                   </div>
                 )}
 
-                {/* Venue Card */}
+                {/* Integrated Venue Section */}
                 <div
                   style={{
-                    backgroundColor: '#FAF5ED',
-                    border: '1.5px solid #EAE0D0',
-                    borderRadius: '14px',
-                    padding: '1.35rem 1rem',
-                    maxWidth: '430px',
+                    padding: '1.15rem 1rem',
+                    maxWidth: '440px',
                     margin: '0 auto',
                     textAlign: 'center',
-                    boxShadow: '0 4px 16px rgba(90, 70, 30, 0.05)',
+                    borderTop: '1px dashed rgba(198, 161, 91, 0.45)',
                   }}
                 >
                   <div
@@ -702,14 +683,14 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '6px',
-                      color: '#C5A059',
+                      color: '#C6A15B',
                     }}
                   >
-                    <MapPin size={18} />
+                    <MapPin size={17} />
                     <span
                       style={{
-                        fontSize: '0.75rem',
-                        fontFamily: "'Cinzel', serif",
+                        fontSize: '0.74rem',
+                        fontFamily: "var(--font-display, 'Cinzel', serif)",
                         textTransform: 'uppercase',
                         letterSpacing: '1.5px',
                         fontWeight: 700,
@@ -720,22 +701,29 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
                   </div>
                   <h3
                     style={{
-                      fontFamily: "'Playfair Display', serif",
-                      fontSize: '1.45rem',
+                      fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                      fontSize: '1.35rem',
                       color: '#1A1816',
-                      marginTop: '0.5rem',
+                      marginTop: '0.4rem',
                       fontWeight: 700,
                     }}
                   >
                     {eventDetails.hallName}
                   </h3>
-                  <p style={{ fontSize: '0.88rem', color: '#554A42', margin: '6px 0 1.25rem' }}>
+                  <p
+                    style={{
+                      fontSize: '0.86rem',
+                      color: '#554A42',
+                      margin: '4px 0 1.15rem',
+                      lineHeight: 1.45,
+                    }}
+                  >
                     {eventDetails.address}
                     <br />
                     {eventDetails.cityStatePin}
                   </p>
 
-                  {/* Venue Action Buttons */}
+                  {/* Venue Action Buttons (All >= 44px for touch accessibility) */}
                   <div
                     style={{
                       display: 'flex',
@@ -749,17 +737,19 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{
-                        padding: '9px 18px',
-                        backgroundColor: '#C5A059',
-                        color: '#FFF',
+                        padding: '10px 18px',
+                        backgroundColor: '#C6A15B',
+                        color: '#FFFDF9',
                         borderRadius: '24px',
-                        fontSize: '0.85rem',
-                        fontWeight: 600,
+                        fontSize: '0.82rem',
+                        fontWeight: 700,
+                        fontFamily: "var(--font-display, 'Cinzel', serif)",
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '6px',
                         textDecoration: 'none',
-                        boxShadow: '0 3px 10px rgba(197, 160, 89, 0.35)',
+                        boxShadow: '0 3px 10px rgba(198, 161, 91, 0.35)',
+                        minHeight: '44px',
                       }}
                     >
                       <Navigation size={15} />
@@ -769,326 +759,300 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
                     <button
                       onClick={handleAddToCalendar}
                       style={{
-                        padding: '9px 14px',
-                        backgroundColor: '#FFF',
-                        color: '#4A3E36',
-                        border: '1px solid #CBD5E1',
+                        padding: '10px 14px',
+                        backgroundColor: '#FFFDF9',
+                        color: '#493426',
+                        border: '1px solid rgba(198, 161, 91, 0.5)',
                         borderRadius: '24px',
-                        fontSize: '0.82rem',
+                        fontSize: '0.8rem',
                         fontWeight: 600,
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: '5px',
+                        gap: '6px',
                         cursor: 'pointer',
+                        minHeight: '44px',
                       }}
-                      title="Open Google Calendar event"
+                      title="Add to Google Calendar"
                     >
-                      <CalendarPlus size={14} />
+                      <CalendarPlus size={14} color="#8C6D33" />
                       Google Calendar
                     </button>
 
                     <button
                       onClick={handleDownloadIcs}
                       style={{
-                        padding: '9px 14px',
+                        padding: '10px 14px',
                         backgroundColor: '#FAF5ED',
                         color: '#5A4B3A',
-                        border: '1px solid #EAE0D0',
+                        border: '1px solid rgba(198, 161, 91, 0.4)',
                         borderRadius: '24px',
-                        fontSize: '0.82rem',
+                        fontSize: '0.8rem',
                         fontWeight: 600,
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: '5px',
+                        gap: '6px',
                         cursor: 'pointer',
+                        minHeight: '44px',
                       }}
                       title="Download .ics file for Apple Calendar, Outlook, or Android"
                     >
-                      <CalendarPlus size={14} />
-                      Download .ICS
+                      <CalendarPlus size={14} color="#8C6D33" />
+                      Apple / Outlook .ICS
                     </button>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* TAB 3: RSVP & BLESSINGS */}
-            {activeTab === 'rsvp' && (
-              <div className="animate-fade-in" style={{ padding: '0.5rem 0' }}>
+            {/* CHAPTER 3: FAMILY CONTACTS & BLESSINGS */}
+            {activeTab === 'family' && (
+              <div className="animate-fade-in" style={{ padding: '0.25rem 0' }}>
                 <div
                   style={{
-                    fontSize: '0.75rem',
-                    fontFamily: "'Cinzel', serif",
+                    fontSize: '0.74rem',
+                    fontFamily: "var(--font-display, 'Cinzel', serif)",
                     textTransform: 'uppercase',
                     letterSpacing: '2.5px',
                     color: '#8C6D33',
                     fontWeight: 700,
-                    marginBottom: '0.5rem',
+                    marginBottom: '0.35rem',
                   }}
                 >
-                  R.S.V.P. & Warm Wishes
+                  Family Contacts & Warm Blessings
                 </div>
 
                 <p
                   style={{
-                    fontSize: '0.88rem',
+                    fontSize: '0.86rem',
                     fontStyle: 'italic',
-                    fontFamily: 'var(--font-serif)',
-                    color: '#6E6259',
-                    maxWidth: '400px',
-                    margin: '0 auto 1.35rem',
+                    fontFamily: "var(--font-serif, 'Noto Serif', serif)",
+                    color: '#554A42',
+                    maxWidth: '410px',
+                    margin: '0 auto 1.25rem',
                     lineHeight: 1.5,
                   }}
                 >
-                  Your presence and heartfelt warm wishes are the greatest gifts to our families.
-                  Please feel free to connect with us for any assistance.
+                  Your presence and heartfelt prayers are the greatest gifts to our families. Please
+                  feel free to connect with our families for any assistance.
                 </p>
 
-                {/* RSVP Contact Cards */}
-                {rsvp?.visibility === 'hidden' ? (
+                {/* Family Calling Cards */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+                    gap: '12px',
+                    maxWidth: '480px',
+                    margin: '0 auto 1.25rem',
+                  }}
+                >
+                  {/* Groom Family Contact */}
                   <div
                     style={{
-                      backgroundColor: '#FAF5ED',
-                      padding: '1.35rem',
-                      borderRadius: '14px',
-                      border: '1px solid #EAE0D0',
-                      maxWidth: '420px',
-                      margin: '0 auto 1.5rem',
+                      backgroundColor: '#FAF7F2',
+                      padding: '1.15rem 0.85rem',
+                      borderRadius: '16px',
+                      border: '1.5px solid rgba(198, 161, 91, 0.45)',
                       textAlign: 'center',
+                      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
                     }}
                   >
                     <div
                       style={{
-                        fontSize: '0.9rem',
+                        fontSize: '0.7rem',
+                        fontFamily: "var(--font-display, 'Cinzel', serif)",
                         color: '#8C6D33',
                         fontWeight: 700,
-                        fontFamily: "'Cinzel', serif",
-                        marginBottom: '4px',
+                        letterSpacing: '1px',
+                        textTransform: 'uppercase',
                       }}
                     >
-                      Heartfelt Welcomes & Blessings
+                      Groom Family
                     </div>
-                    <p
+                    <div
                       style={{
-                        fontSize: '0.88rem',
-                        color: '#554A42',
-                        margin: 0,
-                        fontStyle: 'italic',
+                        fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                        fontWeight: 700,
+                        fontSize: '1rem',
+                        color: '#1A1816',
+                        margin: '4px 0',
                       }}
                     >
-                      Your gracious presence and heartfelt prayers are our family’s highest honor.
-                    </p>
+                      {rsvp?.groomContactName || 'Dr. Tariq Khan'}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: '0.82rem',
+                        color: '#554A42',
+                        fontFamily: 'monospace',
+                        marginBottom: '10px',
+                      }}
+                    >
+                      {rsvp?.groomContactPhone || '+91 98300 12345'}
+                    </div>
+                    <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
+                      {rsvp?.groomContactPhone && !rsvp.groomContactPhone.includes('*') && (
+                        <a
+                          href={`tel:${rsvp.groomContactPhone.replace(/\s+/g, '')}`}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            fontSize: '0.76rem',
+                            color: '#19392B',
+                            padding: '8px 12px',
+                            backgroundColor: '#FFFDF9',
+                            borderRadius: '16px',
+                            border: '1px solid rgba(198, 161, 91, 0.4)',
+                            textDecoration: 'none',
+                            fontWeight: 600,
+                            minHeight: '44px',
+                          }}
+                        >
+                          <Phone size={13} /> Call
+                        </a>
+                      )}
+                      {rsvp?.groomContactWhatsapp && !rsvp.groomContactWhatsapp.includes('*') && (
+                        <button
+                          onClick={() => handleSendWhatsAppBlessing(rsvp.groomContactWhatsapp)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            fontSize: '0.76rem',
+                            color: '#128C7E',
+                            padding: '8px 12px',
+                            backgroundColor: '#FFFDF9',
+                            borderRadius: '16px',
+                            border: '1px solid rgba(198, 161, 91, 0.4)',
+                            cursor: 'pointer',
+                            fontWeight: 600,
+                            minHeight: '44px',
+                          }}
+                        >
+                          <MessageCircle size={13} /> WhatsApp
+                        </button>
+                      )}
+                    </div>
                   </div>
-                ) : (
+
+                  {/* Bride Family Contact */}
                   <div
                     style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                      gap: '12px',
-                      maxWidth: '480px',
-                      margin: '0 auto 1.5rem',
+                      backgroundColor: '#FAF7F2',
+                      padding: '1.15rem 0.85rem',
+                      borderRadius: '16px',
+                      border: '1.5px solid rgba(198, 161, 91, 0.45)',
+                      textAlign: 'center',
+                      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
                     }}
                   >
-                    {/* Groom Side Contact */}
                     <div
                       style={{
-                        backgroundColor: '#FAF5ED',
-                        padding: '1.1rem',
-                        borderRadius: '12px',
-                        border: '1.5px solid #EAE0D0',
-                        textAlign: 'center',
+                        fontSize: '0.7rem',
+                        fontFamily: "var(--font-display, 'Cinzel', serif)",
+                        color: '#8C6D33',
+                        fontWeight: 700,
+                        letterSpacing: '1px',
+                        textTransform: 'uppercase',
                       }}
                     >
-                      <div
-                        style={{
-                          fontSize: '0.72rem',
-                          fontFamily: "'Cinzel', serif",
-                          color: '#8C6D33',
-                          fontWeight: 700,
-                          letterSpacing: '1px',
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        Groom Family
-                      </div>
-                      <div
-                        style={{
-                          fontFamily: "'Playfair Display', serif",
-                          fontWeight: 700,
-                          fontSize: '1.05rem',
-                          color: '#1A1816',
-                          margin: '4px 0',
-                        }}
-                      >
-                        {rsvp?.groomContactName || 'Family'}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: '0.85rem',
-                          color: '#554A42',
-                          fontFamily: 'monospace',
-                          marginBottom: '10px',
-                        }}
-                      >
-                        {rsvp?.groomContactPhone || '+91 ** **** ****'}
-                      </div>
-                      <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
-                        {rsvp?.groomContactPhone && !rsvp.groomContactPhone.includes('*') && (
-                          <a
-                            href={`tel:${rsvp.groomContactPhone.replace(/\s+/g, '')}`}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              fontSize: '0.78rem',
-                              color: '#1C3B2B',
-                              padding: '5px 12px',
-                              backgroundColor: '#FFF',
-                              borderRadius: '16px',
-                              border: '1px solid #CBD5E1',
-                              textDecoration: 'none',
-                              fontWeight: 600,
-                            }}
-                          >
-                            <Phone size={13} /> Call
-                          </a>
-                        )}
-                        {rsvp?.groomContactWhatsapp && !rsvp.groomContactWhatsapp.includes('*') && (
-                          <button
-                            onClick={() => handleSendWhatsAppBlessing(rsvp.groomContactWhatsapp)}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              fontSize: '0.78rem',
-                              color: '#128C7E',
-                              padding: '5px 12px',
-                              backgroundColor: '#FFF',
-                              borderRadius: '16px',
-                              border: '1px solid #CBD5E1',
-                              cursor: 'pointer',
-                              fontWeight: 600,
-                            }}
-                          >
-                            <MessageCircle size={13} /> WhatsApp
-                          </button>
-                        )}
-                      </div>
+                      Bride Family
                     </div>
-
-                    {/* Bride Side Contact */}
                     <div
                       style={{
-                        backgroundColor: '#FAF5ED',
-                        padding: '1.1rem',
-                        borderRadius: '12px',
-                        border: '1.5px solid #EAE0D0',
-                        textAlign: 'center',
+                        fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                        fontWeight: 700,
+                        fontSize: '1rem',
+                        color: '#1A1816',
+                        margin: '4px 0',
                       }}
                     >
-                      <div
-                        style={{
-                          fontSize: '0.72rem',
-                          fontFamily: "'Cinzel', serif",
-                          color: '#8C6D33',
-                          fontWeight: 700,
-                          letterSpacing: '1px',
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        Bride Family
-                      </div>
-                      <div
-                        style={{
-                          fontFamily: "'Playfair Display', serif",
-                          fontWeight: 700,
-                          fontSize: '1.05rem',
-                          color: '#1A1816',
-                          margin: '4px 0',
-                        }}
-                      >
-                        {rsvp?.brideContactName || 'Family'}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: '0.85rem',
-                          color: '#554A42',
-                          fontFamily: 'monospace',
-                          marginBottom: '10px',
-                        }}
-                      >
-                        {rsvp?.brideContactPhone || '+91 ** **** ****'}
-                      </div>
-                      <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
-                        {rsvp?.brideContactPhone && !rsvp.brideContactPhone.includes('*') && (
-                          <a
-                            href={`tel:${rsvp.brideContactPhone.replace(/\s+/g, '')}`}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              fontSize: '0.78rem',
-                              color: '#1C3B2B',
-                              padding: '5px 12px',
-                              backgroundColor: '#FFF',
-                              borderRadius: '16px',
-                              border: '1px solid #CBD5E1',
-                              textDecoration: 'none',
-                              fontWeight: 600,
-                            }}
-                          >
-                            <Phone size={13} /> Call
-                          </a>
-                        )}
-                        {rsvp?.brideContactWhatsapp && !rsvp.brideContactWhatsapp.includes('*') && (
-                          <button
-                            onClick={() => handleSendWhatsAppBlessing(rsvp.brideContactWhatsapp)}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              fontSize: '0.78rem',
-                              color: '#128C7E',
-                              padding: '5px 12px',
-                              backgroundColor: '#FFF',
-                              borderRadius: '16px',
-                              border: '1px solid #CBD5E1',
-                              cursor: 'pointer',
-                              fontWeight: 600,
-                            }}
-                          >
-                            <MessageCircle size={13} /> WhatsApp
-                          </button>
-                        )}
-                      </div>
+                      {rsvp?.brideContactName || 'Mr. Anwar Ahmed'}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: '0.82rem',
+                        color: '#554A42',
+                        fontFamily: 'monospace',
+                        marginBottom: '10px',
+                      }}
+                    >
+                      {rsvp?.brideContactPhone || '+91 98300 67890'}
+                    </div>
+                    <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
+                      {rsvp?.brideContactPhone && !rsvp.brideContactPhone.includes('*') && (
+                        <a
+                          href={`tel:${rsvp.brideContactPhone.replace(/\s+/g, '')}`}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            fontSize: '0.76rem',
+                            color: '#19392B',
+                            padding: '8px 12px',
+                            backgroundColor: '#FFFDF9',
+                            borderRadius: '16px',
+                            border: '1px solid rgba(198, 161, 91, 0.4)',
+                            textDecoration: 'none',
+                            fontWeight: 600,
+                            minHeight: '44px',
+                          }}
+                        >
+                          <Phone size={13} /> Call
+                        </a>
+                      )}
+                      {rsvp?.brideContactWhatsapp && !rsvp.brideContactWhatsapp.includes('*') && (
+                        <button
+                          onClick={() => handleSendWhatsAppBlessing(rsvp.brideContactWhatsapp)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            fontSize: '0.76rem',
+                            color: '#128C7E',
+                            padding: '8px 12px',
+                            backgroundColor: '#FFFDF9',
+                            borderRadius: '16px',
+                            border: '1px solid rgba(198, 161, 91, 0.4)',
+                            cursor: 'pointer',
+                            fontWeight: 600,
+                            minHeight: '44px',
+                          }}
+                        >
+                          <MessageCircle size={13} /> WhatsApp
+                        </button>
+                      )}
                     </div>
                   </div>
-                )}
+                </div>
+
+                <OrnateArabesqueDivider width="200px" color="#C6A15B" />
 
                 {/* Closing Du'a & Warm Blessings */}
-                <div style={{ marginTop: '1.25rem' }}>
+                <div style={{ marginTop: '1rem' }}>
                   <h3
                     style={{
-                      fontFamily: "'Playfair Display', serif",
-                      fontSize: '1.4rem',
+                      fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                      fontSize: '1.35rem',
                       fontStyle: 'italic',
-                      color: '#C5A059',
+                      color: '#C6A15B',
                       marginBottom: '0.35rem',
                       fontWeight: 700,
                     }}
                   >
-                    Warm Blessings & Wishes
+                    Warm Blessings & Prayers
                   </h3>
                   <p
                     style={{
-                      fontSize: '0.88rem',
+                      fontSize: '0.86rem',
                       fontStyle: 'italic',
-                      fontFamily: 'var(--font-serif)',
-                      color: '#6E6259',
+                      fontFamily: "var(--font-serif, 'Noto Serif', serif)",
+                      color: '#554A42',
                       maxWidth: '410px',
                       margin: '0 auto',
                       whiteSpace: 'pre-line',
-                      lineHeight: 1.5,
+                      lineHeight: 1.55,
                     }}
                   >
                     {wording?.closingPrayer ||
@@ -1097,131 +1061,245 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) =>
                 </div>
               </div>
             )}
-          </div>
 
-          {/* Keepsake Card Download Section (High Priority Deliverable) */}
-          <div
-            style={{
-              marginTop: '1.25rem',
-              padding: '1.35rem 1rem',
-              backgroundColor: '#FAF5ED',
-              borderRadius: '18px',
-              border: '1.5px solid rgba(197, 160, 89, 0.45)',
-              textAlign: 'center',
-              boxShadow: '0 4px 16px rgba(90, 70, 30, 0.05)',
-            }}
-          >
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '1.5px',
-                color: '#8C6D33',
-                fontFamily: "'Cinzel', serif",
-                marginBottom: '0.4rem',
-              }}
-            >
-              <Sparkles size={14} color="#C5A059" />
-              Personalized Keepsake Wedding Card
-            </div>
-            <p
-              style={{
-                fontSize: '0.86rem',
-                color: '#554A42',
-                marginBottom: '1rem',
-                lineHeight: 1.45,
-                maxWidth: '440px',
-                margin: '0 auto 1rem',
-              }}
-            >
-              Download your high-resolution traditional portrait card for printing or instant saving
-              to your phone gallery.
-            </p>
+            {/* CHAPTER 4: KEEPSAKE CARD DOWNLOAD */}
+            {activeTab === 'keepsake' && (
+              <div className="animate-fade-in" style={{ padding: '0.25rem 0' }}>
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontSize: '0.76rem',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '1.5px',
+                    color: '#8C6D33',
+                    fontFamily: "var(--font-display, 'Cinzel', serif)",
+                    marginBottom: '0.35rem',
+                  }}
+                >
+                  <Sparkles size={14} color="#C6A15B" />
+                  Personalized Keepsake Wedding Card
+                </div>
+                <p
+                  style={{
+                    fontSize: '0.86rem',
+                    color: '#554A42',
+                    lineHeight: 1.5,
+                    maxWidth: '430px',
+                    margin: '0 auto 1.25rem',
+                  }}
+                >
+                  Save your high-resolution traditional portrait card for physical printing on heavy
+                  cotton paper or instant sharing to your phone gallery.
+                </p>
 
-            <div
-              style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}
-            >
-              {/* PDF Button */}
-              <button
-                onClick={handleDownloadPdf}
-                disabled={downloadingPdf}
-                style={{
-                  backgroundColor: '#C5A059',
-                  color: '#FFF',
-                  border: 'none',
-                  padding: '11px 22px',
-                  borderRadius: '24px',
-                  fontSize: '0.9rem',
-                  fontFamily: "'Cinzel', serif",
-                  fontWeight: 700,
-                  letterSpacing: '0.5px',
-                  cursor: downloadingPdf ? 'wait' : 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  boxShadow: '0 4px 14px rgba(197, 160, 89, 0.4)',
-                  transition: 'all 0.2s ease',
-                }}
-              >
-                <FileText size={17} />
-                {downloadingPdf ? 'Generating PDF...' : 'Download PDF Card'}
-              </button>
+                {/* Keepsake Card Preview Motif */}
+                <div
+                  style={{
+                    maxWidth: '360px',
+                    margin: '0 auto 1.35rem',
+                    backgroundColor: '#FAF7F2',
+                    borderRadius: '16px',
+                    border: '1.5px solid rgba(198, 161, 91, 0.45)',
+                    padding: '1.25rem 1rem',
+                    boxShadow: '0 6px 18px rgba(0, 0, 0, 0.06)',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: "'Noto Naskh Arabic', serif",
+                      color: '#C6A15B',
+                      fontSize: '1rem',
+                      fontWeight: 700,
+                      marginBottom: '0.25rem',
+                    }}
+                  >
+                    بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
+                  </div>
+                  <div
+                    className="gold-foil-text"
+                    style={{
+                      fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                      fontSize: '1.35rem',
+                      fontWeight: 700,
+                      fontStyle: 'italic',
+                      margin: '2px 0',
+                    }}
+                  >
+                    {couple?.coupleDisplayName || 'Hafsha & Zeeshan'}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: '0.78rem',
+                      color: '#8C6D33',
+                      fontFamily: "var(--font-display, 'Cinzel', serif)",
+                      letterSpacing: '1px',
+                      textTransform: 'uppercase',
+                      fontWeight: 700,
+                      marginTop: '4px',
+                    }}
+                  >
+                    ✦ Exclusively For {invitation.guestName} ✦
+                  </div>
+                  <div
+                    style={{
+                      fontSize: '0.78rem',
+                      color: '#554A42',
+                      marginTop: '6px',
+                      paddingTop: '6px',
+                      borderTop: '1px dashed rgba(198, 161, 91, 0.35)',
+                    }}
+                  >
+                    {invitation.eventTitle} &bull; {formatLongDate(eventDetails.eventDate)}
+                    <br />
+                    {eventDetails.hallName}
+                  </div>
+                </div>
 
-              {/* JPG Button */}
-              <button
-                onClick={handleDownloadJpg}
-                disabled={downloadingJpg}
-                style={{
-                  backgroundColor: '#FFF',
-                  color: '#4A3E36',
-                  border: '1.5px solid #CBD5E1',
-                  padding: '11px 20px',
-                  borderRadius: '24px',
-                  fontSize: '0.9rem',
-                  fontFamily: "'Cinzel', serif",
-                  fontWeight: 700,
-                  letterSpacing: '0.5px',
-                  cursor: downloadingJpg ? 'wait' : 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  transition: 'all 0.2s ease',
-                }}
-              >
-                <ImageIcon size={17} />
-                {downloadingJpg ? 'Saving JPG...' : 'Save as JPG'}
-              </button>
-            </div>
+                {/* Download Action Buttons */}
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '12px',
+                    justifyContent: 'center',
+                    flexWrap: 'wrap',
+                    marginTop: '0.25rem',
+                  }}
+                >
+                  {/* PDF Button */}
+                  <button
+                    onClick={handleDownloadPdf}
+                    disabled={downloadingPdf}
+                    style={{
+                      backgroundColor: '#C6A15B',
+                      color: '#FFFDF9',
+                      border: 'none',
+                      padding: '12px 24px',
+                      borderRadius: '26px',
+                      fontSize: '0.88rem',
+                      fontFamily: "var(--font-display, 'Cinzel', serif)",
+                      fontWeight: 700,
+                      letterSpacing: '0.5px',
+                      cursor: downloadingPdf ? 'wait' : 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      boxShadow: '0 4px 16px rgba(198, 161, 91, 0.4)',
+                      transition: 'all 0.2s ease',
+                      minHeight: '44px',
+                    }}
+                  >
+                    <FileText size={17} />
+                    {downloadingPdf ? 'Generating PDF...' : 'Download PDF Card'}
+                  </button>
 
-            {downloadSuccess && (
-              <div
-                style={{
-                  marginTop: '0.85rem',
-                  color: '#1C3B2B',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                }}
-              >
-                <Check size={16} /> {downloadSuccess}
+                  {/* JPG Button */}
+                  <button
+                    onClick={handleDownloadJpg}
+                    disabled={downloadingJpg}
+                    style={{
+                      backgroundColor: '#FFFDF9',
+                      color: '#493426',
+                      border: '1.5px solid rgba(198, 161, 91, 0.5)',
+                      padding: '12px 22px',
+                      borderRadius: '26px',
+                      fontSize: '0.88rem',
+                      fontFamily: "var(--font-display, 'Cinzel', serif)",
+                      fontWeight: 700,
+                      letterSpacing: '0.5px',
+                      cursor: downloadingJpg ? 'wait' : 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      transition: 'all 0.2s ease',
+                      minHeight: '44px',
+                    }}
+                  >
+                    <ImageIcon size={17} color="#8C6D33" />
+                    {downloadingJpg ? 'Saving JPG...' : 'Save as JPG'}
+                  </button>
+                </div>
+
+                {downloadSuccess && (
+                  <div
+                    style={{
+                      marginTop: '0.85rem',
+                      color: '#19392B',
+                      fontSize: '0.84rem',
+                      fontWeight: 600,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
+                    }}
+                  >
+                    <Check size={16} /> {downloadSuccess}
+                  </div>
+                )}
+
+                {downloadCount > 0 && (
+                  <div style={{ marginTop: '0.65rem', fontSize: '0.76rem', color: '#7A6B5D' }}>
+                    Downloaded {downloadCount} {downloadCount === 1 ? 'time' : 'times'}
+                  </div>
+                )}
+
+                <div
+                  style={{
+                    marginTop: '1.15rem',
+                    fontSize: '0.74rem',
+                    color: '#7A6B5D',
+                    fontStyle: 'italic',
+                    maxWidth: '380px',
+                    margin: '1.15rem auto 0',
+                    lineHeight: 1.45,
+                  }}
+                >
+                  Print Recommendation: Print on 300 GSM warm ivory or textured cotton paper for an
+                  authentic royal heirloom finish.
+                </div>
               </div>
             )}
-
-            {downloadCount > 0 && (
-              <div style={{ marginTop: '0.5rem', fontSize: '0.75rem', color: '#999' }}>
-                Downloaded {downloadCount} {downloadCount === 1 ? 'time' : 'times'}
-              </div>
-            )}
-          </div>
-        </div>
+          </LayeredArchFrame>
+        </BotanicalBorderFrame>
       </CardTilt>
+
+      {/* Discreet Replay Ceremony Control */}
+      {onReplay && (
+        <div style={{ textAlign: 'center', marginTop: '1.15rem' }}>
+          <button
+            onClick={onReplay}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#919780',
+              fontSize: '0.76rem',
+              fontFamily: "var(--font-display, 'Cinzel', serif)",
+              letterSpacing: '1px',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '8px 14px',
+              minHeight: '44px',
+              textDecoration: 'underline',
+              textUnderlineOffset: '3px',
+              transition: 'color 0.2s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.color = '#F8F2E7';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.color = '#919780';
+            }}
+            title="Replay the royal envelope unboxing ceremony"
+          >
+            <RotateCcw size={13} />
+            <span>Replay Royal Envelope Ceremony</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 };

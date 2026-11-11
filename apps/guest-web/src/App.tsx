@@ -3,12 +3,11 @@ import { InvitationPublicView, DEFAULT_WEDDING_SETTINGS } from '@wedding/contrac
 import { fetchInvitation, fetchPublicSettings } from './services/api';
 import { InvitationCard } from './components/InvitationCard';
 import { RoyalEnvelope } from './components/RoyalEnvelope';
-import { GoldDustCanvas } from './components/GoldDustCanvas';
+import { AtmosphericBackground } from './components/ornaments';
 import { AmbientAudioToggle } from './components/AmbientAudio';
 import { AlertCircle, Loader2 } from 'lucide-react';
 
 export function App() {
-  const [token, setToken] = useState<string | null>(null);
   const [invitation, setInvitation] = useState<InvitationPublicView | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +42,6 @@ export function App() {
     };
 
     if (extractedToken) {
-      setToken(extractedToken);
       fetchInvitation(extractedToken)
         .then((data) => {
           setInvitation(data);
@@ -162,8 +160,8 @@ export function App() {
         position: 'relative',
       }}
     >
-      {/* Living Atmosphere: Floating Gold Embers Particles */}
-      <GoldDustCanvas />
+      {/* Living Royal Emerald Environment with Botanical Foliage */}
+      <AtmosphericBackground />
 
       {/* Zero-Cost Ambient Royal Music Synthesizer */}
       <AmbientAudioToggle />
@@ -172,17 +170,17 @@ export function App() {
       <header
         style={{
           textAlign: 'center',
-          padding: '1rem 3.5rem 0.5rem',
+          padding: '0.85rem 3.5rem 0.4rem',
           position: 'relative',
           zIndex: 10,
         }}
       >
         <div
           style={{
-            fontFamily: "'Cinzel', serif",
-            fontSize: 'clamp(0.65rem, 2.8vw, 0.75rem)',
+            fontFamily: "var(--font-display, 'Cinzel', serif)",
+            fontSize: 'clamp(0.65rem, 2.5vw, 0.75rem)',
             letterSpacing: 'clamp(1.5px, 0.6vw, 3px)',
-            color: '#D4AF37',
+            color: '#C6A15B',
             textTransform: 'uppercase',
             fontWeight: 700,
             marginBottom: '0.2rem',
@@ -193,7 +191,7 @@ export function App() {
         <h3
           className="gold-foil-text"
           style={{
-            fontFamily: "'Playfair Display', serif",
+            fontFamily: "var(--font-serif, 'Playfair Display', serif)",
             fontSize: 'clamp(1.15rem, 4.5vw, 1.6rem)',
             letterSpacing: '1px',
             fontWeight: 700,
@@ -216,14 +214,14 @@ export function App() {
         }}
       >
         {loading ? (
-          <div style={{ textAlign: 'center', color: '#D4AF37', padding: '3rem' }}>
+          <div style={{ textAlign: 'center', color: '#C6A15B', padding: '3rem' }}>
             <Loader2 size={38} className="animate-spin" style={{ margin: '0 auto 1rem' }} />
             <p
               style={{
-                fontFamily: "'Cinzel', serif",
+                fontFamily: "var(--font-display, 'Cinzel', serif)",
                 fontSize: '1rem',
                 letterSpacing: '1px',
-                color: '#F7E8AA',
+                color: '#F8F2E7',
               }}
             >
               Preparing your personalized royal invitation...
@@ -234,18 +232,18 @@ export function App() {
             style={{
               maxWidth: '440px',
               padding: '2.25rem 1.75rem',
-              backgroundColor: '#FFFDFB',
+              backgroundColor: '#FFFDF9',
               borderRadius: '16px',
-              boxShadow: '0 12px 32px rgba(0,0,0,0.4)',
+              boxShadow: '0 16px 40px rgba(0, 0, 0, 0.5)',
               textAlign: 'center',
-              border: '1.5px solid rgba(197, 160, 89, 0.4)',
+              border: '1.5px solid rgba(198, 161, 91, 0.45)',
             }}
           >
-            <AlertCircle size={42} color="#591B26" style={{ margin: '0 auto 1rem' }} />
+            <AlertCircle size={42} color="#7A1C28" style={{ margin: '0 auto 1rem' }} />
             <h3
               style={{
-                fontFamily: "'Playfair Display', serif",
-                color: '#591B26',
+                fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                color: '#7A1C28',
                 marginBottom: '0.5rem',
                 fontSize: '1.35rem',
                 fontWeight: 700,
@@ -253,34 +251,13 @@ export function App() {
             >
               Invitation Not Found
             </h3>
-            <p style={{ color: '#554A42', fontSize: '0.9rem', lineHeight: 1.55 }}>
+            <p style={{ color: '#493426', fontSize: '0.9rem', lineHeight: 1.55 }}>
               The personalized invitation link you followed may be invalid or has expired. Please
               verify the link provided by the host.
             </p>
           </div>
         ) : invitation ? (
           <div style={{ width: '100%' }}>
-            {!token && (
-              <div
-                style={{
-                  textAlign: 'center',
-                  padding: '7px 16px',
-                  backgroundColor: 'rgba(212, 175, 55, 0.12)',
-                  border: '1px solid rgba(212, 175, 55, 0.35)',
-                  borderRadius: '24px',
-                  fontSize: '0.78rem',
-                  fontFamily: "'Cinzel', serif",
-                  color: '#F7E8AA',
-                  maxWidth: '420px',
-                  margin: '0 auto 1rem',
-                  letterSpacing: '0.5px',
-                  backdropFilter: 'blur(6px)',
-                }}
-              >
-                Template Preview Mode &bull; Open personalized link /invite/:token
-              </div>
-            )}
-
             {/* Stage 1: Interactive Royal Envelope Opening Ceremony */}
             {!isEnvelopeOpened ? (
               <RoyalEnvelope
@@ -289,15 +266,12 @@ export function App() {
                 isOpened={false}
               />
             ) : (
-              /* Stage 2: Card Unveiled with Smooth Emergence & Replay Controls */
+              /* Stage 2: Card Unveiled with Smooth Emergence */
               <div className="animate-card-emerge" style={{ width: '100%' }}>
-                <RoyalEnvelope
+                <InvitationCard
                   invitation={invitation}
-                  onOpen={() => {}}
-                  isOpened={true}
                   onReplay={() => setIsEnvelopeOpened(false)}
                 />
-                <InvitationCard invitation={invitation} />
               </div>
             )}
           </div>
@@ -310,8 +284,8 @@ export function App() {
           textAlign: 'center',
           padding: '1.5rem 0.5rem',
           fontSize: '0.82rem',
-          color: '#C5A059',
-          fontFamily: "'Cinzel', serif",
+          color: '#C6A15B',
+          fontFamily: "var(--font-display, 'Cinzel', serif)",
           letterSpacing: '1px',
           position: 'relative',
           zIndex: 10,

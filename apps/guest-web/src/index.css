@@ -1,5 +1,21 @@
 /* Locally bundled OFL-licensed fonts */
 @font-face {
+  font-family: 'Noto Naskh Arabic';
+  src: url('/fonts/NotoNaskhArabic-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  src: url('/fonts/NotoNaskhArabic-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Noto Serif';
   src: url('/fonts/NotoSerif-Regular.ttf') format('truetype');
   font-weight: 400;
@@ -40,22 +56,26 @@
 }
 
 :root {
-  --color-gold: #c5a059;
+  /* Royal Botanical Heirloom Palette Tokens */
+  --color-royal-emerald-noir: #081310;
+  --color-royal-emerald: #10251e;
+  --color-forest-green: #19392b;
+  --color-warm-ivory: #f8f2e7;
+  --color-pure-parchment: #fffdf9;
+  --color-antique-champagne: #c6a15b;
+  --color-burnished-gold: #a68037;
   --color-gold-bright: #d4af37;
   --color-gold-light: #f7e8aa;
-  --color-gold-deep: #8c6d33;
-  --color-emerald-deep: #0b1a15;
-  --color-emerald-noir: #060e0c;
-  --color-burgundy: #591b26;
-  --color-ivory: #faf7f2;
-  --color-cream: #f4ede2;
-  --color-card-bg: #fffdfb;
-  --color-charcoal: #1a1816;
-  --color-muted: #6b6b6b;
+  --color-muted-sage: #919780;
+  --color-botanical-peach: #c79b79;
+  --color-deep-espresso: #493426;
+  --color-carmine-wax: #7a1c28;
 
+  /* Typography Stack */
+  --font-arabic: 'Noto Naskh Arabic', 'Scheherazade New', 'Amiri', serif;
   --font-serif: 'Playfair Display', 'Cormorant Garamond', 'Noto Serif', Georgia, serif;
   --font-display: 'Cinzel', 'Playfair Display', serif;
-  --font-sans: 'Noto Sans', 'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Noto Sans', system-ui, -apple-system, sans-serif;
 }
 
 * {
@@ -64,17 +84,24 @@
   padding: 0;
 }
 
+html {
+  overflow-x: hidden;
+  max-width: 100%;
+  width: 100%;
+}
+
 body {
   font-family: var(--font-sans);
-  background: radial-gradient(circle at 50% 20%, #10241e 0%, #08120f 55%, #040807 100%);
-  background-attachment: fixed;
-  color: var(--color-charcoal);
+  background-color: var(--color-royal-emerald-noir);
+  color: var(--color-deep-espresso);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  max-width: 100%;
+  width: 100%;
 }
 
 #root {
@@ -83,9 +110,18 @@ body {
   flex-direction: column;
   position: relative;
   z-index: 2;
+  overflow-x: hidden;
+  max-width: 100%;
+  width: 100%;
 }
 
-/* Metallic Gold Foil Shimmer Animation */
+/* Accessible visible focus states */
+:focus-visible {
+  outline: 2px solid var(--color-antique-champagne);
+  outline-offset: 3px;
+}
+
+/* Metallic Antique Gold Foil Shimmer Animation */
 @keyframes goldShimmer {
   0% {
     background-position: 0% center;
@@ -98,17 +134,29 @@ body {
 .gold-foil-text {
   background: linear-gradient(
     115deg,
-    #996515 0%,
-    #d4af37 25%,
-    #fff2b2 50%,
-    #d4af37 75%,
-    #996515 100%
+    #7a5813 0%,
+    #b8860b 22%,
+    #e8c878 48%,
+    #b8860b 72%,
+    #6a4c0e 100%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: goldShimmer 5s linear infinite;
+  filter: drop-shadow(0 1px 1px rgba(90, 70, 30, 0.2));
+  animation: goldShimmer 6s linear infinite;
   display: inline-block;
+}
+
+/* 0% CPU GPU-Accelerated Subtle Breathing for Keepsake Card */
+@keyframes subtleCardBreathe {
+  0%,
+  100% {
+    transform: rotateX(0deg) rotateY(0deg);
+  }
+  50% {
+    transform: rotateX(1.2deg) rotateY(-1deg);
+  }
 }
 
 /* Light Glint Traversing across borders */
@@ -137,13 +185,13 @@ body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.08) 45%,
-    rgba(255, 255, 255, 0.28) 50%,
-    rgba(255, 255, 255, 0.08) 55%,
+    rgba(255, 255, 255, 0.05) 45%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.05) 55%,
     transparent 100%
   );
   transform: translateX(-100%) rotate(25deg);
-  animation: glintSweep 7s infinite ease-in-out;
+  animation: glintSweep 8s infinite ease-in-out;
   pointer-events: none;
 }
 
@@ -151,7 +199,7 @@ body {
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -163,14 +211,62 @@ body {
   animation: fadeIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Pulse Animation */
+/* Card Emergence from Envelope Pocket */
+@keyframes cardEmerge {
+  0% {
+    transform: translateY(50px) scale(0.94);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-card-emerge {
+  animation: cardEmerge 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Envelope Flap 3D Fold Open */
+@keyframes flapFoldOpen {
+  0% {
+    transform: rotateX(0deg);
+  }
+  100% {
+    transform: rotateX(-180deg);
+  }
+}
+
+/* Wax Seal Sparkle Burst */
+@keyframes sealSparkle {
+  0% {
+    transform: scale(0.8) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.6) rotate(45deg);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.2) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+.animate-seal-burst {
+  animation: sealSparkle 0.75s ease-out forwards;
+}
+
+/* Pulse Glow for Interactive Seal Prompt */
 @keyframes pulseGlow {
   0%,
   100% {
-    box-shadow: 0 0 14px rgba(212, 175, 55, 0.35);
+    box-shadow: 0 4px 18px rgba(198, 161, 91, 0.25);
+    transform: scale(1);
   }
   50% {
-    box-shadow: 0 0 28px rgba(212, 175, 55, 0.7);
+    box-shadow: 0 6px 26px rgba(198, 161, 91, 0.55);
+    transform: scale(1.02);
   }
 }
 
@@ -178,38 +274,7 @@ body {
   animation: pulseGlow 2.8s infinite ease-in-out;
 }
 
-/* Royal Floating Animation */
-@keyframes royalFloat {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
-.animate-float {
-  animation: royalFloat 4s ease-in-out infinite;
-}
-
-/* Kinetic Border Stroke Drawing */
-@keyframes drawStroke {
-  from {
-    stroke-dashoffset: 1000;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.kinetic-stroke {
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 1000;
-  animation: drawStroke 2.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-}
-
-/* Audio Equalizer Pulses */
+/* Smooth Equalizer Animation for Audio Toggle */
 @keyframes eqPulse1 {
   0% {
     height: 3px;
@@ -237,40 +302,52 @@ body {
   }
 }
 
-/* Envelope Card Slide Up Animation */
-@keyframes cardEmerge {
-  0% {
-    transform: translateY(60px) scale(0.92);
-    opacity: 0;
-  }
-  100% {
-    transform: translateY(0px) scale(1);
-    opacity: 1;
+/* Invitation Chapter Navigation Grid */
+.invitation-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 0.85rem;
+  background-color: rgba(248, 242, 231, 0.95);
+  padding: 6px;
+  border-radius: 24px;
+  border: 1.5px solid rgba(198, 161, 91, 0.45);
+  box-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 520px) {
+  .invitation-nav-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
-.animate-card-emerge {
-  animation: cardEmerge 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+/* Interactive Navigation Hover and Active State */
+.nav-chapter-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #7a6b5d;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
 }
 
-/* Wax Seal Sparkle Burst */
-@keyframes sealSparkle {
-  0% {
-    transform: scale(0.8) rotate(0deg);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.6) rotate(45deg);
-    opacity: 0.8;
-  }
-  100% {
-    transform: scale(2.2) rotate(90deg);
-    opacity: 0;
-  }
+.nav-chapter-btn:hover {
+  color: var(--color-deep-espresso);
+  background-color: rgba(198, 161, 91, 0.12);
 }
 
-.animate-seal-burst {
-  animation: sealSparkle 0.75s ease-out forwards;
+.nav-chapter-btn.active {
+  background: linear-gradient(135deg, #c6a15b 0%, #a68037 100%);
+  color: #ffffff;
+  border-color: #c6a15b;
+  box-shadow: 0 3px 10px rgba(166, 128, 55, 0.3);
 }
 
 /* Reduced motion preference */
@@ -285,7 +362,7 @@ body {
   }
   .gold-foil-text {
     animation: none !important;
-    -webkit-text-fill-color: #d4af37 !important;
+    -webkit-text-fill-color: #c6a15b !important;
   }
   .glint-container::after {
     display: none !important;

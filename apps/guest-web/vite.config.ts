@@ -13,4 +13,14 @@ export default defineConfig({
       },
     },
   },
+  preview: {
+    port: 5173,
+    host: true,
+    proxy: {
+      '/api': {
+        target: process.env.API_BASE_URL || 'http://localhost:3001',
+        changeOrigin: true,
+      },
+    },
+  },
 });
