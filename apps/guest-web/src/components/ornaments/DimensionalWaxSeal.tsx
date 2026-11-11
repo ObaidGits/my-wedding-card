@@ -10,11 +10,12 @@ interface DimensionalWaxSealProps {
 }
 
 /**
- * Three-Dimensional Tactile Royal Carmine Wax Seal
+ * Three-Dimensional Tactile Antique Gold Wax Seal
  * Features:
- * - Organic scalloped molten wax perimeter
- * - Multi-stop radial gradient creating believable spherical curvature & light reflection
- * - Embossed botanical laurel wreath & couple monogram (H & Z)
+ * - Organic scalloped molten wax perimeter with authentic hot-melt dripping
+ * - Metallic antique gold radial gradients matching the royal emerald & gold palette
+ * - Deeply debossed couple monogram (H ❦ Z) flanked by classical laurel wreaths
+ * - Zero cheap text ("ROYAL SEAL" eliminated)
  * - Tactile depression on press
  * - Organic crack animation and spark burst on break
  */
@@ -23,7 +24,7 @@ export const DimensionalWaxSeal: React.FC<DimensionalWaxSealProps> = ({
   isOpening = false,
   hasCracked = false,
   size = 94,
-  monogram = 'H & Z',
+  monogram = 'H ❦ Z',
   className = '',
 }) => {
   return (
@@ -47,7 +48,7 @@ export const DimensionalWaxSeal: React.FC<DimensionalWaxSealProps> = ({
           onClick();
         }
       }}
-      aria-label="Break royal wax seal to open wedding invitation"
+      aria-label="Touch seal to open wedding invitation"
     >
       {/* Outer Golden Halo Glow */}
       <div
@@ -56,7 +57,7 @@ export const DimensionalWaxSeal: React.FC<DimensionalWaxSealProps> = ({
           inset: 0,
           borderRadius: '50%',
           background:
-            'radial-gradient(circle, rgba(212, 175, 55, 0.45) 0%, rgba(212, 175, 55, 0.1) 60%, transparent 75%)',
+            'radial-gradient(circle, rgba(212, 175, 55, 0.45) 0%, rgba(198, 161, 91, 0.15) 55%, transparent 75%)',
           filter: 'blur(8px)',
           opacity: isOpening ? 0.9 : 0.65,
           transition: 'opacity 0.3s ease',
@@ -72,14 +73,14 @@ export const DimensionalWaxSeal: React.FC<DimensionalWaxSealProps> = ({
             inset: '-20px',
             borderRadius: '50%',
             background:
-              'radial-gradient(circle, rgba(255, 240, 160, 0.95) 0%, rgba(212, 175, 55, 0.6) 45%, transparent 70%)',
+              'radial-gradient(circle, rgba(255, 245, 200, 0.95) 0%, rgba(212, 175, 55, 0.6) 45%, transparent 70%)',
             pointerEvents: 'none',
             zIndex: 10,
           }}
         />
       )}
 
-      {/* Main 3D Wax Seal Geometry */}
+      {/* Main 3D Antique Gold Wax Seal Geometry */}
       <svg
         width={size}
         height={size}
@@ -88,76 +89,84 @@ export const DimensionalWaxSeal: React.FC<DimensionalWaxSealProps> = ({
         xmlns="http://www.w3.org/2000/svg"
         style={{
           filter:
-            'drop-shadow(0 10px 20px rgba(0, 0, 0, 0.65)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4))',
-          transform: isOpening ? 'scale(1.15) rotate(8deg)' : 'scale(1) rotate(0deg)',
+            'drop-shadow(0 12px 24px rgba(0, 0, 0, 0.75)) drop-shadow(0 3px 6px rgba(198, 161, 91, 0.35))',
+          transform: isOpening ? 'scale(1.12) rotate(6deg)' : 'scale(1) rotate(0deg)',
           transition: 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
         <defs>
-          {/* Rich Multidimensional Carmine Wax Gradients */}
-          <radialGradient id="waxBody" cx="38%" cy="34%" r="62%">
-            <stop offset="0%" stopColor="#C43B4B" />
-            <stop offset="28%" stopColor="#9E2232" />
-            <stop offset="68%" stopColor="#6E121E" />
-            <stop offset="100%" stopColor="#400810" />
+          {/* Luminous Antique Molten Gold Wax Gradients */}
+          <radialGradient id="goldWaxBody" cx="36%" cy="32%" r="65%">
+            <stop offset="0%" stopColor="#FFF3D1" />
+            <stop offset="22%" stopColor="#E2C278" />
+            <stop offset="55%" stopColor="#C6A15B" />
+            <stop offset="85%" stopColor="#8C6721" />
+            <stop offset="100%" stopColor="#523B0F" />
           </radialGradient>
 
-          <radialGradient id="waxBevel" cx="35%" cy="30%" r="65%">
-            <stop offset="0%" stopColor="rgba(255, 255, 255, 0.45)" />
-            <stop offset="35%" stopColor="rgba(255, 255, 255, 0)" />
-            <stop offset="75%" stopColor="rgba(0, 0, 0, 0.45)" />
-            <stop offset="100%" stopColor="rgba(0, 0, 0, 0.75)" />
+          <radialGradient id="goldWaxHighlight" cx="30%" cy="26%" r="45%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.75" />
+            <stop offset="50%" stopColor="#FFEAA7" stopOpacity="0.25" />
+            <stop offset="100%" stopColor="#C6A15B" stopOpacity="0" />
           </radialGradient>
 
-          <linearGradient id="embossedGold" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FFF2B2" />
-            <stop offset="40%" stopColor="#E5C378" />
-            <stop offset="75%" stopColor="#A68037" />
-            <stop offset="100%" stopColor="#DFBF7A" />
+          <linearGradient id="goldWaxRim" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFF8E1" />
+            <stop offset="35%" stopColor="#D4AF37" />
+            <stop offset="70%" stopColor="#997324" />
+            <stop offset="100%" stopColor="#4A340B" />
           </linearGradient>
 
-          <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#F7E8AA" />
-            <stop offset="50%" stopColor="#C6A15B" />
-            <stop offset="100%" stopColor="#8C6D33" />
+          <linearGradient id="debossedInnerGold" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stopColor="#3E2B0B" />
+            <stop offset="50%" stopColor="#6E5018" />
+            <stop offset="100%" stopColor="#D4AF37" />
           </linearGradient>
         </defs>
 
-        {/* Organic Molten Rim with Scalloped Natural Wax Edges */}
+        {/* Organic Molten Scalloped Wax Base */}
         <path
-          d="M 50 3
-             C 64 2, 76 6, 86 16
-             C 96 26, 99 38, 97 52
-             C 95 66, 89 78, 79 88
-             C 69 98, 54 99, 40 96
-             C 26 93, 14 84, 7 71
-             C 0 58, 2 44, 8 30
-             C 14 16, 28 4, 50 3 Z"
-          fill="url(#waxBody)"
+          d="M 50 4 
+             C 58 3, 67 7, 73 12 
+             C 80 18, 86 24, 91 32 
+             C 96 40, 97 49, 96 58 
+             C 94 67, 90 75, 83 82 
+             C 76 89, 67 94, 58 96 
+             C 49 97, 39 96, 31 92 
+             C 23 88, 16 82, 11 74 
+             C 6 66, 4 57, 5 48 
+             C 6 39, 10 30, 16 23 
+             C 23 15, 31 9, 40 5 
+             Z"
+          fill="url(#goldWaxBody)"
         />
 
-        {/* Glassy Top Bevel Specular Sheen */}
+        {/* Specular Ambient Light Sheen */}
         <path
-          d="M 50 3
-             C 64 2, 76 6, 86 16
-             C 96 26, 99 38, 97 52
-             C 95 66, 89 78, 79 88
-             C 69 98, 54 99, 40 96
-             C 26 93, 14 84, 7 71
-             C 0 58, 2 44, 8 30
-             C 14 16, 28 4, 50 3 Z"
-          fill="url(#waxBevel)"
+          d="M 50 4 
+             C 58 3, 67 7, 73 12 
+             C 80 18, 86 24, 91 32 
+             C 96 40, 97 49, 96 58 
+             C 94 67, 90 75, 83 82 
+             C 76 89, 67 94, 58 96 
+             C 49 97, 39 96, 31 92 
+             C 23 88, 16 82, 11 74 
+             C 6 66, 4 57, 5 48 
+             C 6 39, 10 30, 16 23 
+             C 23 15, 31 9, 40 5 
+             Z"
+          fill="url(#goldWaxHighlight)"
         />
 
-        {/* Outer Circular Stamped Ring */}
+        {/* Outer Circular Stamped Impression Ring */}
         <circle
           cx="50"
           cy="50"
           r="41"
-          stroke="url(#goldRim)"
+          stroke="url(#goldWaxRim)"
           strokeWidth="1.8"
           fill="none"
-          opacity="0.85"
+          opacity="0.9"
         />
 
         {/* Inner Dotted Stamped Bead Circle */}
@@ -165,81 +174,91 @@ export const DimensionalWaxSeal: React.FC<DimensionalWaxSealProps> = ({
           cx="50"
           cy="50"
           r="36"
-          stroke="url(#goldRim)"
+          stroke="url(#goldWaxRim)"
           strokeWidth="1"
-          strokeDasharray="2 3"
+          strokeDasharray="2.5 3"
           fill="none"
-          opacity="0.65"
+          opacity="0.75"
         />
 
-        {/* Botanical Laurel Wreath Surrounding the Monogram */}
+        {/* Classical Laurel Wreath Surrounding the Monogram */}
         {/* Left Laurel Branch */}
         <path
-          d="M 28 62 C 24 50, 26 36, 36 28"
-          stroke="url(#embossedGold)"
-          strokeWidth="1"
+          d="M 28 64 C 23 52, 25 36, 36 26"
+          stroke="url(#debossedInnerGold)"
+          strokeWidth="1.2"
           fill="none"
+          opacity="0.9"
+        />
+        <path
+          d="M 26 56 Q 20 54 22 48 Q 27 50 26 56 Z"
+          fill="url(#debossedInnerGold)"
           opacity="0.85"
         />
-        <path d="M 26 54 Q 20 52 22 46 Q 27 48 26 54 Z" fill="url(#embossedGold)" opacity="0.8" />
-        <path d="M 25 44 Q 19 40 23 35 Q 27 38 25 44 Z" fill="url(#embossedGold)" opacity="0.8" />
-        <path d="M 30 35 Q 26 30 31 26 Q 34 30 30 35 Z" fill="url(#embossedGold)" opacity="0.8" />
+        <path
+          d="M 24 45 Q 18 41 22 36 Q 26 39 24 45 Z"
+          fill="url(#debossedInnerGold)"
+          opacity="0.85"
+        />
+        <path
+          d="M 29 35 Q 25 29 30 25 Q 33 29 29 35 Z"
+          fill="url(#debossedInnerGold)"
+          opacity="0.85"
+        />
 
         {/* Right Laurel Branch */}
         <path
-          d="M 72 62 C 76 50, 74 36, 64 28"
-          stroke="url(#embossedGold)"
-          strokeWidth="1"
+          d="M 72 64 C 77 52, 75 36, 64 26"
+          stroke="url(#debossedInnerGold)"
+          strokeWidth="1.2"
           fill="none"
+          opacity="0.9"
+        />
+        <path
+          d="M 74 56 Q 80 54 78 48 Q 73 50 74 56 Z"
+          fill="url(#debossedInnerGold)"
           opacity="0.85"
         />
-        <path d="M 74 54 Q 80 52 78 46 Q 73 48 74 54 Z" fill="url(#embossedGold)" opacity="0.8" />
-        <path d="M 75 44 Q 81 40 77 35 Q 73 38 75 44 Z" fill="url(#embossedGold)" opacity="0.8" />
-        <path d="M 70 35 Q 74 30 69 26 Q 66 30 70 35 Z" fill="url(#embossedGold)" opacity="0.8" />
+        <path
+          d="M 76 45 Q 82 41 78 36 Q 74 39 76 45 Z"
+          fill="url(#debossedInnerGold)"
+          opacity="0.85"
+        />
+        <path
+          d="M 71 35 Q 75 29 70 25 Q 67 29 71 35 Z"
+          fill="url(#debossedInnerGold)"
+          opacity="0.85"
+        />
 
-        {/* Couple Monogram H & Z */}
+        {/* Couple Monogram Centered with Deep Metallic Deboss */}
         <text
           x="50"
-          y="50"
+          y="56"
           textAnchor="middle"
-          fill="url(#embossedGold)"
+          fill="url(#debossedInnerGold)"
           style={{
             fontFamily: "'Cinzel', serif",
             fontWeight: 800,
-            fontSize: '18px',
-            letterSpacing: '1.5px',
-            filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9))',
+            fontSize: '17px',
+            letterSpacing: '1.2px',
+            filter:
+              'drop-shadow(0 1.5px 1px rgba(255, 245, 200, 0.45)) drop-shadow(0 -1px 1px rgba(50, 35, 10, 0.75))',
           }}
         >
           {monogram}
         </text>
 
-        {/* Sub-label ROYAL SEAL */}
-        <text
-          x="50"
-          y="63"
-          textAnchor="middle"
-          fill="#DFBF7A"
-          style={{
-            fontFamily: "'Cinzel', serif",
-            fontWeight: 700,
-            fontSize: '6.5px',
-            letterSpacing: '2px',
-            textTransform: 'uppercase',
-            opacity: 0.9,
-          }}
-        >
-          ROYAL SEAL
-        </text>
-
-        {/* Organic Seal Fracture Lines (Shown when seal cracks) */}
+        {/* Organic Seal Fracture Lines (Shown when seal cracks on unboxing) */}
         {hasCracked && (
           <path
-            d="M 12 40 L 32 46 L 48 52 L 64 48 L 88 56"
-            stroke="#FFFDF0"
-            strokeWidth="2.2"
+            d="M 10 38 L 32 46 L 50 53 L 68 47 L 90 58"
+            stroke="#FFFFFF"
+            strokeWidth="2.5"
+            strokeLinecap="round"
             fill="none"
-            filter="drop-shadow(0 0 4px #D4AF37)"
+            style={{
+              filter: 'drop-shadow(0 0 6px rgba(255, 255, 255, 0.95))',
+            }}
           />
         )}
       </svg>

@@ -166,7 +166,7 @@ export function App() {
       {/* Zero-Cost Ambient Royal Music Synthesizer */}
       <AmbientAudioToggle />
 
-      {/* Royal Header */}
+      {/* Header */}
       <header
         style={{
           textAlign: 'center',
@@ -186,10 +186,10 @@ export function App() {
             marginBottom: '0.2rem',
           }}
         >
-          ✦ Royal Wedding Celebration ✦
+          ✦ The Wedding Celebration of ✦
         </div>
         <h3
-          className="gold-foil-text"
+          className="gold-foil-living"
           style={{
             fontFamily: "var(--font-serif, 'Playfair Display', serif)",
             fontSize: 'clamp(1.15rem, 4.5vw, 1.6rem)',
@@ -224,7 +224,7 @@ export function App() {
                 color: '#F8F2E7',
               }}
             >
-              Preparing your personalized royal invitation...
+              Preparing your personalized invitation...
             </p>
           </div>
         ) : error ? (
