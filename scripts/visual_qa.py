@@ -5,6 +5,9 @@ import sys
 from playwright.sync_api import sync_playwright
 
 def run_visual_qa():
+    print("Building guest-web for production preview...")
+    subprocess.run(["pnpm", "--filter", "@wedding/guest-web", "build"], cwd="/home/obaid/Downloads/hafsha-zeeshan-wedding", check=True)
+
     print("Starting API backend server...")
     api_proc = subprocess.Popen(
         ["pnpm", "--filter", "@wedding/api", "start"],
@@ -21,7 +24,7 @@ def run_visual_qa():
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
-    time.sleep(2)
+    time.sleep(3)
 
     output_dir = "/home/obaid/Downloads/hafsha-zeeshan-wedding/docs/audits/screenshots/redesign"
     os.makedirs(output_dir, exist_ok=True)
@@ -47,7 +50,7 @@ def run_visual_qa():
             print("Saved 01-desktop-envelope-redesign.png")
 
             # Click Wax Seal to open invitation
-            page_desktop.click('button:has-text("Skip to Invitation"), [aria-label*="Break royal wax seal"]')
+            page_desktop.locator('text=Touch Seal to Open').first.click(force=True)
             page_desktop.wait_for_timeout(1400)
 
             # Capture Desktop Card I: Wedding Invitation
@@ -97,7 +100,7 @@ def run_visual_qa():
             print("Saved 02-mobile-envelope-redesign.png")
 
             # Click Wax Seal to open invitation on mobile
-            page_mobile.click('button:has-text("Skip to Invitation"), [aria-label*="Break royal wax seal"]')
+            page_mobile.locator('text=Touch Seal to Open').first.click(force=True)
             page_mobile.wait_for_timeout(1400)
 
             # Capture Mobile Card I: Invitation

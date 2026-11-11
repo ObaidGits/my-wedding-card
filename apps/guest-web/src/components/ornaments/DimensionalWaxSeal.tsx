@@ -230,23 +230,74 @@ export const DimensionalWaxSeal: React.FC<DimensionalWaxSealProps> = ({
           opacity="0.85"
         />
 
-        {/* Couple Monogram Centered with Deep Metallic Deboss */}
-        <text
-          x="50"
-          y="56"
-          textAnchor="middle"
+        {/* Top Imperial Star Coronet */}
+        <path
+          d="M 50 19 L 51.5 22.5 L 55 23 L 52.5 25.5 L 53 29 L 50 27 L 47 29 L 47.5 25.5 L 45 23 L 48.5 22.5 Z"
           fill="url(#debossedInnerGold)"
-          style={{
-            fontFamily: "'Cinzel', serif",
-            fontWeight: 800,
-            fontSize: '17px',
-            letterSpacing: '1.2px',
-            filter:
-              'drop-shadow(0 1.5px 1px rgba(255, 245, 200, 0.45)) drop-shadow(0 -1px 1px rgba(50, 35, 10, 0.75))',
-          }}
-        >
-          {monogram}
-        </text>
+          opacity="0.9"
+        />
+
+        {/* Bespoke Calligraphy Ligature Crest (Hafsha & Zeeshan) */}
+        {monogram === 'H ❦ Z' || monogram === 'H & Z' ? (
+          <g
+            style={{
+              filter:
+                'drop-shadow(0 1.5px 1px rgba(255, 245, 200, 0.45)) drop-shadow(0 -1px 1px rgba(50, 35, 10, 0.85))',
+            }}
+          >
+            <text
+              x="38"
+              y="58"
+              textAnchor="middle"
+              fill="url(#debossedInnerGold)"
+              style={{
+                fontFamily: "'Great Vibes', cursive",
+                fontSize: '28px',
+                fontWeight: 600,
+              }}
+            >
+              H
+            </text>
+            {/* Central golden floral knot */}
+            <path
+              d="M 48 49 C 47.5 47, 49 45.5, 50.5 46.5 C 52 47.5, 50 51.5, 48.5 52.5 C 47.5 53.5, 52 54.5, 53.5 52.5"
+              stroke="url(#debossedInnerGold)"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <text
+              x="63"
+              y="58"
+              textAnchor="middle"
+              fill="url(#debossedInnerGold)"
+              style={{
+                fontFamily: "'Great Vibes', cursive",
+                fontSize: '28px',
+                fontWeight: 600,
+              }}
+            >
+              Z
+            </text>
+          </g>
+        ) : (
+          <text
+            x="50"
+            y="56"
+            textAnchor="middle"
+            fill="url(#debossedInnerGold)"
+            style={{
+              fontFamily: "'Great Vibes', cursive",
+              fontWeight: 600,
+              fontSize: '26px',
+              letterSpacing: '1px',
+              filter:
+                'drop-shadow(0 1.5px 1px rgba(255, 245, 200, 0.45)) drop-shadow(0 -1px 1px rgba(50, 35, 10, 0.75))',
+            }}
+          >
+            {monogram}
+          </text>
+        )}
 
         {/* Organic Seal Fracture Lines (Shown when seal cracks on unboxing) */}
         {hasCracked && (
