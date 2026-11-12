@@ -69,11 +69,19 @@ def run_visual_qa():
             page_desktop.screenshot(path=f"{output_dir}/05-desktop-schedule-venue-redesign.png", full_page=True)
             print("Saved 05-desktop-schedule-venue-redesign.png")
 
-            # Click Flip to Monogram Back cover
-            page_desktop.click('button:has-text("Flip to Monogram Back")')
+            # Click Flip to Back cover
+            page_desktop.click('button:has-text("Flip")')
             page_desktop.wait_for_timeout(1000)
             page_desktop.screenshot(path=f"{output_dir}/07-desktop-family-blessings-redesign.png", full_page=True)
             print("Saved 07-desktop-family-blessings-redesign.png (3D Monogram Back)")
+
+            # Test Close-Up Inspection Mode
+            page_desktop.click('button:has-text("Flip")')
+            page_desktop.wait_for_timeout(600)
+            page_desktop.click('button:has-text("Inspect Close-Up")')
+            page_desktop.wait_for_timeout(1000)
+            page_desktop.screenshot(path=f"{output_dir}/11-desktop-3d-close-up.png", full_page=True)
+            print("Saved 11-desktop-3d-close-up.png (Macro Close-Up Reading Mode)")
 
             # Switch to Classic Reader View
             page_desktop.click('button:has-text("Classic Reader")')
@@ -116,7 +124,7 @@ def run_visual_qa():
             print("Saved 06-mobile-schedule-venue-redesign.png")
 
             # Flip card on mobile
-            page_mobile.click('button:has-text("Flip to Monogram Back")')
+            page_mobile.click('button:has-text("Flip")')
             page_mobile.wait_for_timeout(1000)
             page_mobile.screenshot(path=f"{output_dir}/08-mobile-family-blessings-redesign.png", full_page=True)
             print("Saved 08-mobile-family-blessings-redesign.png (Mobile 3D Monogram Back)")

@@ -51,7 +51,7 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({ invitation }) => {
       style={{
         position: 'relative',
         width: '100%',
-        maxWidth: '560px',
+        maxWidth: '840px',
         margin: '0 auto',
         padding: '0.5rem 0.75rem 3rem',
       }}
