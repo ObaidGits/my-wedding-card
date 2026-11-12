@@ -49,18 +49,18 @@ function drawGoldFoilText(
   ctx.textAlign = 'center';
 
   // Subtle warm shadow behind gold text for pop & depth
-  ctx.shadowColor = 'rgba(74, 48, 4, 0.28)';
-  ctx.shadowBlur = 4;
+  ctx.shadowColor = 'rgba(50, 30, 2, 0.4)';
+  ctx.shadowBlur = 5;
   ctx.shadowOffsetX = 1;
   ctx.shadowOffsetY = 2;
 
   const grad = ctx.createLinearGradient(x - 260, y - size, x + 260, y + size);
-  grad.addColorStop(0, '#5C3E08');
-  grad.addColorStop(0.2, '#8C6721');
-  grad.addColorStop(0.4, '#C6A15B');
-  grad.addColorStop(0.6, '#DFBE76');
-  grad.addColorStop(0.8, '#8C6721');
-  grad.addColorStop(1, '#4A3004');
+  grad.addColorStop(0, '#3D2402');
+  grad.addColorStop(0.2, '#704C10');
+  grad.addColorStop(0.4, '#AF8835');
+  grad.addColorStop(0.6, '#CEAA55');
+  grad.addColorStop(0.8, '#704C10');
+  grad.addColorStop(1, '#331D02');
   ctx.fillStyle = grad;
   ctx.fillText(text, x, y);
 
@@ -122,12 +122,12 @@ export function generateInvitationCanvas(invitation: InvitationPublicView): HTML
 
   // 3. Divine Bismillah Calligraphy & Header
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 26px 'Cinzel', serif";
   ctx.letterSpacing = '3px';
   ctx.fillText('✦ IN THE NAME OF ALLAH, THE MOST COMPASSIONATE ✦', 512, 140);
 
-  ctx.fillStyle = '#4A340B';
+  ctx.fillStyle = '#2B1A02';
   ctx.font = "italic 600 24px 'Playfair Display', serif";
   ctx.letterSpacing = '1px';
   ctx.fillText('The Most Gracious, the Most Merciful', 512, 180);
@@ -137,15 +137,15 @@ export function generateInvitationCanvas(invitation: InvitationPublicView): HTML
     invitation.eventType === 'walima'
       ? 'WALIMA BANQUET CELEBRATION'
       : 'BARAAT CEREMONY & SOLEMNIZATION';
-  ctx.fillStyle = '#F8F1E7';
-  ctx.strokeStyle = '#8C6721';
+  ctx.fillStyle = '#F5ECE0';
+  ctx.strokeStyle = '#704C10';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.roundRect(162, 225, 700, 60, [30]);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#78281F';
+  ctx.fillStyle = '#781A12';
   ctx.font = "700 25px 'Cinzel', serif";
   ctx.letterSpacing = '2.5px';
   ctx.fillText(eventTitle, 512, 263);
@@ -157,74 +157,74 @@ export function generateInvitationCanvas(invitation: InvitationPublicView): HTML
     father && mother
       ? `${father.toUpperCase()} & ${mother.toUpperCase()}`
       : 'DR. TARIQ KHAN & MRS. SHAZIA KHAN';
-  ctx.fillStyle = '#06140E';
+  ctx.fillStyle = '#050D08';
   ctx.font = "700 38px 'Cinzel', serif";
   ctx.letterSpacing = '1.2px';
   ctx.fillText(hosts, 512, 355);
 
-  ctx.fillStyle = '#2D3748';
+  ctx.fillStyle = '#1A202C';
   ctx.font = "italic 600 26px 'Playfair Display', serif";
   ctx.fillText('Together with their families and cherished elders, warmly invite you', 512, 405);
   ctx.fillText('to celebrate the joyous union and wedding ceremony of', 512, 442);
 
   // 6. Addressed Guest Plaque
   const guestName = invitation.webGreeting || invitation.guestName || 'Honored Guest';
-  ctx.fillStyle = '#FAF5ED';
-  ctx.strokeStyle = 'rgba(140, 103, 33, 0.55)';
+  ctx.fillStyle = '#F8F1E4';
+  ctx.strokeStyle = 'rgba(112, 76, 16, 0.65)';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.roundRect(80, 485, 864, 180, [20]);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 22px 'Cinzel', serif";
   ctx.letterSpacing = '3px';
   ctx.fillText('✦ EXCLUSIVELY PRESENTED TO ✦', 512, 535);
 
-  ctx.fillStyle = '#06140E';
+  ctx.fillStyle = '#050D08';
   ctx.font = "700 58px 'Playfair Display', serif";
   ctx.fillText(guestName, 512, 610);
 
   // 7. Couple Names (Gold Foil)
   drawGoldFoilText(ctx, 'Hafsha', 512, 765, "'Playfair Display', serif", 112);
 
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "italic 600 40px 'Playfair Display', serif";
   ctx.fillText('— weds —', 512, 840);
 
   drawGoldFoilText(ctx, 'Zeeshan', 512, 955, "'Playfair Display', serif", 112);
 
   // 8. Quranic Blessing
-  ctx.fillStyle = '#2D3748';
+  ctx.fillStyle = '#1A202C';
   ctx.font = "italic 600 27px 'Playfair Display', serif";
   ctx.fillText('“And of His wonders is that He created for you companions,', 512, 1060);
   ctx.fillText('and placed between your hearts affection, warmth, and mercy.”', 512, 1102);
 
   ctx.font = "700 21px 'Cinzel', serif";
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.letterSpacing = '2px';
   ctx.fillText('— CHAPTER 30, VERSE 21 —', 512, 1150);
 
   // 9. Date & Venue Plaque Footer
-  ctx.fillStyle = '#FAF6EF';
-  ctx.strokeStyle = '#8C6721';
+  ctx.fillStyle = '#F8F1E4';
+  ctx.strokeStyle = '#704C10';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(80, 1220, 864, 210, [20]);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 28px 'Cinzel', serif";
   ctx.letterSpacing = '2.5px';
   ctx.fillText('FRIDAY, 20TH NOVEMBER 2026 • 7:00 PM', 512, 1285);
 
-  ctx.fillStyle = '#06140E';
+  ctx.fillStyle = '#050D08';
   ctx.font = "700 36px 'Playfair Display', serif";
   ctx.fillText('The Grand Imperial Palace', 512, 1345);
 
-  ctx.fillStyle = '#2D3748';
+  ctx.fillStyle = '#1A202C';
   ctx.font = "600 25px 'Playfair Display', serif";
   ctx.fillText('Royal Palm Ballroom & Gardens • Banjara Hills, Hyderabad', 512, 1395);
 
@@ -244,14 +244,14 @@ export function generateScheduleCanvas(): HTMLCanvasElement {
   drawCardBorder(ctx, 1024, 1536);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 26px 'Cinzel', serif";
   ctx.letterSpacing = '3px';
   ctx.fillText('✦ WEDDING CELEBRATIONS ITINERARY ✦', 512, 140);
 
   drawGoldFoilText(ctx, 'Schedule of Events', 512, 225, "'Playfair Display', serif", 66);
 
-  ctx.fillStyle = '#2D3748';
+  ctx.fillStyle = '#1A202C';
   ctx.font = "italic 600 25px 'Playfair Display', serif";
   ctx.fillText('Please join us at each auspicious milestone of the evening', 512, 280);
 
@@ -283,8 +283,8 @@ export function generateScheduleCanvas(): HTMLCanvasElement {
     const y = 350 + idx * 265;
 
     // Event container
-    ctx.fillStyle = '#FAF6EF';
-    ctx.strokeStyle = 'rgba(140, 103, 33, 0.5)';
+    ctx.fillStyle = '#F8F1E4';
+    ctx.strokeStyle = 'rgba(112, 76, 16, 0.65)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(80, y, 864, 225, [18]);
@@ -292,18 +292,18 @@ export function generateScheduleCanvas(): HTMLCanvasElement {
     ctx.stroke();
 
     // Time badge
-    ctx.fillStyle = '#7A5818';
+    ctx.fillStyle = '#5A3804';
     ctx.font = "700 26px 'Cinzel', serif";
     ctx.letterSpacing = '2px';
     ctx.fillText(`✦ ${ev.time} ✦`, 512, y + 55);
 
     // Title
-    ctx.fillStyle = '#06140E';
+    ctx.fillStyle = '#050D08';
     ctx.font = "700 36px 'Playfair Display', serif";
     ctx.fillText(ev.title, 512, y + 115);
 
     // Description
-    ctx.fillStyle = '#2D3748';
+    ctx.fillStyle = '#1A202C';
     ctx.font = "italic 600 24px 'Playfair Display', serif";
     ctx.fillText(ev.desc, 512, y + 170);
   });
@@ -324,7 +324,7 @@ export function generateVenueCanvas(): HTMLCanvasElement {
   drawCardBorder(ctx, 1024, 1536);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 26px 'Cinzel', serif";
   ctx.letterSpacing = '3px';
   ctx.fillText('✦ VENUE & HOSPITALITY ✦', 512, 140);
@@ -332,58 +332,58 @@ export function generateVenueCanvas(): HTMLCanvasElement {
   drawGoldFoilText(ctx, 'Location & Guidelines', 512, 225, "'Playfair Display', serif", 66);
 
   // Venue Card
-  ctx.fillStyle = '#FAF6EF';
-  ctx.strokeStyle = '#8C6721';
+  ctx.fillStyle = '#F8F1E4';
+  ctx.strokeStyle = '#704C10';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.roundRect(80, 310, 864, 490, [22]);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 24px 'Cinzel', serif";
   ctx.letterSpacing = '2px';
   ctx.fillText('✦ CELEBRATION VENUE ✦', 512, 380);
 
-  ctx.fillStyle = '#06140E';
+  ctx.fillStyle = '#050D08';
   ctx.font = "700 48px 'Playfair Display', serif";
   ctx.fillText('The Grand Imperial Palace', 512, 455);
 
-  ctx.fillStyle = '#2D3748';
+  ctx.fillStyle = '#1A202C';
   ctx.font = "600 30px 'Playfair Display', serif";
   ctx.fillText('Royal Palm Ballroom & Gardens', 512, 520);
   ctx.fillText('Banjara Hills, Road No. 12', 512, 570);
   ctx.fillText('Hyderabad, Telangana 500034', 512, 620);
 
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 24px 'Cinzel', serif";
   ctx.letterSpacing = '1.5px';
   ctx.fillText('★ VALET PARKING & ASSISTANCE PROVIDED FOR GUESTS ★', 512, 720);
 
   // Dress Code & Etiquette Card
-  ctx.fillStyle = '#FAF6EF';
-  ctx.strokeStyle = 'rgba(140, 103, 33, 0.5)';
+  ctx.fillStyle = '#F8F1E4';
+  ctx.strokeStyle = 'rgba(112, 76, 16, 0.65)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(80, 850, 864, 520, [22]);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 24px 'Cinzel', serif";
   ctx.letterSpacing = '2px';
   ctx.fillText('✦ DRESS CODE & PALETTE ✦', 512, 925);
 
-  ctx.fillStyle = '#06140E';
+  ctx.fillStyle = '#050D08';
   ctx.font = "700 42px 'Playfair Display', serif";
   ctx.fillText('Formal Traditional / Festive Grandeur', 512, 1000);
 
-  ctx.fillStyle = '#2D3748';
+  ctx.fillStyle = '#1A202C';
   ctx.font = "italic 600 28px 'Playfair Display', serif";
   ctx.fillText('Emerald Green, Royal Ivory, Deep Maroon & Gold accents', 512, 1075);
   ctx.fillText('are warmly welcomed to celebrate the royal aesthetic.', 512, 1125);
 
-  ctx.fillStyle = '#78281F';
+  ctx.fillStyle = '#781A12';
   ctx.font = "700 24px 'Cinzel', serif";
   ctx.letterSpacing = '2px';
   ctx.fillText('✦ NO BOX GIFTS PLEASE • ONLY YOUR GRACIOUS PRAYERS ✦', 512, 1260);
@@ -404,7 +404,7 @@ export function generateBlessingsCanvas(): HTMLCanvasElement {
   drawCardBorder(ctx, 1024, 1536);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 26px 'Cinzel', serif";
   ctx.letterSpacing = '3px';
   ctx.fillText('✦ FAMILY & CHERISHED BLESSINGS ✦', 512, 140);
@@ -412,53 +412,53 @@ export function generateBlessingsCanvas(): HTMLCanvasElement {
   drawGoldFoilText(ctx, 'Prayers & Gratitude', 512, 225, "'Playfair Display', serif", 66);
 
   // Elder Blessings Card
-  ctx.fillStyle = '#FAF6EF';
-  ctx.strokeStyle = 'rgba(140, 103, 33, 0.5)';
+  ctx.fillStyle = '#F8F1E4';
+  ctx.strokeStyle = 'rgba(112, 76, 16, 0.65)';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.roundRect(80, 310, 864, 510, [22]);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 24px 'Cinzel', serif";
   ctx.letterSpacing = '2px';
   ctx.fillText('✦ WITH THE BLESSINGS OF OUR CHERISHED ELDERS ✦', 512, 380);
 
-  ctx.fillStyle = '#06140E';
+  ctx.fillStyle = '#050D08';
   ctx.font = "700 38px 'Cinzel', serif";
   ctx.fillText('LATE JANAB MOHAMMED SHARIF', 512, 460);
   ctx.fillText('& BEGUM RASHIDA SULTANA', 512, 515);
 
-  ctx.fillStyle = '#2D3748';
+  ctx.fillStyle = '#1A202C';
   ctx.font = "italic 600 28px 'Playfair Display', serif";
   ctx.fillText('Whose boundless affection, eternal prayers, and enduring values', 512, 610);
   ctx.fillText('continue to light our path on this blessed occasion.', 512, 655);
 
   // Cordial Invitation
-  ctx.fillStyle = '#FAF6EF';
-  ctx.strokeStyle = 'rgba(140, 103, 33, 0.5)';
+  ctx.fillStyle = '#F8F1E4';
+  ctx.strokeStyle = 'rgba(112, 76, 16, 0.65)';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.roundRect(80, 860, 864, 520, [22]);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 24px 'Cinzel', serif";
   ctx.letterSpacing = '2px';
   ctx.fillText('✦ WITH COMPLIMENTS FROM RELATIVES & FRIENDS ✦', 512, 935);
 
-  ctx.fillStyle = '#06140E';
+  ctx.fillStyle = '#050D08';
   ctx.font = "700 42px 'Playfair Display', serif";
   ctx.fillText('Khan & Farooqui Families', 512, 1015);
 
-  ctx.fillStyle = '#2D3748';
+  ctx.fillStyle = '#1A202C';
   ctx.font = "italic 600 28px 'Playfair Display', serif";
   ctx.fillText('“May the Almighty shower your hearts with everlasting peace,', 512, 1105);
   ctx.fillText('mutual respect, and joyful blessings throughout your lives.”', 512, 1150);
 
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 24px 'Cinzel', serif";
   ctx.letterSpacing = '2px';
   ctx.fillText('— AAMEEN —', 512, 1260);
@@ -479,7 +479,7 @@ export function generateKeepsakeCanvas(invitation: InvitationPublicView): HTMLCa
   drawCardBorder(ctx, 1024, 1536);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 26px 'Cinzel', serif";
   ctx.letterSpacing = '3px';
   ctx.fillText('✦ PERSONALIZED KEEPSAKE INVITATION ✦', 512, 140);
@@ -487,8 +487,8 @@ export function generateKeepsakeCanvas(invitation: InvitationPublicView): HTMLCa
   drawGoldFoilText(ctx, 'Official Wedding Farmaan', 512, 225, "'Playfair Display', serif", 66);
 
   // Keepsake Emblem Plaque
-  ctx.fillStyle = '#FAF6EF';
-  ctx.strokeStyle = '#8C6721';
+  ctx.fillStyle = '#F8F1E4';
+  ctx.strokeStyle = '#704C10';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.roundRect(80, 310, 864, 1100, [24]);
@@ -496,34 +496,34 @@ export function generateKeepsakeCanvas(invitation: InvitationPublicView): HTMLCa
   ctx.stroke();
 
   // Monogram circle
-  ctx.strokeStyle = '#8C6721';
+  ctx.strokeStyle = '#704C10';
   ctx.lineWidth = 3.5;
   ctx.beginPath();
   ctx.arc(512, 470, 85, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "600 84px 'Great Vibes', cursive";
   ctx.fillText('H ❦ Z', 512, 495);
 
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "700 22px 'Cinzel', serif";
   ctx.letterSpacing = '3px';
   ctx.fillText('EXCLUSIVELY ISSUED TO', 512, 630);
 
   const guestName = invitation.webGreeting || invitation.guestName || 'Honored Guest';
-  ctx.fillStyle = '#06140E';
+  ctx.fillStyle = '#050D08';
   ctx.font = "700 58px 'Playfair Display', serif";
   ctx.fillText(guestName, 512, 715);
 
   drawGoldFoilText(ctx, 'Hafsha & Zeeshan', 512, 850, "'Playfair Display', serif", 78);
 
-  ctx.fillStyle = '#2D3748';
+  ctx.fillStyle = '#1A202C';
   ctx.font = "600 30px 'Playfair Display', serif";
   ctx.fillText('Wedding Celebration • 20th November 2026', 512, 930);
   ctx.fillText('The Grand Imperial Palace • Hyderabad', 512, 980);
 
-  ctx.fillStyle = '#7A5818';
+  ctx.fillStyle = '#5A3804';
   ctx.font = "italic 600 25px 'Playfair Display', serif";
   ctx.fillText(
     'This document serves as your verified personal digital pass & keepsake.',

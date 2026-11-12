@@ -77,6 +77,7 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
       tex.minFilter = THREE.LinearMipmapLinearFilter;
       tex.magFilter = THREE.LinearFilter;
       tex.generateMipmaps = true;
+      tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     },
     [invitation],
@@ -205,24 +206,27 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
     rendererRef.current = renderer;
 
     container.replaceChildren(renderer.domElement);
 
-    // 3. Lighting Setup
-    const ambientLight = new THREE.AmbientLight(0xfff5e6, 1.05);
+    // 3. Calibrated Studio Lighting (Eliminates Bleaching & Specular Text Glare)
+    const ambientLight = new THREE.AmbientLight(0xfffdf7, 0.72);
     scene.add(ambientLight);
 
-    const studioKeyLight = new THREE.DirectionalLight(0xfffdf5, 1.35);
+    const studioKeyLight = new THREE.DirectionalLight(0xfffaee, 0.65);
     studioKeyLight.position.set(3.5, 4.5, 6);
     scene.add(studioKeyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xc6a15b, 0.9);
+    const rimLight = new THREE.DirectionalLight(0xc6a15b, 0.35);
     rimLight.position.set(-3.5, -2, -4);
     scene.add(rimLight);
 
-    // Dynamic point light tracking cursor/touch for real-time gold foil glints
-    const interactiveLight = new THREE.PointLight(0xffecd2, 1.6, 16);
+    // Warm specular accent light for gold foil edges & highlights
+    const interactiveLight = new THREE.PointLight(0xffecc0, 0.65, 14);
     interactiveLight.position.set(0, 0, 4);
     scene.add(interactiveLight);
     keyLightRef.current = interactiveLight;
@@ -263,16 +267,17 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
       emissiveIntensity: 0.18,
     });
 
-    // Front Face Material
+    // Front Face Material: Heavy Matte Cotton Paper (roughness 0.92, zero metalness)
+    // Ensures ink and typography are ultra-crisp, deep, and never washed out by specular glare
     const frontTexture = getTextureForIndex(activeCardIndex);
     const frontMat = new THREE.MeshStandardMaterial({
       map: frontTexture,
-      roughness: 0.35,
-      metalness: 0.18,
+      roughness: 0.92,
+      metalness: 0.0,
     });
     frontMatRef.current = frontMat;
 
-    // Back Cover Material
+    // Back Cover Material: Deep Imperial Emerald Velvet
     const coupleNames =
       invitation.coupleNames && invitation.coupleNames !== 'Groom & Bride'
         ? invitation.coupleNames
@@ -281,11 +286,12 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
     const backTexture = new THREE.CanvasTexture(backCanvas);
     backTexture.minFilter = THREE.LinearMipmapLinearFilter;
     backTexture.generateMipmaps = true;
+    backTexture.colorSpace = THREE.SRGBColorSpace;
 
     const backMat = new THREE.MeshStandardMaterial({
       map: backTexture,
-      roughness: 0.45,
-      metalness: 0.28,
+      roughness: 0.78,
+      metalness: 0.06,
     });
 
     // Box faces: [right, left, top, bottom, front, back]
