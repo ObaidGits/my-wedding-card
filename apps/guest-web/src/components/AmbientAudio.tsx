@@ -4,31 +4,55 @@ import { Volume2, VolumeX, Sparkles } from 'lucide-react';
 type AudioListener = (isPlaying: boolean) => void;
 
 /**
- * Procedural Royal Palace Ambient Sound Synthesizer.
- * 100% Free, Zero External Audio Files, 0 KB network payload.
- * Generates an ethereal, calming acoustic Santoor/Harp pentatonic melody using the Web Audio API.
+ * Royal Wedding Background Audio Engine
+ *
+ * Plays the official wedding melody at a gentle, soothing background volume.
+ * Features:
+ * - High-fidelity streaming with loop support
+ * - Soft, non-intrusive background volume level (18%)
+ * - Smooth fade-in and fade-out transitions
+ * - Wax seal chime integration on envelope break
+ * - Auto-recovery and user-controlled toggle
  */
 class RoyalAudioEngine {
+  private audio: HTMLAudioElement | null = null;
   private ctx: AudioContext | null = null;
   private isPlaying = false;
-  private timerId: number | null = null;
-  private masterGain: GainNode | null = null;
-  private listeners: Set<AudioListener> = new Set();
   private userMuted = false;
+  private listeners: Set<AudioListener> = new Set();
+  private readonly backgroundVolume = 0.18; // Soft background level
 
-  // Gentle palace pentatonic scale (Hz)
-  private readonly notes = [
-    261.63, // C4
-    293.66, // D4
-    329.63, // E4
-    392.0, // G4
-    440.0, // A4
-    523.25, // C5
-    587.33, // D5
-    659.25, // E5
-    783.99, // G5
-    880.0, // A5
-  ];
+  constructor() {
+    if (typeof window !== 'undefined') {
+      try {
+        const audio = new Audio();
+        audio.loop = true;
+        audio.preload = 'auto';
+        // Prefer lightweight 192kbps MP3 stream, with uncompressed WAV fallback
+        const canPlayMp3 = audio.canPlayType('audio/mpeg');
+        audio.src = canPlayMp3 ? '/audio/wedding-ambient.mp3' : '/audio/wedding-ambient.wav';
+        audio.volume = this.backgroundVolume;
+        this.audio = audio;
+
+        audio.addEventListener('play', () => {
+          this.isPlaying = true;
+          this.notify();
+        });
+
+        audio.addEventListener('pause', () => {
+          this.isPlaying = false;
+          this.notify();
+        });
+
+        audio.addEventListener('ended', () => {
+          this.isPlaying = false;
+          this.notify();
+        });
+      } catch {
+        // Audio element not supported in current environment
+      }
+    }
+  }
 
   public subscribe(listener: AudioListener): () => void {
     this.listeners.add(listener);
@@ -55,12 +79,16 @@ class RoyalAudioEngine {
     return this.ctx;
   }
 
+  /**
+   * Plays a delicate golden chime when breaking the wax seal,
+   * then smoothly cross-fades into the background wedding melody.
+   */
   public playSealChime(autoStartAmbience = true): void {
     try {
       const ctx = this.getAudioContext();
       const now = ctx.currentTime;
 
-      // Golden chime arpeggio on seal break: C5, E5, G5, C6
+      // Golden chime arpeggio: C5, E5, G5, C6, E6
       const chimeFreqs = [523.25, 659.25, 783.99, 1046.5, 1318.5];
       chimeFreqs.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
@@ -70,7 +98,7 @@ class RoyalAudioEngine {
         osc.frequency.setValueAtTime(freq, now + idx * 0.07);
 
         gain.gain.setValueAtTime(0, now + idx * 0.07);
-        gain.gain.linearRampToValueAtTime(0.18, now + idx * 0.07 + 0.02);
+        gain.gain.linearRampToValueAtTime(0.16, now + idx * 0.07 + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.07 + 1.4);
 
         osc.connect(gain);
@@ -81,79 +109,40 @@ class RoyalAudioEngine {
       });
 
       if (autoStartAmbience && !this.isPlaying && !this.userMuted) {
-        // Start melody smoothly after chime
         setTimeout(() => {
           if (!this.userMuted) {
             this.start();
           }
-        }, 600);
+        }, 500);
       }
     } catch {
-      // AudioContext restricted in environment
+      // AudioContext fallback
+      if (autoStartAmbience && !this.isPlaying && !this.userMuted) {
+        this.start();
+      }
     }
   }
 
   public start(): void {
-    if (this.isPlaying) return;
+    if (this.isPlaying || !this.audio) return;
+    this.userMuted = false;
+
     try {
-      const ctx = this.getAudioContext();
-      this.isPlaying = true;
-      this.userMuted = false;
-
-      this.masterGain = ctx.createGain();
-      // Gentle fade in
-      this.masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
-      this.masterGain.gain.linearRampToValueAtTime(0.11, ctx.currentTime + 1.2);
-      this.masterGain.connect(ctx.destination);
-
-      let step = 0;
-      const melodySequence = [0, 2, 4, 3, 5, 4, 2, 1, 3, 2, 0, 4, 6, 5, 3, 2, 7, 5, 4, 2];
-
-      const playNextNote = () => {
-        if (!this.isPlaying || !this.ctx || !this.masterGain) return;
-
-        const noteIdx = melodySequence[step % melodySequence.length] ?? 0;
-        const freq = this.notes[noteIdx % this.notes.length] ?? 440;
-        step++;
-
-        const now = this.ctx.currentTime;
-        const osc1 = this.ctx.createOscillator();
-        const osc2 = this.ctx.createOscillator();
-        const noteGain = this.ctx.createGain();
-        const filter = this.ctx.createBiquadFilter();
-
-        // Santoor acoustic timbre: warm fundamental + delicate harmonic shimmer
-        osc1.type = 'sine';
-        osc1.frequency.setValueAtTime(freq, now);
-
-        osc2.type = 'triangle';
-        osc2.frequency.setValueAtTime(freq * 2, now); // Second harmonic shimmer
-
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(1700, now);
-
-        // Natural plucked acoustic envelope
-        noteGain.gain.setValueAtTime(0.0001, now);
-        noteGain.gain.linearRampToValueAtTime(0.16, now + 0.03);
-        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
-
-        osc1.connect(noteGain);
-        osc2.connect(noteGain);
-        noteGain.connect(filter);
-        filter.connect(this.masterGain);
-
-        osc1.start(now);
-        osc2.start(now);
-        osc1.stop(now + 2.5);
-        osc2.stop(now + 2.5);
-
-        // Humanized tempo variation
-        const delay = 680 + Math.random() * 240;
-        this.timerId = window.setTimeout(playNextNote, delay);
-      };
-
-      playNextNote();
-      this.notify();
+      this.audio.volume = 0.01;
+      const playPromise = this.audio.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            this.isPlaying = true;
+            this.notify();
+            this.fadeIn(this.backgroundVolume, 1200);
+          })
+          .catch(() => {
+            // Autoplay restriction or user interaction required
+            this.isPlaying = false;
+            this.notify();
+          });
+      }
     } catch {
       this.isPlaying = false;
       this.notify();
@@ -161,24 +150,56 @@ class RoyalAudioEngine {
   }
 
   public stop(): void {
-    this.isPlaying = false;
     this.userMuted = true;
-    if (this.timerId !== null) {
-      clearTimeout(this.timerId);
-      this.timerId = null;
-    }
-    if (this.masterGain && this.ctx) {
-      try {
-        this.masterGain.gain.linearRampToValueAtTime(0.0001, this.ctx.currentTime + 0.4);
-      } catch {
-        // ignore
-      }
-    }
-    this.notify();
+    if (!this.audio) return;
+
+    this.fadeOut(400, () => {
+      this.audio?.pause();
+      this.isPlaying = false;
+      this.notify();
+    });
   }
 
   public getStatus(): boolean {
     return this.isPlaying;
+  }
+
+  private fadeIn(targetVolume: number, durationMs: number): void {
+    if (!this.audio) return;
+    const startVolume = this.audio.volume;
+    const startTime = performance.now();
+
+    const step = () => {
+      const elapsed = performance.now() - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      if (this.audio) {
+        this.audio.volume = startVolume + (targetVolume - startVolume) * progress;
+      }
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      }
+    };
+    requestAnimationFrame(step);
+  }
+
+  private fadeOut(durationMs: number, onDone?: () => void): void {
+    if (!this.audio) return;
+    const startVolume = this.audio.volume;
+    const startTime = performance.now();
+
+    const step = () => {
+      const elapsed = performance.now() - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      if (this.audio) {
+        this.audio.volume = Math.max(0, startVolume * (1 - progress));
+      }
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        onDone?.();
+      }
+    };
+    requestAnimationFrame(step);
   }
 }
 
@@ -242,7 +263,7 @@ export const AmbientAudioToggle: React.FC = () => {
           }}
         >
           <Sparkles size={12} color="#D4AF37" />
-          <span>Playing Royal Palace Santoor</span>
+          <span>Playing Royal Wedding Melody</span>
         </div>
       )}
 
