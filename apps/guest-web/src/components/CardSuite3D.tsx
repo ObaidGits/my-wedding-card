@@ -20,7 +20,7 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({ invitation }) => {
     { id: 1, label: 'II · Schedule' },
     { id: 2, label: 'III · Venue' },
     { id: 3, label: 'IV · Blessings' },
-    { id: 4, label: 'V · Keepsake' },
+    { id: 4, label: 'V · Download Card' },
   ];
 
   const handleWebGLFallback = () => {
@@ -51,81 +51,52 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({ invitation }) => {
       style={{
         position: 'relative',
         width: '100%',
-        maxWidth: '840px',
+        maxWidth: '880px',
         margin: '0 auto',
-        padding: '0.5rem 0.75rem 3rem',
+        padding: '0.25rem 0.75rem 3rem',
       }}
     >
-      {/* Top Bar: View Mode Switcher [3D Studio / Classic Reader] */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          gap: '8px',
-          marginBottom: '1rem',
-        }}
-      >
-        <div
+      {/* Floating Mode Switcher Button (FAB) at Bottom-Right Corner - Zero Header Clutter */}
+      {!webGLFailed && (
+        <button
+          onClick={() => setViewMode(viewMode === '3d' ? 'classic' : '3d')}
           style={{
+            position: 'fixed',
+            bottom: '22px',
+            right: '22px',
+            zIndex: 100,
+            backgroundColor: 'rgba(8, 23, 17, 0.94)',
+            border: '1.5px solid #C6A15B',
+            borderRadius: '28px',
+            padding: '9px 18px',
+            color: '#F8F2E7',
+            fontFamily: "var(--font-display, 'Cinzel', serif)",
+            fontSize: '0.76rem',
+            fontWeight: 700,
+            letterSpacing: '1px',
             display: 'inline-flex',
-            backgroundColor: 'rgba(8, 23, 17, 0.85)',
-            border: '1.2px solid rgba(198, 161, 91, 0.45)',
-            borderRadius: '24px',
-            padding: '3px',
-            backdropFilter: 'blur(10px)',
-            boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
+            alignItems: 'center',
+            gap: '8px',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(198, 161, 91, 0.25)',
+            backdropFilter: 'blur(12px)',
+            cursor: 'pointer',
+            transition: 'all 0.25s ease',
           }}
+          title={viewMode === '3d' ? 'Switch to Classic 2D Reader' : 'Switch to 3D Card Studio'}
         >
-          {!webGLFailed && (
-            <button
-              onClick={() => setViewMode('3d')}
-              style={{
-                backgroundColor: viewMode === '3d' ? 'rgba(198, 161, 91, 0.28)' : 'transparent',
-                border: viewMode === '3d' ? '1px solid #C6A15B' : '1px solid transparent',
-                borderRadius: '20px',
-                color: viewMode === '3d' ? '#F8F2E7' : '#919780',
-                padding: '6px 14px',
-                fontSize: '0.74rem',
-                fontFamily: "var(--font-display, 'Cinzel', serif)",
-                fontWeight: 700,
-                letterSpacing: '1px',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                transition: 'all 0.2s ease',
-              }}
-            >
-              <Compass size={13} color={viewMode === '3d' ? '#C6A15B' : '#919780'} />
+          {viewMode === '3d' ? (
+            <>
+              <FileText size={15} color="#C6A15B" />
+              <span>Classic Reader</span>
+            </>
+          ) : (
+            <>
+              <Compass size={15} color="#C6A15B" />
               <span>3D Studio</span>
-            </button>
+            </>
           )}
-
-          <button
-            onClick={() => setViewMode('classic')}
-            style={{
-              backgroundColor: viewMode === 'classic' ? 'rgba(198, 161, 91, 0.28)' : 'transparent',
-              border: viewMode === 'classic' ? '1px solid #C6A15B' : '1px solid transparent',
-              borderRadius: '20px',
-              color: viewMode === 'classic' ? '#F8F2E7' : '#919780',
-              padding: '6px 14px',
-              fontSize: '0.74rem',
-              fontFamily: "var(--font-display, 'Cinzel', serif)",
-              fontWeight: 700,
-              letterSpacing: '1px',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              transition: 'all 0.2s ease',
-            }}
-          >
-            <FileText size={13} color={viewMode === 'classic' ? '#C6A15B' : '#919780'} />
-            <span>Classic Reader</span>
-          </button>
-        </div>
-      </div>
+        </button>
+      )}
 
       {/* Navigation Suite Pills (Card I to V) - Active in 3D Studio Mode */}
       {viewMode === '3d' && !webGLFailed && (
@@ -135,7 +106,7 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({ invitation }) => {
             justifyContent: 'center',
             gap: '6px',
             flexWrap: 'wrap',
-            marginBottom: '1.25rem',
+            marginBottom: '1rem',
             padding: '0 4px',
           }}
         >
@@ -151,7 +122,7 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({ invitation }) => {
                     : 'rgba(255, 255, 255, 0.04)',
                   border: isActive ? '1.5px solid #C6A15B' : '1px solid rgba(198, 161, 91, 0.25)',
                   color: isActive ? '#F8F2E7' : '#CBD5E1',
-                  padding: '6px 12px',
+                  padding: '6px 14px',
                   borderRadius: '20px',
                   fontSize: '0.72rem',
                   fontFamily: "var(--font-display, 'Cinzel', serif)",
@@ -188,7 +159,7 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({ invitation }) => {
               flexDirection: 'column',
               alignItems: 'center',
               gap: '10px',
-              marginTop: '1.5rem',
+              marginTop: '1.25rem',
             }}
           >
             {activeCardIndex === 0 && (
@@ -214,6 +185,7 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({ invitation }) => {
                   fontWeight: 700,
                   letterSpacing: '1px',
                   textDecoration: 'none',
+                  transition: 'all 0.2s ease',
                 }}
               >
                 <CalendarPlus size={15} color="#C6A15B" />
@@ -240,6 +212,7 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({ invitation }) => {
                   fontWeight: 700,
                   letterSpacing: '1px',
                   textDecoration: 'none',
+                  transition: 'all 0.2s ease',
                 }}
               >
                 <MapPin size={15} color="#C6A15B" />
@@ -266,10 +239,11 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({ invitation }) => {
                   letterSpacing: '1px',
                   cursor: 'pointer',
                   boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
+                  transition: 'all 0.2s ease',
                 }}
               >
                 <Download size={15} color="#C6A15B" />
-                <span>{downloadSuccess ? 'Keepsake Saved!' : 'Download Keepsake Pass'}</span>
+                <span>{downloadSuccess ? 'Keepsake Saved!' : 'Download Invitation Card'}</span>
               </button>
             )}
           </div>

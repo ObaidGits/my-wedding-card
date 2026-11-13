@@ -31,7 +31,6 @@ export const RoyalEnvelope: React.FC<RoyalEnvelopeProps> = ({
   onReplay,
 }) => {
   const [isOpening, setIsOpening] = useState(false);
-  const [hasCracked, setHasCracked] = useState(false);
 
   const guestDisplayName = invitation.webGreeting || invitation.guestName || 'Honored Guest';
   const coupleNames =
@@ -46,17 +45,12 @@ export const RoyalEnvelope: React.FC<RoyalEnvelopeProps> = ({
     // 1. Play crystal Santoor chime & start background ambient melody
     royalAudio.playSealChime(true);
 
-    // 2. Physical seal crack along organic fissure with spark burst
-    setTimeout(() => {
-      setHasCracked(true);
-    }, 220);
-
-    // 3. Complete emergence and unveil the invitation card
+    // 2. Flap swings open and physical card gracefully emerges
+    // 3. Complete emergence and unveil the 3D card suite
     setTimeout(() => {
       onOpen();
       setIsOpening(false);
-      setHasCracked(false);
-    }, 950);
+    }, 1150);
   };
 
   // If already opened, display subtle replay control bar
@@ -243,30 +237,135 @@ export const RoyalEnvelope: React.FC<RoyalEnvelopeProps> = ({
         </div>
 
         {/* ======================================================== */}
+        {/* SLIDING INVITATION CARD INSERT (PHYSICAL UNBOXING)        */}
+        {/* ======================================================== */}
+        <div
+          style={{
+            position: 'absolute',
+            top: '28px',
+            left: '20px',
+            right: '20px',
+            height: '420px',
+            backgroundColor: '#FAF5EB',
+            borderRadius: '16px',
+            border: '2px solid #C6A15B',
+            boxShadow: '0 16px 40px rgba(0, 0, 0, 0.75)',
+            zIndex: isOpening ? 28 : 2,
+            padding: '1.25rem 1rem',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center',
+            transformOrigin: 'bottom center',
+            transform: isOpening
+              ? 'translateY(-165px) scale(1.04) rotate(-0.5deg)'
+              : 'translateY(0) scale(0.96)',
+            opacity: isOpening ? 1 : 0,
+            transition: 'transform 0.95s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease',
+            pointerEvents: 'none',
+          }}
+        >
+          {/* Card Insert Inset Border */}
+          <div
+            style={{
+              position: 'absolute',
+              inset: '8px',
+              border: '1px dashed rgba(198, 161, 91, 0.6)',
+              borderRadius: '10px',
+            }}
+          />
+
+          <p
+            style={{
+              fontFamily: "var(--font-display, 'Cinzel', serif)",
+              fontSize: '0.66rem',
+              letterSpacing: '2.5px',
+              color: '#704C10',
+              fontWeight: 700,
+              textTransform: 'uppercase',
+              marginBottom: '0.45rem',
+            }}
+          >
+            ✦ In the Name of Allah, the Most Compassionate ✦
+          </p>
+
+          <div
+            style={{
+              display: 'inline-block',
+              backgroundColor:
+                invitation.eventType === 'walima'
+                  ? 'rgba(25, 57, 43, 0.08)'
+                  : 'rgba(122, 28, 40, 0.08)',
+              color: invitation.eventType === 'walima' ? '#19392B' : '#7A1C28',
+              padding: '4px 18px',
+              borderRadius: '16px',
+              fontSize: '0.70rem',
+              fontFamily: "var(--font-display, 'Cinzel', serif)",
+              fontWeight: 700,
+              letterSpacing: '1.5px',
+              textTransform: 'uppercase',
+              marginBottom: '0.85rem',
+              border: '1px solid rgba(198, 161, 91, 0.5)',
+            }}
+          >
+            {invitation.eventType === 'walima'
+              ? 'Walima Banquet Celebration'
+              : 'Baraat Ceremony & Solemnization'}
+          </div>
+
+          <h3
+            style={{
+              fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+              fontSize: 'clamp(1.5rem, 5.2vw, 2.1rem)',
+              color: '#2B1A02',
+              fontWeight: 700,
+              fontStyle: 'italic',
+              margin: '0.1rem 0 0.4rem',
+              lineHeight: 1.2,
+            }}
+          >
+            {coupleNames}
+          </h3>
+
+          <p
+            style={{
+              fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+              fontSize: '0.82rem',
+              fontStyle: 'italic',
+              color: '#554A42',
+              marginTop: '0.2rem',
+              lineHeight: 1.45,
+            }}
+          >
+            Together with their families, cordially invite you to celebrate their wedding union
+          </p>
+        </div>
+
+        {/* ======================================================== */}
         {/* TOP FLAP ZONE: 3D Moorish Arched Flap Header            */}
         {/* ======================================================== */}
         <div
           style={{
             position: 'relative',
             width: '100%',
-            height: '48px',
-            marginBottom: '0.75rem',
+            height: '36px',
+            marginBottom: '0.4rem',
           }}
         >
           {/* Authentic 3D Moorish Ogee Arched Flap with Gold Piping */}
           <svg
-            viewBox="0 0 520 65"
+            viewBox="0 0 520 48"
             preserveAspectRatio="none"
             style={{
               position: 'absolute',
               top: '-1.5rem',
               left: '-1.15rem',
               width: 'calc(100% + 2.3rem)',
-              height: '65px',
+              height: '48px',
               transformOrigin: 'top center',
-              transform: isOpening ? 'rotateX(-175deg)' : 'rotateX(0deg)',
-              transition: 'transform 0.85s cubic-bezier(0.4, 0, 0.2, 1)',
-              zIndex: 10,
+              transform: isOpening ? 'rotateX(-180deg)' : 'rotateX(0deg)',
+              transition: 'transform 0.95s cubic-bezier(0.2, 0.8, 0.2, 1)',
+              zIndex: 30,
               pointerEvents: 'none',
               filter: 'drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7))',
             }}
@@ -286,19 +385,19 @@ export const RoyalEnvelope: React.FC<RoyalEnvelopeProps> = ({
             </defs>
             {/* Ogee Arch Silhouette - compact height so it never clips typography */}
             <path
-              d="M 0 0 L 520 0 L 520 10 C 450 10, 380 18, 320 36 C 290 46, 272 58, 260 62 C 248 58, 230 46, 200 36 C 140 18, 70 10, 0 10 Z"
+              d="M 0 0 L 520 0 L 520 6 C 450 6, 380 12, 320 22 C 290 28, 272 36, 260 40 C 248 36, 230 28, 200 22 C 140 12, 70 6, 0 6 Z"
               fill="url(#envMoorishGrad)"
             />
             {/* Embossed gold foil edge border */}
             <path
-              d="M 0 0 L 0 10 C 70 10, 140 18, 200 36 C 230 46, 248 58, 260 62 C 272 58, 290 46, 320 36 C 380 18, 450 10, 520 10 L 520 0"
+              d="M 0 0 L 0 6 C 70 6, 140 12, 200 22 C 230 28, 248 36, 260 40 C 272 36, 290 28, 320 22 C 380 12, 450 6, 520 6 L 520 0"
               stroke="url(#envMoorishGold)"
               strokeWidth="2"
               fill="none"
             />
             {/* Delicate inner gold dashed stitching */}
             <path
-              d="M 6 0 L 6 8 C 75 8, 142 16, 200 32 C 230 42, 248 54, 260 58 C 272 54, 290 42, 320 32 C 378 16, 445 8, 514 8 L 514 0"
+              d="M 6 0 L 6 5 C 75 5, 142 11, 200 20 C 230 26, 248 33, 260 36 C 272 33, 290 26, 320 20 C 378 11, 445 5, 514 5 L 514 0"
               stroke="rgba(198, 161, 91, 0.45)"
               strokeWidth="0.8"
               strokeDasharray="4 4"
@@ -425,7 +524,6 @@ export const RoyalEnvelope: React.FC<RoyalEnvelopeProps> = ({
               <DimensionalWaxSeal
                 onClick={handleOpenCeremony}
                 isOpening={isOpening}
-                hasCracked={hasCracked}
                 size={96}
                 monogram="H ❦ Z"
               />

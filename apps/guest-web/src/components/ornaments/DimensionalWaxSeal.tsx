@@ -3,7 +3,6 @@ import React from 'react';
 interface DimensionalWaxSealProps {
   onClick?: () => void;
   isOpening?: boolean;
-  hasCracked?: boolean;
   size?: number;
   monogram?: string;
   className?: string;
@@ -17,12 +16,11 @@ interface DimensionalWaxSealProps {
  * - Deeply debossed couple monogram (H ❦ Z) flanked by classical laurel wreaths
  * - Zero cheap text ("ROYAL SEAL" eliminated)
  * - Tactile depression on press
- * - Organic crack animation and spark burst on break
+ * - Luminous golden aura on unboxing
  */
 export const DimensionalWaxSeal: React.FC<DimensionalWaxSealProps> = ({
   onClick,
   isOpening = false,
-  hasCracked = false,
   size = 94,
   monogram = 'H ❦ Z',
   className = '',
@@ -64,16 +62,16 @@ export const DimensionalWaxSeal: React.FC<DimensionalWaxSealProps> = ({
         }}
       />
 
-      {/* Spark Burst upon Seal Break */}
-      {hasCracked && (
+      {/* Golden Aura Glow upon Unboxing */}
+      {isOpening && (
         <div
           className="animate-seal-burst"
           style={{
             position: 'absolute',
-            inset: '-20px',
+            inset: '-24px',
             borderRadius: '50%',
             background:
-              'radial-gradient(circle, rgba(255, 245, 200, 0.95) 0%, rgba(212, 175, 55, 0.6) 45%, transparent 70%)',
+              'radial-gradient(circle, rgba(255, 245, 200, 0.85) 0%, rgba(212, 175, 55, 0.5) 45%, transparent 75%)',
             pointerEvents: 'none',
             zIndex: 10,
           }}
@@ -297,20 +295,6 @@ export const DimensionalWaxSeal: React.FC<DimensionalWaxSealProps> = ({
           >
             {monogram}
           </text>
-        )}
-
-        {/* Organic Seal Fracture Lines (Shown when seal cracks on unboxing) */}
-        {hasCracked && (
-          <path
-            d="M 10 38 L 32 46 L 50 53 L 68 47 L 90 58"
-            stroke="#FFFFFF"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            fill="none"
-            style={{
-              filter: 'drop-shadow(0 0 6px rgba(255, 255, 255, 0.95))',
-            }}
-          />
         )}
       </svg>
     </div>

@@ -36,7 +36,7 @@ function drawLuxuryPaperBase(ctx: CanvasRenderingContext2D, width: number, heigh
   }
 }
 
-// Helper to draw gold foil gradient text with warm specular drop shadow
+// Helper to draw gold foil gradient text with warm specular drop shadow & razor-sharp definition
 function drawGoldFoilText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -49,26 +49,29 @@ function drawGoldFoilText(
   ctx.textAlign = 'center';
 
   // Subtle warm shadow behind gold text for pop & depth
-  ctx.shadowColor = 'rgba(50, 30, 2, 0.4)';
-  ctx.shadowBlur = 5;
+  ctx.shadowColor = 'rgba(40, 22, 1, 0.45)';
+  ctx.shadowBlur = 6;
   ctx.shadowOffsetX = 1;
   ctx.shadowOffsetY = 2;
 
   const grad = ctx.createLinearGradient(x - 260, y - size, x + 260, y + size);
-  grad.addColorStop(0, '#3D2402');
-  grad.addColorStop(0.2, '#704C10');
-  grad.addColorStop(0.4, '#AF8835');
-  grad.addColorStop(0.6, '#CEAA55');
-  grad.addColorStop(0.8, '#704C10');
-  grad.addColorStop(1, '#331D02');
+  grad.addColorStop(0, '#4E2C01');
+  grad.addColorStop(0.2, '#7C5010');
+  grad.addColorStop(0.4, '#C6932B');
+  grad.addColorStop(0.6, '#DFB448');
+  grad.addColorStop(0.8, '#7C5010');
+  grad.addColorStop(1, '#422401');
   ctx.fillStyle = grad;
   ctx.fillText(text, x, y);
 
-  // Reset shadow
+  // Razor-sharp fine contour outline so gold letters never bleed or fade
   ctx.shadowColor = 'transparent';
   ctx.shadowBlur = 0;
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = '#381E01';
+  ctx.lineWidth = Math.max(1.2, size * 0.016);
+  ctx.strokeText(text, x, y);
 }
 
 // Helper to draw decorative borders with ornate corners & golden hairline
@@ -535,7 +538,7 @@ export function generateKeepsakeCanvas(invitation: InvitationPublicView): HTMLCa
 }
 
 /**
- * 6. Luxury Back Cover Face (Imperial Emerald Velvet with Golden Calligraphy Ligature)
+ * 6. Luxury Back Cover Face (Royal Emerald Velvet & Burnished Gold Accents)
  */
 export function generateBackCoverCanvas(coupleNames: string): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
@@ -543,61 +546,97 @@ export function generateBackCoverCanvas(coupleNames: string): HTMLCanvasElement 
   canvas.height = 1536;
   const ctx = canvas.getContext('2d')!;
 
-  // Deep imperial emerald velvet base
-  ctx.fillStyle = '#081711';
+  // 1. Radiant Royal Emerald Velvet Gradient Base
+  const grad = ctx.createRadialGradient(512, 768, 60, 512, 768, 880);
+  grad.addColorStop(0, '#154A33'); // Luminous Royal Emerald Green
+  grad.addColorStop(0.5, '#0E3624'); // Deep Imperial Emerald
+  grad.addColorStop(1, '#072015'); // Rich Forest Velvet Edge
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1024, 1536);
 
-  // Outer gold border
-  ctx.strokeStyle = '#C6A15B';
-  ctx.lineWidth = 6;
+  // 2. Warm Golden Ambient Bloom in Center
+  const goldBloom = ctx.createRadialGradient(512, 768, 0, 512, 768, 480);
+  goldBloom.addColorStop(0, 'rgba(198, 161, 91, 0.24)');
+  goldBloom.addColorStop(0.5, 'rgba(198, 161, 91, 0.08)');
+  goldBloom.addColorStop(1, 'rgba(198, 161, 91, 0)');
+  ctx.fillStyle = goldBloom;
+  ctx.fillRect(0, 0, 1024, 1536);
+
+  // 3. Ornate Dual 24K Gold Foil Borders
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 5;
   ctx.strokeRect(36, 36, 1024 - 72, 1536 - 72);
 
-  // Inset dashed gold border
-  ctx.strokeStyle = 'rgba(198, 161, 91, 0.45)';
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.65)';
   ctx.lineWidth = 2;
+  ctx.strokeRect(48, 48, 1024 - 96, 1536 - 96);
+
+  // Inset dashed gold stitching
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+  ctx.lineWidth = 1.6;
   ctx.setLineDash([8, 8]);
-  ctx.strokeRect(54, 54, 1024 - 108, 1536 - 108);
+  ctx.strokeRect(60, 60, 1024 - 120, 1536 - 120);
   ctx.setLineDash([]);
 
-  // Top header
+  // Corner Fleurons
+  const corners: [number, number][] = [
+    [36, 36],
+    [1024 - 36, 36],
+    [36, 1536 - 36],
+    [1024 - 36, 1536 - 36],
+  ];
+  ctx.fillStyle = '#FDEAA8';
+  corners.forEach(([cx, cy]) => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 4. Top Header & Couple Names
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#C6A15B';
+  ctx.fillStyle = '#F5DEB3';
   ctx.font = "700 28px 'Cinzel', serif";
   ctx.letterSpacing = '4px';
   ctx.fillText('✦ WEDDING CELEBRATION ✦', 512, 260);
 
   drawGoldFoilText(ctx, coupleNames, 512, 350, "'Playfair Display', serif", 66);
 
-  // Central Gold Foil Monogram Crest
-  ctx.strokeStyle = '#C6A15B';
-  ctx.lineWidth = 4;
+  // 5. Central Moorish Medallion with Monogram Crest
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
   ctx.arc(512, 768, 230, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(198, 161, 91, 0.5)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(253, 234, 168, 0.7)';
+  ctx.lineWidth = 1.8;
   ctx.setLineDash([6, 6]);
   ctx.beginPath();
-  ctx.arc(512, 768, 210, 0, Math.PI * 2);
+  ctx.arc(512, 768, 212, 0, Math.PI * 2);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Crown Star
-  ctx.fillStyle = '#D4AF37';
-  ctx.font = '44px serif';
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(512, 768, 194, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Imperial 8-Point Star Coronet
+  ctx.fillStyle = '#FFE082';
+  ctx.font = '48px serif';
   ctx.fillText('★', 512, 620);
 
-  // Great Vibes Monogram H & Z
+  // Great Vibes Monogram H ❦ Z
   drawGoldFoilText(ctx, 'H ❦ Z', 512, 830, "'Great Vibes', cursive", 195);
 
-  // Blessings Subtitle at bottom
-  ctx.fillStyle = '#C6A15B';
+  // 6. Blessings Subtitle at Bottom
+  ctx.fillStyle = '#F5DEB3';
   ctx.font = "700 25px 'Cinzel', serif";
   ctx.letterSpacing = '3px';
   ctx.fillText('✦ UNITED IN FAITH & GRATITUDE ✦', 512, 1210);
 
-  ctx.fillStyle = '#CBD5E1';
+  ctx.fillStyle = '#E2E8F0';
   ctx.font = "italic 600 28px 'Playfair Display', serif";
   ctx.fillText('With Cherished Prayers & Fond Blessings', 512, 1270);
 

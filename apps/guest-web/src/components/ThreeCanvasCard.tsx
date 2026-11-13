@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 import * as THREE from 'three';
 import { InvitationPublicView } from '@wedding/contracts';
 import {
@@ -9,7 +9,6 @@ import {
   generateKeepsakeCanvas,
   generateBackCoverCanvas,
 } from './three/CardTextureGenerator';
-import { RotateCw, Maximize2, Compass, ZoomIn, ZoomOut, BookOpen, Play, Pause } from 'lucide-react';
 
 interface ThreeCanvasCardProps {
   invitation: InvitationPublicView;
@@ -40,15 +39,26 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
   const isFlipped = useRef(false);
   const lastInteractTime = useRef(Date.now());
   const initialTouchDistance = useRef<number | null>(null);
+  const lastTapTime = useRef(0);
 
   // Camera Zoom Distance State
-  const defaultDistRef = useRef(7.0);
-  const targetDistance = useRef(7.0);
-  const currentDistance = useRef(7.0);
+  const defaultDistRef = useRef(7.8);
+  const targetDistance = useRef(7.8);
+  const currentDistance = useRef(7.8);
 
-  const [isFrontFacing, setIsFrontFacing] = useState(true);
-  const [isCloseUpMode, setIsCloseUpMode] = useState(false);
-  const [isAutoShowcase, setIsAutoShowcase] = useState(true);
+  // Mathematical Auto-Fit Camera Calculation:
+  // Card dimensions: 3.3 width, 4.95 height
+  // Vertical FOV: 38 degrees
+  // Ensures card occupies ~90% of screen height/width automatically without manual zoom
+  const calcIdealDistance = (aspect: number) => {
+    const vFOV = (38 * Math.PI) / 180;
+    const tanHalfFOV = Math.tan(vFOV / 2);
+    // Fit height with 90% viewport fill
+    const distForHeight = 4.95 / (2 * tanHalfFOV * 0.9);
+    // Fit width with 90% viewport fill
+    const distForWidth = 3.3 / (2 * tanHalfFOV * aspect * 0.9);
+    return Math.max(distForHeight, distForWidth);
+  };
 
   // Generate canvas texture for active index
   const getTextureForIndex = useCallback(
@@ -93,58 +103,11 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
     }
   }, [activeCardIndex, getTextureForIndex]);
 
-  // Flip Card Action
+  // Smooth 180° Flip Card Action (Front Face <-> Royal Emerald-Gold Back Cover)
   const handleFlipCard = () => {
     isFlipped.current = !isFlipped.current;
     targetRot.current.y = isFlipped.current ? Math.PI : 0;
     targetRot.current.x = 0;
-    setIsFrontFacing(!isFlipped.current);
-    lastInteractTime.current = Date.now();
-  };
-
-  // Center / Reset View Action
-  const handleResetView = () => {
-    isFlipped.current = false;
-    targetRot.current.x = 0;
-    targetRot.current.y = 0;
-    targetDistance.current = defaultDistRef.current;
-    setIsCloseUpMode(false);
-    setIsFrontFacing(true);
-    lastInteractTime.current = Date.now();
-  };
-
-  // Toggle Close-Up Reading Mode
-  const handleToggleCloseUp = () => {
-    if (isCloseUpMode) {
-      targetDistance.current = defaultDistRef.current;
-      setIsCloseUpMode(false);
-    } else {
-      // Zoom close to read typography in full clarity
-      targetDistance.current = 4.75;
-      targetRot.current.x = 0;
-      targetRot.current.y = isFlipped.current ? Math.PI : 0;
-      setIsCloseUpMode(true);
-    }
-    lastInteractTime.current = Date.now();
-  };
-
-  // Zoom In Action
-  const handleZoomIn = () => {
-    targetDistance.current = Math.max(targetDistance.current - 0.7, 4.3);
-    setIsCloseUpMode(targetDistance.current <= 5.2);
-    lastInteractTime.current = Date.now();
-  };
-
-  // Zoom Out Action
-  const handleZoomOut = () => {
-    targetDistance.current = Math.min(targetDistance.current + 0.7, 9.2);
-    setIsCloseUpMode(targetDistance.current <= 5.2);
-    lastInteractTime.current = Date.now();
-  };
-
-  // Toggle Auto Showcase rotation
-  const handleToggleAutoShowcase = () => {
-    setIsAutoShowcase((prev) => !prev);
     lastInteractTime.current = Date.now();
   };
 
@@ -174,10 +137,7 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
     const height = container.clientHeight || 640;
     const aspect = width / height;
 
-    // Dynamically calculate camera framing based on viewport aspect ratio
-    // Wide desktop: camera placed close (6.3) so card fills screen majestically
-    // Portrait mobile: camera placed comfortably (7.6 - 8.0) to preserve gilded edges
-    const idealDist = aspect < 0.65 ? 8.1 : aspect < 0.85 ? 7.4 : aspect < 1.1 ? 6.7 : 6.1;
+    const idealDist = calcIdealDistance(aspect);
     defaultDistRef.current = idealDist;
     targetDistance.current = idealDist;
     currentDistance.current = idealDist;
@@ -207,26 +167,27 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // Linear tone mapping preserves exact ink contrast and rich gold luster without washing out
+    renderer.toneMapping = THREE.LinearToneMapping;
     renderer.toneMappingExposure = 1.0;
     rendererRef.current = renderer;
 
     container.replaceChildren(renderer.domElement);
 
-    // 3. Calibrated Studio Lighting (Eliminates Bleaching & Specular Text Glare)
-    const ambientLight = new THREE.AmbientLight(0xfffdf7, 0.72);
+    // 3. True-Color Studio Lighting (Zero Bleaching, Razor-Sharp Contrast)
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.95);
     scene.add(ambientLight);
 
-    const studioKeyLight = new THREE.DirectionalLight(0xfffaee, 0.65);
+    const studioKeyLight = new THREE.DirectionalLight(0xfffaee, 0.22);
     studioKeyLight.position.set(3.5, 4.5, 6);
     scene.add(studioKeyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xc6a15b, 0.35);
+    const rimLight = new THREE.DirectionalLight(0xc6a15b, 0.2);
     rimLight.position.set(-3.5, -2, -4);
     scene.add(rimLight);
 
     // Warm specular accent light for gold foil edges & highlights
-    const interactiveLight = new THREE.PointLight(0xffecc0, 0.65, 14);
+    const interactiveLight = new THREE.PointLight(0xffe89e, 0.22, 14);
     interactiveLight.position.set(0, 0, 4);
     scene.add(interactiveLight);
     keyLightRef.current = interactiveLight;
@@ -267,17 +228,17 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
       emissiveIntensity: 0.18,
     });
 
-    // Front Face Material: Heavy Matte Cotton Paper (roughness 0.92, zero metalness)
-    // Ensures ink and typography are ultra-crisp, deep, and never washed out by specular glare
+    // Front Face Material: Heavy Matte Cotton Paper (roughness 0.85, zero metalness)
+    // Ensures ink and typography are crystal-clear, deep charcoal, and never washed out
     const frontTexture = getTextureForIndex(activeCardIndex);
     const frontMat = new THREE.MeshStandardMaterial({
       map: frontTexture,
-      roughness: 0.92,
+      roughness: 0.85,
       metalness: 0.0,
     });
     frontMatRef.current = frontMat;
 
-    // Back Cover Material: Deep Imperial Emerald Velvet
+    // Back Cover Material: Royal Emerald Velvet & Gold Medallion
     const coupleNames =
       invitation.coupleNames && invitation.coupleNames !== 'Groom & Bride'
         ? invitation.coupleNames
@@ -290,8 +251,8 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
 
     const backMat = new THREE.MeshStandardMaterial({
       map: backTexture,
-      roughness: 0.78,
-      metalness: 0.06,
+      roughness: 0.72,
+      metalness: 0.1,
     });
 
     // Box faces: [right, left, top, bottom, front, back]
@@ -303,15 +264,26 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
     scene.add(cardMesh);
     cardMeshRef.current = cardMesh;
 
-    // 6. Pointer, Wheel, and Touch Gesture Handlers
+    // 6. Natural Pointer & Touch Gesture Handlers
     const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      // Check for multi-touch pinch
       if ('touches' in e && e.touches.length === 2 && e.touches[0] && e.touches[1]) {
-        // Multi-touch pinch zoom initiated
         isDragging.current = false;
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
         initialTouchDistance.current = Math.hypot(dx, dy);
         return;
+      }
+
+      // Check for mobile double-tap to flip
+      if ('touches' in e && e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTapTime.current < 320) {
+          handleFlipCard();
+          lastTapTime.current = 0;
+          return;
+        }
+        lastTapTime.current = now;
       }
 
       isDragging.current = true;
@@ -320,23 +292,27 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
       const clientY =
         'touches' in e && e.touches[0] ? e.touches[0].clientY : 'clientY' in e ? e.clientY : 0;
       prevPointer.current = { x: clientX, y: clientY };
+      rotVelocity.current = { x: 0, y: 0 };
       lastInteractTime.current = Date.now();
     };
 
     const onPointerMove = (e: MouseEvent | TouchEvent) => {
-      // Handle 2-finger pinch to zoom
+      // Handle pinch zoom
       if (
         'touches' in e &&
         e.touches.length === 2 &&
+        initialTouchDistance.current !== null &&
         e.touches[0] &&
-        e.touches[1] &&
-        initialTouchDistance.current !== null
+        e.touches[1]
       ) {
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
         const dist = Math.hypot(dx, dy);
-        const factor = (initialTouchDistance.current - dist) * 0.012;
-        targetDistance.current = Math.min(Math.max(targetDistance.current + factor, 4.3), 9.2);
+        const factor = (initialTouchDistance.current - dist) * 0.015;
+        targetDistance.current = Math.min(
+          Math.max(targetDistance.current + factor, 4.5),
+          defaultDistRef.current * 1.35,
+        );
         initialTouchDistance.current = dist;
         lastInteractTime.current = Date.now();
         return;
@@ -383,18 +359,18 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const zoomDelta = e.deltaY * 0.0035;
-      targetDistance.current = Math.min(Math.max(targetDistance.current + zoomDelta, 4.3), 9.2);
-      setIsCloseUpMode(targetDistance.current <= 5.2);
+      targetDistance.current = Math.min(
+        Math.max(targetDistance.current + zoomDelta, 4.5),
+        defaultDistRef.current * 1.35,
+      );
       lastInteractTime.current = Date.now();
     };
 
-    // Double click / double tap toggles close-up reading mode
-    const onDblClick = (e: MouseEvent) => {
-      e.preventDefault();
-      handleToggleCloseUp();
+    // Desktop Double Click to flip
+    const onDblClick = () => {
+      handleFlipCard();
     };
 
-    // Attach interaction listeners
     container.addEventListener('mousedown', onPointerDown);
     window.addEventListener('mousemove', onPointerMove);
     window.addEventListener('mouseup', onPointerUp);
@@ -406,7 +382,7 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
     container.addEventListener('wheel', onWheel, { passive: false });
     container.addEventListener('dblclick', onDblClick);
 
-    // 7. Responsive Resize Observer
+    // 7. Responsive Resize Observer with Accurate Auto-Fit Framing
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const { width: newW, height: newH } = entry.contentRect;
@@ -417,12 +393,9 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
           renderer.setSize(newW, newH);
 
           // Update default distance on resize
-          const newIdeal =
-            newAspect < 0.65 ? 8.1 : newAspect < 0.85 ? 7.4 : newAspect < 1.1 ? 6.7 : 6.1;
+          const newIdeal = calcIdealDistance(newAspect);
           defaultDistRef.current = newIdeal;
-          if (!isCloseUpMode) {
-            targetDistance.current = newIdeal;
-          }
+          targetDistance.current = newIdeal;
         }
       }
     });
@@ -441,10 +414,10 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
       camera.position.z = currentDistance.current;
 
       // Gentle auto-showcase tour motion when idle
-      if (isAutoShowcase && !isDragging.current && timeSinceInteract > 2500) {
+      if (!isDragging.current && timeSinceInteract > 2500) {
         // Soft royal shimmer rotation
-        const swayY = Math.sin(elapsed * 0.75) * 0.22;
-        const swayX = Math.cos(elapsed * 0.5) * 0.08;
+        const swayY = Math.sin(elapsed * 0.75) * 0.2;
+        const swayX = Math.cos(elapsed * 0.5) * 0.07;
         cardMesh.rotation.y +=
           ((isFlipped.current ? Math.PI : 0) + swayY - cardMesh.rotation.y) * 0.05;
         cardMesh.rotation.x += (swayX - cardMesh.rotation.x) * 0.05;
@@ -491,212 +464,34 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
       shadowMat.dispose();
       renderer.dispose();
     };
-  }, [onFallback, activeCardIndex, getTextureForIndex, invitation, isCloseUpMode, isAutoShowcase]);
+  }, [onFallback, activeCardIndex, getTextureForIndex, invitation]);
 
   return (
     <div
       style={{
         position: 'relative',
         width: '100%',
-        maxWidth: '720px',
+        maxWidth: '820px',
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
       }}
     >
-      {/* 3D Viewport Container */}
+      {/* 3D Viewport Container - Free of Clutter & Buttons */}
       <div
         ref={mountRef}
         style={{
           width: '100%',
-          height: 'clamp(540px, 78vh, 760px)',
+          height: 'clamp(580px, 80vh, 780px)',
           cursor: 'grab',
           touchAction: 'none',
           userSelect: 'none',
           filter: 'drop-shadow(0 28px 56px rgba(0, 0, 0, 0.85))',
           borderRadius: '16px',
         }}
-        title="Double-click to toggle close-up reading mode • Drag to rotate"
+        title="Double-tap or double-click to flip • Drag to spin in 3D • Pinch or scroll to zoom"
       />
-
-      {/* Floating 3D Interaction Control Dock */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          flexWrap: 'wrap',
-          justifyContent: 'center',
-          marginTop: '1rem',
-          backgroundColor: 'rgba(8, 23, 17, 0.85)',
-          border: '1.2px solid rgba(198, 161, 91, 0.45)',
-          borderRadius: '28px',
-          padding: '6px 14px',
-          backdropFilter: 'blur(12px)',
-          boxShadow: '0 10px 28px rgba(0, 0, 0, 0.55)',
-        }}
-      >
-        {/* Close-Up Reading Mode Toggle */}
-        <button
-          onClick={handleToggleCloseUp}
-          style={{
-            background: isCloseUpMode ? 'rgba(198, 161, 91, 0.28)' : 'transparent',
-            border: isCloseUpMode ? '1px solid #C6A15B' : '1px solid transparent',
-            borderRadius: '20px',
-            color: isCloseUpMode ? '#FFF5DF' : '#F8F2E7',
-            fontFamily: "var(--font-display, 'Cinzel', serif)",
-            fontSize: '0.74rem',
-            fontWeight: 700,
-            letterSpacing: '1px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            cursor: 'pointer',
-            padding: '5px 10px',
-            transition: 'all 0.2s ease',
-          }}
-          title="Toggle macro close-up reading mode"
-        >
-          <BookOpen size={13} color="#C6A15B" />
-          <span>{isCloseUpMode ? 'Fit Full View' : 'Inspect Close-Up'}</span>
-        </button>
-
-        <span style={{ color: 'rgba(198, 161, 91, 0.35)' }}>|</span>
-
-        {/* Zoom In Button */}
-        <button
-          onClick={handleZoomIn}
-          style={{
-            background: 'transparent',
-            border: 'none',
-            color: '#F8F2E7',
-            cursor: 'pointer',
-            padding: '4px 6px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            borderRadius: '4px',
-          }}
-          title="Zoom In (or use mouse wheel / pinch)"
-        >
-          <ZoomIn size={15} color="#C6A15B" />
-        </button>
-
-        {/* Zoom Out Button */}
-        <button
-          onClick={handleZoomOut}
-          style={{
-            background: 'transparent',
-            border: 'none',
-            color: '#F8F2E7',
-            cursor: 'pointer',
-            padding: '4px 6px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            borderRadius: '4px',
-          }}
-          title="Zoom Out"
-        >
-          <ZoomOut size={15} color="#C6A15B" />
-        </button>
-
-        <span style={{ color: 'rgba(198, 161, 91, 0.35)' }}>|</span>
-
-        {/* Flip to Back / Front */}
-        <button
-          onClick={handleFlipCard}
-          style={{
-            background: 'transparent',
-            border: 'none',
-            color: '#F8F2E7',
-            fontFamily: "var(--font-display, 'Cinzel', serif)",
-            fontSize: '0.74rem',
-            fontWeight: 700,
-            letterSpacing: '1px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            cursor: 'pointer',
-            padding: '4px 8px',
-          }}
-          title="Flip card to inspect monogram back cover"
-        >
-          <RotateCw size={13} color="#C6A15B" />
-          <span>{isFrontFacing ? 'Flip to Back' : 'Flip to Face'}</span>
-        </button>
-
-        <span style={{ color: 'rgba(198, 161, 91, 0.35)' }}>|</span>
-
-        {/* Auto Showcase Tour Toggle */}
-        <button
-          onClick={handleToggleAutoShowcase}
-          style={{
-            background: 'transparent',
-            border: 'none',
-            color: '#CBD5E1',
-            fontFamily: "var(--font-display, 'Cinzel', serif)",
-            fontSize: '0.74rem',
-            fontWeight: 600,
-            letterSpacing: '1px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '5px',
-            cursor: 'pointer',
-            padding: '4px 8px',
-          }}
-          title="Toggle automatic 3D shimmering tour"
-        >
-          {isAutoShowcase ? (
-            <Pause size={12} color="#C6A15B" />
-          ) : (
-            <Play size={12} color="#C6A15B" />
-          )}
-          <span>{isAutoShowcase ? 'Pause Tour' : 'Play Tour'}</span>
-        </button>
-
-        <span style={{ color: 'rgba(198, 161, 91, 0.35)' }}>|</span>
-
-        {/* Center / Reset View */}
-        <button
-          onClick={handleResetView}
-          style={{
-            background: 'transparent',
-            border: 'none',
-            color: '#CBD5E1',
-            fontFamily: "var(--font-display, 'Cinzel', serif)",
-            fontSize: '0.74rem',
-            fontWeight: 600,
-            letterSpacing: '1px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '5px',
-            cursor: 'pointer',
-            padding: '4px 8px',
-          }}
-          title="Center and align card to front"
-        >
-          <Maximize2 size={12} color="#C6A15B" />
-          <span>Center</span>
-        </button>
-      </div>
-
-      {/* Interactive Micro-hint */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px',
-          marginTop: '0.65rem',
-          color: '#9EAA8A',
-          fontSize: '0.70rem',
-          fontFamily: "var(--font-display, 'Cinzel', serif)",
-          letterSpacing: '1px',
-          textAlign: 'center',
-        }}
-      >
-        <Compass size={12} color="#C6A15B" />
-        <span>Double-tap or pinch to zoom close-up • Drag to spin in 3D</span>
-      </div>
     </div>
   );
 };
