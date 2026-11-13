@@ -99,6 +99,7 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
       const newTex = getTextureForIndex(activeCardIndex);
       if (frontMatRef.current.map) frontMatRef.current.map.dispose();
       frontMatRef.current.map = newTex;
+      frontMatRef.current.emissiveMap = newTex;
       frontMatRef.current.needsUpdate = true;
     }
   }, [activeCardIndex, getTextureForIndex]);
@@ -228,13 +229,15 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
       emissiveIntensity: 0.18,
     });
 
-    // Front Face Material: Heavy Matte Cotton Paper (roughness 0.85, zero metalness)
-    // Ensures ink and typography are crystal-clear, deep charcoal, and never washed out
+    // Front Face Material: Heavy Matte Cotton Paper with Self-Luminous Warm Emissive Glow (Matches 2D Radiance)
     const frontTexture = getTextureForIndex(activeCardIndex);
     const frontMat = new THREE.MeshStandardMaterial({
       map: frontTexture,
-      roughness: 0.85,
+      roughness: 0.25,
       metalness: 0.0,
+      emissive: new THREE.Color(0xfffdf7),
+      emissiveIntensity: 0.65,
+      emissiveMap: frontTexture,
     });
     frontMatRef.current = frontMat;
 
@@ -487,7 +490,8 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
           cursor: 'grab',
           touchAction: 'none',
           userSelect: 'none',
-          filter: 'drop-shadow(0 28px 56px rgba(0, 0, 0, 0.85))',
+          filter:
+            'drop-shadow(0 28px 65px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 35px rgba(198, 161, 91, 0.28))',
           borderRadius: '16px',
         }}
         title="Double-tap or double-click to flip • Drag to spin in 3D • Pinch or scroll to zoom"

@@ -224,7 +224,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ invitation, onRe
     { id: 'schedule', num: 'II', label: 'Schedule', icon: <Clock size={13} /> },
     { id: 'venue', num: 'III', label: 'Venue', icon: <MapPin size={13} /> },
     { id: 'blessings', num: 'IV', label: 'Blessings', icon: <Users size={13} /> },
-    { id: 'keepsake', num: 'V', label: 'Keepsake', icon: <Sparkles size={13} /> },
+    { id: 'keepsake', num: 'V', label: 'Download Card', icon: <Sparkles size={13} /> },
   ];
 
   return (
