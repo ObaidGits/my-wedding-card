@@ -8,13 +8,14 @@ interface RoyalPreloaderProps {
 }
 
 /**
- * Royal Cinematic Preloader
- * Features:
- * - Deep imperial emerald velvet backdrop with radial gold ambient halo
- * - Pulsing antique gold crest medallion with bespoke calligraphy ligature (𝓗 ❦ 𝓩)
- * - Shimmering 24k gold foil progress bar
- * - Graceful fade-out transition
- * - Session-storage cache awareness for instantaneous re-entry
+ * The Imperial Halo & Living Monogram Preloader
+ *
+ * Designed specifically for universal layman recognition and royal wedding elegance:
+ * - Full-screen immersive Imperial Emerald canvas (zero card / zero box container)
+ * - 24K Liquid Gold 360° circular progress ring with luminous leading head
+ * - Living calligraphy monogram (H ❦ Z) that awakens as loading completes
+ * - Crystal-clear Cinzel numeric progress counter (0% -> 100%)
+ * - Seamless fade-and-expand dissolution into the Royal Sealed Envelope
  */
 export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
   onLoaded,
@@ -24,11 +25,12 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
   const [progress, setProgress] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
   const [isFading, setIsFading] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
 
   useEffect(() => {
-    // Check if already loaded in this session to respect repeat visitors
     const hasSeen = sessionStorage.getItem('wedding_preloaded');
-    const targetDuration = hasSeen ? 500 : minDurationMs;
+    // First-time guests experience the full 1.8s royal ceremony; subsequent loads fast-track to 600ms
+    const targetDuration = hasSeen ? 600 : minDurationMs;
 
     const startTime = performance.now();
     const interval = setInterval(() => {
@@ -38,19 +40,45 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
 
       if (pct >= 100) {
         clearInterval(interval);
+        setIsLocked(true);
         sessionStorage.setItem('wedding_preloaded', 'true');
-        setIsFading(true);
+
+        // Graceful completion hold for 320ms, then seamless dissolve
         setTimeout(() => {
-          setIsVisible(false);
-          if (onLoaded) onLoaded();
-        }, 500);
+          setIsFading(true);
+          setTimeout(() => {
+            setIsVisible(false);
+            if (onLoaded) onLoaded();
+          }, 500);
+        }, 320);
       }
-    }, 30);
+    }, 25);
 
     return () => clearInterval(interval);
   }, [minDurationMs, onLoaded]);
 
   if (!isVisible) return null;
+
+  // Circular ring geometry calculations
+  const ringRadius = 64;
+  const circumference = 2 * Math.PI * ringRadius; // ~402.124
+  const strokeDashoffset = circumference - (progress / 100) * circumference;
+
+  // Calculate coordinates for the luminous molten gold leading tip
+  const angleDeg = (progress / 100) * 360 - 90;
+  const angleRad = (angleDeg * Math.PI) / 180;
+  const tipX = 80 + ringRadius * Math.cos(angleRad);
+  const tipY = 80 + ringRadius * Math.sin(angleRad);
+
+  // Background floating stardust coordinates
+  const ambientStars = [
+    { top: '16%', left: '18%', delay: '0s', size: 3 },
+    { top: '22%', right: '20%', delay: '1.2s', size: 2.5 },
+    { top: '74%', left: '22%', delay: '0.8s', size: 2.5 },
+    { top: '80%', right: '19%', delay: '1.9s', size: 3 },
+    { top: '42%', left: '10%', delay: '2.3s', size: 2 },
+    { top: '60%', right: '12%', delay: '1.5s', size: 2 },
+  ];
 
   return (
     <div
@@ -58,199 +86,282 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: 9999,
-        backgroundColor: '#081711',
+        backgroundColor: '#06140E', // Deepest Imperial Emerald Noir
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         opacity: isFading ? 0 : 1,
-        transition: 'opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+        transform: isFading ? 'scale(1.06)' : 'scale(1)',
+        filter: isFading ? 'blur(6px)' : 'none',
+        transition:
+          'opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease-out',
         pointerEvents: isFading ? 'none' : 'auto',
+        overflow: 'hidden',
       }}
       aria-label="Loading Royal Wedding Invitation"
     >
-      {/* Background Radial Gold Glow */}
+      <style>
+        {`
+          @keyframes ambientGlowPulse {
+            0%, 100% { opacity: 0.22; transform: scale(1); }
+            50% { opacity: 0.38; transform: scale(1.15); }
+          }
+          @keyframes starTwinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.85); }
+            50% { opacity: 0.95; transform: scale(1.3); }
+          }
+          @keyframes ringLockPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+          }
+          @keyframes sheenSweep {
+            0% { transform: translateX(-120%); }
+            100% { transform: translateX(120%); }
+          }
+        `}
+      </style>
+
+      {/* Floating Ambient Stardust */}
+      {ambientStars.map((star, idx) => (
+        <div
+          key={idx}
+          style={{
+            position: 'absolute',
+            top: star.top,
+            left: star.left,
+            right: star.right,
+            width: `${star.size}px`,
+            height: `${star.size}px`,
+            borderRadius: '50%',
+            backgroundColor: '#C6A15B',
+            boxShadow: '0 0 8px rgba(198, 161, 91, 0.85)',
+            animation: `starTwinkle 3s infinite ease-in-out ${star.delay}`,
+            pointerEvents: 'none',
+          }}
+        />
+      ))}
+
+      {/* Central Ambient Radial Warmth Glow */}
       <div
         style={{
           position: 'absolute',
-          width: '360px',
-          height: '360px',
+          width: '420px',
+          height: '420px',
           borderRadius: '50%',
           background:
-            'radial-gradient(circle, rgba(198, 161, 91, 0.22) 0%, rgba(8, 23, 17, 0) 70%)',
-          filter: 'blur(30px)',
+            'radial-gradient(circle, rgba(198, 161, 91, 0.24) 0%, rgba(6, 20, 14, 0) 70%)',
+          filter: 'blur(35px)',
+          animation: 'ambientGlowPulse 4s infinite ease-in-out',
           pointerEvents: 'none',
         }}
       />
 
-      {/* Central Regal Monogram Medallion */}
+      {/* Main Preloader Content (No Box / No Card) */}
       <div
         style={{
           position: 'relative',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          animation: 'pulseGlow 2.5s infinite ease-in-out',
+          animation: isLocked ? 'ringLockPulse 0.4s ease-out' : 'none',
         }}
       >
-        <svg width="100" height="100" viewBox="0 0 100 100" fill="none">
-          <defs>
-            <radialGradient id="preloadGoldBody" cx="36%" cy="32%" r="65%">
-              <stop offset="0%" stopColor="#FFF6DB" />
-              <stop offset="25%" stopColor="#E5C378" />
-              <stop offset="55%" stopColor="#C6A15B" />
-              <stop offset="85%" stopColor="#8C6721" />
-              <stop offset="100%" stopColor="#4A340B" />
-            </radialGradient>
-            <linearGradient id="preloadInner" x1="0%" y1="100%" x2="0%" y2="0%">
-              <stop offset="0%" stopColor="#362507" />
-              <stop offset="50%" stopColor="#6E5018" />
-              <stop offset="100%" stopColor="#D4AF37" />
-            </linearGradient>
-          </defs>
-
-          {/* Scalloped Molten Wax Outer */}
-          <path
-            d="M 50 5 C 58 4, 67 8, 73 13 C 80 19, 86 25, 91 33 C 96 41, 97 50, 96 59 C 94 68, 90 76, 83 83 C 76 90, 67 95, 58 97 C 49 98, 39 97, 31 93 C 23 89, 16 83, 11 75 C 6 67, 4 58, 5 49 C 6 40, 10 31, 16 24 C 23 16, 31 10, 40 6 Z"
-            fill="url(#preloadGoldBody)"
-            filter="drop-shadow(0 8px 20px rgba(0,0,0,0.75))"
-          />
-
-          {/* Concentric Golden Impression Rings */}
-          <circle
-            cx="50"
-            cy="50"
-            r="40"
-            stroke="url(#preloadInner)"
-            strokeWidth="1.8"
-            fill="none"
-            opacity="0.9"
-          />
-          <circle
-            cx="50"
-            cy="50"
-            r="36"
-            stroke="url(#preloadInner)"
-            strokeWidth="0.8"
-            strokeDasharray="2 2.5"
-            fill="none"
-            opacity="0.75"
-          />
-
-          {/* Top Star Coronet */}
-          <path
-            d="M 50 19 L 51.5 22.5 L 55 23 L 52.5 25.5 L 53 29 L 50 27 L 47 29 L 47.5 25.5 L 45 23 L 48.5 22.5 Z"
-            fill="url(#preloadInner)"
-          />
-
-          {/* Bespoke Calligraphy Monogram (H ❦ Z) */}
-          <text
-            x="38"
-            y="58"
-            textAnchor="middle"
-            fill="url(#preloadInner)"
-            style={{
-              fontFamily: "'Great Vibes', cursive",
-              fontSize: '28px',
-              fontWeight: 600,
-            }}
-          >
-            H
-          </text>
-          <path
-            d="M 48 49 C 47.5 47, 49 45.5, 50.5 46.5 C 52 47.5, 50 51.5, 48.5 52.5 C 47.5 53.5, 52 54.5, 53.5 52.5"
-            stroke="url(#preloadInner)"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <text
-            x="63"
-            y="58"
-            textAnchor="middle"
-            fill="url(#preloadInner)"
-            style={{
-              fontFamily: "'Great Vibes', cursive",
-              fontSize: '28px',
-              fontWeight: 600,
-            }}
-          >
-            Z
-          </text>
-        </svg>
-
-        {/* Couple Names */}
-        <h2
-          className="gold-foil-living"
+        {/* Imperial Circular Progress Medallion */}
+        <div
           style={{
-            fontFamily: "var(--font-serif, 'Playfair Display', serif)",
-            fontSize: '1.6rem',
-            color: '#FFFDF9',
-            fontStyle: 'italic',
-            fontWeight: 700,
-            marginTop: '1.25rem',
-            marginBottom: '0.35rem',
+            position: 'relative',
+            width: '160px',
+            height: '160px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
-          {coupleNames}
-        </h2>
+          <svg
+            width="160"
+            height="160"
+            viewBox="0 0 160 160"
+            fill="none"
+            style={{ overflow: 'visible' }}
+          >
+            <defs>
+              {/* 24K Liquid Gold Metallic Gradient */}
+              <linearGradient id="imperialLiquidGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#FFF9E6" />
+                <stop offset="30%" stopColor="#E6C47E" />
+                <stop offset="65%" stopColor="#C6A15B" />
+                <stop offset="100%" stopColor="#8C6721" />
+              </linearGradient>
 
-        {/* Reverent Greeting */}
+              {/* Monogram Lustrous Calligraphy Gold */}
+              <linearGradient id="monogramGold" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#9B752E" />
+                <stop offset="35%" stopColor="#C6A15B" />
+                <stop offset="65%" stopColor="#FFEAA7" />
+                <stop offset="100%" stopColor="#C6A15B" />
+              </linearGradient>
+
+              {/* Luminous Glow Filter for Progress Stroke */}
+              <filter id="royalGoldGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            {/* Inactive Background Track Ring */}
+            <circle
+              cx="80"
+              cy="80"
+              r={ringRadius}
+              stroke="rgba(198, 161, 91, 0.16)"
+              strokeWidth="2.5"
+              fill="none"
+            />
+
+            {/* Inner Concentric Decorative Dashed Halo */}
+            <circle
+              cx="80"
+              cy="80"
+              r="55"
+              stroke="rgba(198, 161, 91, 0.22)"
+              strokeWidth="1"
+              strokeDasharray="2.5 4"
+              fill="none"
+            />
+
+            {/* Active Molten Gold Progress Stroke */}
+            <circle
+              cx="80"
+              cy="80"
+              r={ringRadius}
+              stroke="url(#imperialLiquidGold)"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              fill="none"
+              strokeDasharray={circumference}
+              strokeDashoffset={strokeDashoffset}
+              transform="rotate(-90 80 80)"
+              filter="url(#royalGoldGlow)"
+              style={{
+                transition: 'stroke-dashoffset 0.08s linear',
+              }}
+            />
+
+            {/* Luminous Leading Head Tip (Molten gold beacon) */}
+            {progress > 0 && progress < 100 && (
+              <circle
+                cx={tipX}
+                cy={tipY}
+                r="4.5"
+                fill="#FFF9E6"
+                filter="url(#royalGoldGlow)"
+              />
+            )}
+
+            {/* Top Star Coronet Accent */}
+            <path
+              d="M 80 34 L 81.5 37 L 85 38 L 81.5 39 L 80 42 L 78.5 39 L 75 38 L 78.5 37 Z"
+              fill="url(#monogramGold)"
+              opacity={0.45 + (progress / 100) * 0.55}
+            />
+
+            {/* Living Regal Calligraphy Monogram (H ❦ Z) */}
+            <g
+              style={{
+                opacity: 0.32 + (progress / 100) * 0.68,
+                transition: 'opacity 0.15s ease',
+              }}
+            >
+              {/* Calligraphic H */}
+              <text
+                x="61"
+                y="91"
+                textAnchor="middle"
+                fill="url(#monogramGold)"
+                style={{
+                  fontFamily: "'Great Vibes', cursive",
+                  fontSize: '43px',
+                  fontWeight: 500,
+                }}
+              >
+                H
+              </text>
+
+              {/* Central Romantic Floral Floret */}
+              <path
+                d="M 77 78 C 76.5 75.5, 78 74, 80 75.5 C 82 74, 83.5 75.5, 83 78 C 82 81.5, 80 83.5, 80 83.5 C 80 83.5, 78 81.5, 77 78 Z"
+                fill="url(#monogramGold)"
+              />
+
+              {/* Calligraphic Z */}
+              <text
+                x="99"
+                y="91"
+                textAnchor="middle"
+                fill="url(#monogramGold)"
+                style={{
+                  fontFamily: "'Great Vibes', cursive",
+                  fontSize: '43px',
+                  fontWeight: 500,
+                }}
+              >
+                Z
+              </text>
+            </g>
+          </svg>
+        </div>
+
+        {/* Crisp Numeric Progress Percentage */}
+        <div
+          style={{
+            marginTop: '1.5rem',
+            fontFamily: "var(--font-display, 'Cinzel', serif)",
+            fontSize: '1.35rem',
+            fontWeight: 700,
+            letterSpacing: '3px',
+            color: '#FFFDF9',
+            textShadow: '0 2px 14px rgba(198, 161, 91, 0.45)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <Sparkles size={14} color="#C6A15B" />
+          <span>{progress}%</span>
+          <Sparkles size={14} color="#C6A15B" />
+        </div>
+
+        {/* Dignified Micro Status Caption */}
         <p
           style={{
+            marginTop: '0.45rem',
             fontFamily: "var(--font-display, 'Cinzel', serif)",
             fontSize: '0.68rem',
-            letterSpacing: '2.5px',
+            letterSpacing: '2.8px',
             textTransform: 'uppercase',
             color: '#C6A15B',
-            marginBottom: '1.5rem',
             fontWeight: 600,
           }}
         >
-          ✦ Preparing Your Royal Farmaan ✦
+          ✦ Preparing Royal Invitation ✦
         </p>
 
-        {/* 24k Gold Foil Loading Bar */}
-        <div
+        {/* Couple Names Heirloom Accent */}
+        <p
           style={{
-            width: '220px',
-            height: '4px',
-            backgroundColor: 'rgba(255, 255, 255, 0.08)',
-            borderRadius: '4px',
-            overflow: 'hidden',
-            border: '1px solid rgba(198, 161, 91, 0.3)',
-            position: 'relative',
-          }}
-        >
-          <div
-            style={{
-              height: '100%',
-              width: `${progress}%`,
-              background:
-                'linear-gradient(90deg, #8C6721 0%, #C6A15B 50%, #FDEAA8 80%, #C6A15B 100%)',
-              borderRadius: '4px',
-              transition: 'width 0.1s linear',
-              boxShadow: '0 0 10px rgba(198, 161, 91, 0.8)',
-            }}
-          />
-        </div>
-
-        {/* Progress Percentage */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            marginTop: '0.65rem',
-            fontFamily: "var(--font-display, 'Cinzel', serif)",
-            fontSize: '0.65rem',
-            letterSpacing: '1.5px',
+            marginTop: '0.35rem',
+            fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+            fontStyle: 'italic',
+            fontSize: '0.88rem',
+            letterSpacing: '0.8px',
             color: '#919780',
+            fontWeight: 500,
           }}
         >
-          <Sparkles size={11} color="#C6A15B" />
-          <span>{progress}%</span>
-        </div>
+          {coupleNames}
+        </p>
       </div>
     </div>
   );
