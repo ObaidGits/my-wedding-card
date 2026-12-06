@@ -35,7 +35,7 @@ export default function App() {
   const [credentials, setCredentials] = useState<DeviceCredentials | null>(null);
   const [serverUrl, setServerUrlState] = useState<string>('http://localhost:3001');
   const [initialLoading, setInitialLoading] = useState(true);
-  const [weddingTitle, setWeddingTitle] = useState('Hafsha & Zeeshan');
+  const [weddingTitle, setWeddingTitle] = useState('Obaidullah & Hafsha');
   const [walimaDisplayLabel, setWalimaDisplayLabel] = useState('Walima');
 
   // Pairing State
@@ -136,10 +136,11 @@ export default function App() {
   // Create & Sync Invitation
   const handleCreateInvitation = async (forceAllowDuplicate = false) => {
     const trimmed = guestName.trim();
-    if (trimmed.length < 2) {
-      Alert.alert('Enter Guest Name', 'Guest name must be at least 2 characters.');
+    if (trimmed.length === 1) {
+      Alert.alert('Enter Guest Name', 'Guest name must be at least 2 characters, or leave blank for Honored Guest.');
       return;
     }
+    const effectiveGuestName = trimmed || 'Honored Guest';
 
     if (!credentials) {
       Alert.alert('Device Not Paired', 'Please pair this device before creating invitations.');
@@ -151,7 +152,7 @@ export default function App() {
     setDuplicateWarning(null);
 
     // 1. Create offline draft first (Outbox strategy)
-    const draft = createLocalDraft(trimmed, eventType, 1);
+    const draft = createLocalDraft(effectiveGuestName, eventType, 1);
     setActiveItem(draft);
 
     // 2. Attempt immediate synchronization with server
@@ -226,9 +227,15 @@ export default function App() {
         ).catch(() => {});
       }
 
+      const eventLabel =
+        activeItem.eventType === 'baraat'
+          ? 'Baraat'
+          : activeItem.eventType === 'walima'
+            ? 'Walima'
+            : 'Baraat & Walima';
       await Share.share({
         message,
-        title: `Wedding Invitation - ${activeItem.eventType === 'baraat' ? 'Baraat' : 'Walima'}`,
+        title: `Wedding Invitation - ${eventLabel}`,
       });
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Could not open share sheet';
@@ -297,7 +304,7 @@ export default function App() {
             <Text style={[styles.label, { marginTop: 14 }]}>2. Device Name</Text>
             <TextInput
               style={styles.input}
-              placeholder="e.g. Dad's Galaxy S24"
+              placeholder="e.g. Parent's Phone"
               placeholderTextColor="#999"
               value={deviceName}
               onChangeText={setDeviceName}
@@ -306,7 +313,7 @@ export default function App() {
             <Text style={[styles.label, { marginTop: 14 }]}>3. Server Address</Text>
             <TextInput
               style={[styles.input, { fontSize: 14 }]}
-              placeholder="http://192.168.1.100:3001"
+              placeholder="https://api.your-wedding-domain.com"
               placeholderTextColor="#999"
               autoCapitalize="none"
               autoCorrect={false}
@@ -369,10 +376,10 @@ export default function App() {
 
         {/* Input Card */}
         <View style={styles.card}>
-          <Text style={styles.label}>1. Guest Name</Text>
+          <Text style={styles.label}>1. Guest Name (Optional)</Text>
           <TextInput
             style={styles.input}
-            placeholder="e.g. Uncle Farooq & Family"
+            placeholder="Leave blank for Honored Guest"
             placeholderTextColor="#999"
             value={guestName}
             onChangeText={setGuestName}
@@ -391,6 +398,8 @@ export default function App() {
               activeOpacity={0.8}
             >
               <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
                 style={[
                   styles.eventButtonText,
                   eventType === 'baraat' && styles.eventButtonTextActive,
@@ -406,12 +415,31 @@ export default function App() {
               activeOpacity={0.8}
             >
               <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
                 style={[
                   styles.eventButtonText,
                   eventType === 'walima' && styles.eventButtonTextActive,
                 ]}
               >
                 {walimaDisplayLabel}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.eventButton, eventType === 'both' && styles.eventButtonActiveBoth]}
+              onPress={() => setEventType('both')}
+              activeOpacity={0.8}
+            >
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={[
+                  styles.eventButtonText,
+                  eventType === 'both' && styles.eventButtonTextActive,
+                ]}
+              >
+                Both
               </Text>
             </TouchableOpacity>
           </View>
@@ -681,8 +709,12 @@ const styles = StyleSheet.create({
     borderColor: '#1C3B2B',
     backgroundColor: '#ECFDF5',
   },
+  eventButtonActiveBoth: {
+    borderColor: '#C5A059',
+    backgroundColor: '#FEF9EC',
+  },
   eventButtonText: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
     color: '#666',
   },

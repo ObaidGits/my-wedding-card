@@ -20,8 +20,9 @@ export const CreateModal: React.FC<CreateModalProps> = ({ isOpen, onClose, onSub
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (guestName.trim().length < 2) {
-      setError('Guest name must be at least 2 characters long');
+    const trimmed = guestName.trim();
+    if (trimmed.length === 1) {
+      setError('Guest name must be at least 2 characters long (or leave blank for Honored Guest)');
       return;
     }
 
@@ -29,7 +30,7 @@ export const CreateModal: React.FC<CreateModalProps> = ({ isOpen, onClose, onSub
       setLoading(true);
       setError(null);
       await onSubmit({
-        guestName: guestName.trim(),
+        guestName: trimmed || 'Honored Guest',
         eventType,
         maxGuests,
         notes: notes.trim() || undefined,
@@ -110,12 +111,11 @@ export const CreateModal: React.FC<CreateModalProps> = ({ isOpen, onClose, onSub
                 marginBottom: '0.35rem',
               }}
             >
-              Guest Name (as to appear on card) *
+              Guest Name (optional — blank shows Honored Guest)
             </label>
             <input
               type="text"
-              required
-              placeholder="e.g. Uncle Tariq & Family"
+              placeholder="Leave blank for Honored Guest, or enter name"
               value={guestName}
               onChange={(e) => setGuestName(e.target.value)}
               style={{
@@ -138,13 +138,14 @@ export const CreateModal: React.FC<CreateModalProps> = ({ isOpen, onClose, onSub
             >
               Wedding Event *
             </label>
-            <div style={{ display: 'flex', gap: '1rem' }}>
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
               <label
                 style={{
                   flex: 1,
+                  minWidth: '105px',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '0.5rem',
+                  gap: '0.45rem',
                   padding: '0.6rem',
                   border: `2px solid ${eventType === 'baraat' ? '#9f1239' : '#cbd5e1'}`,
                   borderRadius: '6px',
@@ -166,9 +167,10 @@ export const CreateModal: React.FC<CreateModalProps> = ({ isOpen, onClose, onSub
               <label
                 style={{
                   flex: 1,
+                  minWidth: '105px',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '0.5rem',
+                  gap: '0.45rem',
                   padding: '0.6rem',
                   border: `2px solid ${eventType === 'walima' ? '#059669' : '#cbd5e1'}`,
                   borderRadius: '6px',
@@ -185,6 +187,31 @@ export const CreateModal: React.FC<CreateModalProps> = ({ isOpen, onClose, onSub
                   onChange={() => setEventType('walima')}
                 />
                 Walima
+              </label>
+
+              <label
+                style={{
+                  flex: 1,
+                  minWidth: '105px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  padding: '0.6rem',
+                  border: `2px solid ${eventType === 'both' ? '#b48c36' : '#cbd5e1'}`,
+                  borderRadius: '6px',
+                  backgroundColor: eventType === 'both' ? '#fefce8' : '#fff',
+                  cursor: 'pointer',
+                  fontWeight: eventType === 'both' ? 600 : 400,
+                }}
+              >
+                <input
+                  type="radio"
+                  name="eventType"
+                  value="both"
+                  checked={eventType === 'both'}
+                  onChange={() => setEventType('both')}
+                />
+                Both
               </label>
             </div>
           </div>
@@ -228,7 +255,7 @@ export const CreateModal: React.FC<CreateModalProps> = ({ isOpen, onClose, onSub
             </label>
             <textarea
               rows={2}
-              placeholder="e.g. Groom's maternal uncle from Lahore"
+              placeholder="e.g. Maternal family & relatives (Kolkata)"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               style={{

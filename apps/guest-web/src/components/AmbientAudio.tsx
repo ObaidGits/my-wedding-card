@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, VolumeX, Sparkles } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
 
 type AudioListener = (isPlaying: boolean) => void;
 
@@ -205,10 +205,12 @@ class RoyalAudioEngine {
 
 export const royalAudio = new RoyalAudioEngine();
 
+/**
+ * Clean Symmetrical Circular Audio Toggle Button
+ * Tooltip popup removed completely per user instruction.
+ */
 export const AmbientAudioToggle: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [showTooltip, setShowTooltip] = useState(false);
-  const tooltipTimeout = useRef<number | null>(null);
 
   useEffect(() => {
     const unsubscribe = royalAudio.subscribe((active) => {
@@ -216,7 +218,6 @@ export const AmbientAudioToggle: React.FC = () => {
     });
     return () => {
       unsubscribe();
-      if (tooltipTimeout.current) clearTimeout(tooltipTimeout.current);
     };
   }, []);
 
@@ -225,9 +226,6 @@ export const AmbientAudioToggle: React.FC = () => {
       royalAudio.stop();
     } else {
       royalAudio.start();
-      setShowTooltip(true);
-      if (tooltipTimeout.current) clearTimeout(tooltipTimeout.current);
-      tooltipTimeout.current = window.setTimeout(() => setShowTooltip(false), 3500);
     }
   };
 
@@ -238,102 +236,36 @@ export const AmbientAudioToggle: React.FC = () => {
         top: '1rem',
         right: '1rem',
         zIndex: 50,
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
       }}
     >
-      {showTooltip && (
-        <div
-          style={{
-            backgroundColor: 'rgba(17, 31, 26, 0.95)',
-            color: '#F7E8AA',
-            padding: '6px 14px',
-            borderRadius: '20px',
-            fontSize: '0.75rem',
-            fontFamily: "'Cinzel', serif",
-            letterSpacing: '0.5px',
-            border: '1px solid rgba(212, 175, 55, 0.4)',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
-            animation: 'fadeIn 0.3s ease',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            backdropFilter: 'blur(8px)',
-          }}
-        >
-          <Sparkles size={12} color="#D4AF37" />
-          <span>Playing Royal Wedding Melody</span>
-        </div>
-      )}
-
       <button
         onClick={toggleAudio}
         aria-label={isPlaying ? 'Mute ambient royal music' : 'Play ambient royal music'}
         title={isPlaying ? 'Mute ambient royal music' : 'Play ambient royal music'}
         style={{
+          width: '42px',
           height: '42px',
-          padding: isPlaying ? '0 14px 0 10px' : '0 12px',
-          borderRadius: '24px',
+          borderRadius: '50%',
           backgroundColor: isPlaying ? 'rgba(212, 175, 55, 0.22)' : 'rgba(17, 31, 26, 0.85)',
           border: '1.5px solid rgba(212, 175, 55, 0.55)',
           color: isPlaying ? '#F7E8AA' : '#C5A059',
           display: 'flex',
           alignItems: 'center',
-          gap: '8px',
+          justifyContent: 'center',
           cursor: 'pointer',
+          padding: 0,
           boxShadow: isPlaying
             ? '0 0 16px rgba(212, 175, 55, 0.4), inset 0 0 8px rgba(212, 175, 55, 0.2)'
             : '0 4px 12px rgba(0, 0, 0, 0.25)',
           backdropFilter: 'blur(8px)',
           WebkitBackdropFilter: 'blur(8px)',
-          transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+          transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
         {isPlaying ? (
-          <>
-            <Volume2 size={18} color="#F7E8AA" />
-            {/* Animated Equalizer Bars */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'flex-end',
-                gap: '2px',
-                height: '14px',
-              }}
-              aria-hidden="true"
-            >
-              <span
-                style={{
-                  width: '2px',
-                  backgroundColor: '#D4AF37',
-                  borderRadius: '1px',
-                  animation: 'eqPulse1 0.8s ease-in-out infinite alternate',
-                  height: '10px',
-                }}
-              />
-              <span
-                style={{
-                  width: '2px',
-                  backgroundColor: '#F7E8AA',
-                  borderRadius: '1px',
-                  animation: 'eqPulse2 0.6s ease-in-out infinite alternate',
-                  height: '14px',
-                }}
-              />
-              <span
-                style={{
-                  width: '2px',
-                  backgroundColor: '#D4AF37',
-                  borderRadius: '1px',
-                  animation: 'eqPulse3 0.9s ease-in-out infinite alternate',
-                  height: '8px',
-                }}
-              />
-            </div>
-          </>
+          <Volume2 size={20} color="#F7E8AA" />
         ) : (
-          <VolumeX size={18} style={{ opacity: 0.85 }} />
+          <VolumeX size={20} style={{ opacity: 0.85 }} />
         )}
       </button>
     </div>

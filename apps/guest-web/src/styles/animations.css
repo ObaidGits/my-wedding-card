@@ -1,0 +1,178 @@
+/* ======================================================== */
+/* ROYAL WEDDING ANIMATIONS & 3D PHYSICS                    */
+/* ======================================================== */
+
+/* Subtle ambient swaying for hanging lanterns */
+@keyframes lanternSwayLeft {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(0.85deg);
+  }
+}
+
+@keyframes lanternSwayRight {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-0.85deg);
+  }
+}
+
+/* Warm candle flicker / incandescent glow inside lanterns */
+@keyframes lanternGlowPulse {
+  0%, 100% {
+    opacity: 0.88;
+    filter: drop-shadow(0 0 16px rgba(255, 185, 80, 0.65)) drop-shadow(0 0 35px rgba(230, 145, 45, 0.35));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 24px rgba(255, 205, 105, 0.85)) drop-shadow(0 0 45px rgba(240, 160, 50, 0.5));
+  }
+}
+
+/* Living gold foil shimmer across calligraphic titles */
+@keyframes livingGoldFoil {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+/* Primary Action Button Breathing Halo Pulse */
+@keyframes envelopeButtonPulse {
+  0%, 100% {
+    box-shadow: 0 0 16px rgba(247, 232, 170, 0.45), inset 0 0 6px rgba(255, 255, 255, 0.2);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(255, 225, 140, 0.8), 0 0 55px rgba(212, 175, 55, 0.35), inset 0 0 12px rgba(255, 255, 255, 0.45);
+    transform: scale(1.03);
+  }
+}
+
+/* Wax Seal Idle Subtle Radial Breathing */
+@keyframes sealIdleBreathe {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 8px rgba(180, 20, 40, 0.35));
+  }
+  50% {
+    transform: scale(1.025);
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 14px rgba(220, 30, 50, 0.55));
+  }
+}
+
+/* Wax Seal Burst on Touch */
+@keyframes sealBreakBurst {
+  0% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 rgba(255, 215, 0, 0));
+  }
+  40% {
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 25px rgba(255, 220, 120, 0.95)) drop-shadow(0 0 45px rgba(212, 175, 55, 0.8));
+  }
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+    filter: drop-shadow(0 0 50px rgba(255, 240, 180, 1));
+  }
+}
+
+/* Ribbon Parting / Sliding Outward */
+@keyframes ribbonPartLeft {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+}
+
+@keyframes ribbonPartRight {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+}
+
+/* 3D Envelope Flap Folding Open */
+@keyframes flapOpen3D {
+  0% {
+    transform: rotateX(0deg);
+  }
+  100% {
+    transform: rotateX(-180deg);
+  }
+}
+
+/* Inner Keepsake Card Emerging from Pocket */
+@keyframes cardEmergeUp {
+  0% {
+    transform: translateY(0) scale(0.95);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-135px) scale(1.02);
+    opacity: 1;
+  }
+}
+
+/* Inner Card Soaring Up into Sky */
+@keyframes cardSoarToSky {
+  0% {
+    transform: translateY(-135px) scale(1.02);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-120vh) scale(1.18) rotate(-1.5deg);
+    opacity: 0;
+  }
+}
+
+/* Full Invitation Card Arriving from Sky to Center */
+@keyframes cardFlyDownFromSky {
+  0% {
+    transform: translateY(-110vh) scale(0.92);
+    opacity: 0;
+    filter: blur(8px);
+  }
+  40% {
+    opacity: 0.9;
+    filter: blur(2px);
+  }
+  75% {
+    transform: translateY(8px) scale(1.01);
+    opacity: 1;
+    filter: blur(0px);
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+/* Accessibility: Disable complex motion when user prefers reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .lantern-sway-left,
+  .lantern-sway-right,
+  .royal-open-btn-halo,
+  .wax-seal-breathe {
+    animation: none !important;
+  }
+}

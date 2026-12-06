@@ -244,6 +244,73 @@ describe('API Integration & Architecture Tests', () => {
       expect(json.data.downloadCount).toBe(1);
       expect(json.data.status).toBe('downloaded');
     });
+
+    it('Blank guestName defaults to Honored Guest and supports eventType both', async () => {
+      const createRes = await app.request('/api/admin/invitations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-token': adminSecret,
+        },
+        body: JSON.stringify({
+          guestName: '',
+          eventType: 'both',
+        }),
+      });
+      expect(createRes.status).toBe(201);
+      const createJson = (await createRes.json()) as {
+        success: boolean;
+        data: { token: string; guestName: string; eventType: string };
+      };
+      expect(createJson.data.guestName).toBe('Honored Guest');
+      expect(createJson.data.eventType).toBe('both');
+
+      const pubRes = await app.request(`/api/invitations/${createJson.data.token}`);
+      expect(pubRes.status).toBe(200);
+      const pubJson = (await pubRes.json()) as {
+        success: boolean;
+        data: {
+          guestName: string;
+          personalizedGreeting: string;
+          webGreeting: string;
+          eventType: string;
+          eventTitle: string;
+          settings: {
+            rsvp: { brideRsvpNames?: string; groomRsvpNames?: string };
+          };
+        };
+      };
+      expect(pubJson.data.guestName).toBe('Honored Guest');
+      expect(pubJson.data.personalizedGreeting).toBe('Honored Guest');
+      expect(pubJson.data.webGreeting).toBe('Honored Guest');
+      expect(pubJson.data.eventType).toBe('both');
+      expect(pubJson.data.eventTitle).toBe('Nikaah, Baraat & Tuaam-e-Walima');
+      expect(pubJson.data.settings.rsvp.brideRsvpNames).toContain('Rizwan Sadiq');
+      expect(pubJson.data.settings.rsvp.groomRsvpNames).toContain('Md Jalal');
+    });
+
+    it('Admin list combines search and eventType filters simultaneously', async () => {
+      const resBoth = await app.request('/api/admin/invitations?search=Honored&eventType=both', {
+        headers: { 'x-admin-token': adminSecret },
+      });
+      expect(resBoth.status).toBe(200);
+      const bothJson = (await resBoth.json()) as {
+        success: boolean;
+        data: Array<{ guestName: string; eventType: string }>;
+      };
+      expect(bothJson.data.length).toBeGreaterThanOrEqual(1);
+      expect(bothJson.data.every((i) => i.eventType === 'both' && /honored/i.test(i.guestName))).toBe(true);
+
+      const resBaraat = await app.request('/api/admin/invitations?search=Honored&eventType=baraat', {
+        headers: { 'x-admin-token': adminSecret },
+      });
+      expect(resBaraat.status).toBe(200);
+      const baraatJson = (await resBaraat.json()) as {
+        success: boolean;
+        data: Array<{ guestName: string; eventType: string }>;
+      };
+      expect(baraatJson.data).toHaveLength(0);
+    });
   });
 
   describe('Device Revocation by Admin', () => {

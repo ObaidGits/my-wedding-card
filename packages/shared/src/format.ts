@@ -9,6 +9,8 @@ export function formatEventTitle(eventType: EventType): string {
       return 'Baraat Celebration';
     case 'walima':
       return 'Walima Reception';
+    case 'both':
+      return 'Baraat & Walima Celebrations';
     default:
       return 'Wedding Celebration';
   }

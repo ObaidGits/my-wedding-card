@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
-import { InvitationPublicView, DEFAULT_WEDDING_SETTINGS } from '@wedding/contracts';
-import { fetchInvitation, fetchPublicSettings } from './services/api';
-import { CardSuite3D } from './components/CardSuite3D';
+import { useState, useEffect, useMemo } from 'react';
+import { InvitationPublicView, DEFAULT_WEDDING_SETTINGS, EventType } from '@wedding/contracts';
+import { fetchInvitation, fetchPublicSettings, recordDownload } from './services/api';
+import { downloadCardAsPdf, downloadCardAsJpg } from './services/cardCanvas';
+import { CardThemeId } from './services/invitationContent';
 import { RoyalEnvelope } from './components/RoyalEnvelope';
 import { RoyalPreloader } from './components/RoyalPreloader';
-import { AtmosphericBackground } from './components/ornaments';
-import { AmbientAudioToggle } from './components/AmbientAudio';
+import { CardCustomizerModal } from './components/controls/CardCustomizerModal';
 import { AlertCircle, Loader2 } from 'lucide-react';
 
 export function App() {
@@ -13,10 +13,40 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isEnvelopeOpened, setIsEnvelopeOpened] = useState(false);
+  const [isCardArriving, setIsCardArriving] = useState(false);
+
+  // Live customization state (Name, Event selection Baraat/Walima/Both, Theme Palette)
+  const [customGuestName, setCustomGuestName] = useState<string>('');
+  const [selectedEvents, setSelectedEvents] = useState<{ baraat: boolean; walima: boolean }>({
+    baraat: false,
+    walima: false,
+  });
+  const customEventType: EventType =
+    selectedEvents.baraat && !selectedEvents.walima
+      ? 'baraat'
+      : !selectedEvents.baraat && selectedEvents.walima
+        ? 'walima'
+        : 'both';
+  const [themeId, setThemeId] = useState<CardThemeId>('royal-ivory');
+  const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [downloadingJpg, setDownloadingJpg] = useState(false);
+
+  const handleEnvelopeOpenComplete = () => {
+    setIsEnvelopeOpened(true);
+    setIsCardArriving(true);
+    setTimeout(() => {
+      setIsCardArriving(false);
+    }, 1100);
+  };
+
+  const handleReplay = () => {
+    setIsEnvelopeOpened(false);
+    setIsCardArriving(false);
+  };
 
   // Extract token from path /invite/:token or query string ?token=xyz
   useEffect(() => {
-    // Set noindex to protect guest privacy from search engines
     let robotsMeta = document.querySelector('meta[name="robots"]');
     if (!robotsMeta) {
       robotsMeta = document.createElement('meta');
@@ -46,6 +76,14 @@ export function App() {
       fetchInvitation(extractedToken)
         .then((data) => {
           setInvitation(data);
+          const ev = data.eventType || 'both';
+          setSelectedEvents({
+            baraat: ev === 'baraat' || ev === 'both',
+            walima: ev === 'walima' || ev === 'both',
+          });
+          setCustomGuestName(
+            /^honou?red guest$/i.test((data.guestName || '').trim()) ? '' : data.guestName || '',
+          );
           updateSocialMeta(
             `${data.eventTitle} | ${data.coupleNames}`,
             `Together with their families, cordially invite you to celebrate the wedding union of ${data.coupleNames}.`,
@@ -57,25 +95,25 @@ export function App() {
           setLoading(false);
         });
     } else {
-      // Preview mode if no token provided in URL: fetch runtime settings from API with default fallback
+      // Unselected / normal website: default to 'both' events & 'Honored Guest'
       fetchPublicSettings()
         .then((publicSettings) => {
           const coupleNames = publicSettings.couple.coupleDisplayName;
           const previewInvitation: InvitationPublicView = {
-            token: 'DEMO-PREVIEW',
+            token: 'PUBLIC-INVITE',
             guestName: 'Honored Guest',
-            personalizedGreeting: 'Mr. Honored Guest & Family',
-            webGreeting: 'Dear Honored Guest',
-            eventType: 'baraat',
-            eventTitle: publicSettings.baraat.eventTitle || 'Baraat Celebration',
+            personalizedGreeting: 'Honored Guest',
+            webGreeting: 'Honored Guest',
+            eventType: 'both',
+            eventTitle: 'Nikaah, Baraat & Tuaam-e-Walima',
             coupleNames,
             status: 'created',
             viewCount: 0,
             downloadCount: 0,
             createdAt: new Date().toISOString(),
             eventDetails: {
-              eventType: 'baraat',
-              eventTitle: publicSettings.baraat.eventTitle || 'Baraat Celebration',
+              eventType: 'both',
+              eventTitle: 'Nikaah, Baraat & Tuaam-e-Walima',
               eventDate: publicSettings.baraat.eventDate,
               eventDay: publicSettings.baraat.eventDay,
               time: publicSettings.baraat.time,
@@ -89,31 +127,32 @@ export function App() {
             settings: publicSettings,
           };
           setInvitation(previewInvitation);
+          setSelectedEvents({ baraat: false, walima: false });
+          setCustomGuestName('');
           updateSocialMeta(
-            `Wedding Invitation Preview | ${coupleNames}`,
+            `Wedding Invitation | ${coupleNames}`,
             `Together with their families, cordially invite you to celebrate the wedding union of ${coupleNames}.`,
           );
           setLoading(false);
         })
         .catch(() => {
-          // Offline fallback to seeded defaults
           const defaultSettings = DEFAULT_WEDDING_SETTINGS;
           const coupleNames = defaultSettings.couple.coupleDisplayName;
           const fallbackInvitation: InvitationPublicView = {
-            token: 'DEMO-PREVIEW',
+            token: 'PUBLIC-INVITE',
             guestName: 'Honored Guest',
-            personalizedGreeting: 'Mr. Honored Guest & Family',
-            webGreeting: 'Dear Honored Guest',
-            eventType: 'baraat',
-            eventTitle: 'Baraat Celebration',
+            personalizedGreeting: 'Honored Guest',
+            webGreeting: 'Honored Guest',
+            eventType: 'both',
+            eventTitle: 'Nikaah, Baraat & Tuaam-e-Walima',
             coupleNames,
             status: 'created',
             viewCount: 0,
             downloadCount: 0,
             createdAt: new Date().toISOString(),
             eventDetails: {
-              eventType: 'baraat',
-              eventTitle: 'Baraat Celebration',
+              eventType: 'both',
+              eventTitle: 'Nikaah, Baraat & Tuaam-e-Walima',
               eventDate: defaultSettings.baraat.eventDate,
               eventDay: defaultSettings.baraat.eventDay,
               time: defaultSettings.baraat.time,
@@ -125,7 +164,7 @@ export function App() {
               rsvpContact: defaultSettings.baraat.rsvpContact,
             },
             settings: {
-              isDemo: true,
+              isDemo: false,
               couple: defaultSettings.couple,
               groomFamily: defaultSettings.groomFamily,
               brideFamily: defaultSettings.brideFamily,
@@ -137,163 +176,191 @@ export function App() {
             },
           };
           setInvitation(fallbackInvitation);
+          setSelectedEvents({ baraat: false, walima: false });
+          setCustomGuestName('');
           updateSocialMeta(
-            `Wedding Invitation Preview | ${coupleNames}`,
-            `Together with their families, cordially invite you to celebrate the wedding union of ${coupleNames}.`,
+            `Wedding Invitation | ${coupleNames}`,
+            `Request the pleasure of your company on the auspicious occasion of the Marriage ceremony of ${coupleNames}.`,
           );
           setLoading(false);
         });
     }
   }, []);
 
+  // Derive live effective invitation reflecting user's Name & Event customizations
+  const effectiveInvitation = useMemo<InvitationPublicView | null>(() => {
+    if (!invitation) return null;
+    const trimmedName = customGuestName.trim();
+    const effectiveName = trimmedName.length > 0 ? trimmedName : 'Honored Guest';
+    const settings = invitation.settings;
+    const isWalima = customEventType === 'walima';
+    const isBoth = customEventType === 'both';
+    const eventCfg = isWalima ? settings.walima : settings.baraat;
+    const eventTitle = isBoth
+      ? 'Nikaah, Baraat & Tuaam-e-Walima'
+      : isWalima
+        ? eventCfg.displayLabel || eventCfg.eventTitle || 'Tuaam-e-Walima'
+        : eventCfg.eventTitle || 'Nikaah & Baraat Ceremony';
+
+    return {
+      ...invitation,
+      guestName: effectiveName,
+      personalizedGreeting: effectiveName,
+      webGreeting: effectiveName,
+      eventType: customEventType,
+      eventTitle,
+      eventDetails: {
+        ...invitation.eventDetails,
+        eventType: customEventType,
+        eventTitle,
+        eventDate: eventCfg.eventDate,
+        eventDay: eventCfg.eventDay,
+        time: eventCfg.time,
+        programme: eventCfg.programme,
+        hallName: eventCfg.hallName,
+        address: eventCfg.address,
+        cityStatePin: eventCfg.cityStatePin,
+        googleMapsUrl: eventCfg.googleMapsUrl,
+        rsvpContact: eventCfg.rsvpContact,
+      },
+    };
+  }, [invitation, customGuestName, customEventType]);
+
+  const handleModalDownloadPdf = async () => {
+    if (!effectiveInvitation) return;
+    try {
+      setDownloadingPdf(true);
+      await downloadCardAsPdf(effectiveInvitation, themeId);
+      if (effectiveInvitation.token && effectiveInvitation.token !== 'PUBLIC-INVITE') {
+        await recordDownload(effectiveInvitation.token).catch(() => null);
+      }
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
+  const handleModalDownloadJpg = async () => {
+    if (!effectiveInvitation) return;
+    try {
+      setDownloadingJpg(true);
+      await downloadCardAsJpg(effectiveInvitation, themeId);
+      if (effectiveInvitation.token && effectiveInvitation.token !== 'PUBLIC-INVITE') {
+        await recordDownload(effectiveInvitation.token).catch(() => null);
+      }
+    } finally {
+      setDownloadingJpg(false);
+    }
+  };
+
   const coupleDisplayName =
-    invitation?.coupleNames && invitation.coupleNames !== 'Groom & Bride'
-      ? invitation.coupleNames
-      : 'Hafsha & Zeeshan';
+    effectiveInvitation?.coupleNames && effectiveInvitation.coupleNames !== 'Groom & Bride'
+      ? effectiveInvitation.coupleNames
+      : 'Obaidullah & Hafsha';
+
+  if (effectiveInvitation && !loading && !error) {
+    return (
+      <div
+        style={{
+          width: '100%',
+          height: '100dvh',
+          backgroundColor: '#03140D',
+          overflow: 'hidden',
+          position: 'relative',
+        }}
+      >
+        <RoyalPreloader coupleNames={coupleDisplayName} />
+        <RoyalEnvelope
+          invitation={effectiveInvitation}
+          themeId={themeId}
+          onOpenCustomizer={() => setIsCustomizerOpen(true)}
+          onOpen={handleEnvelopeOpenComplete}
+          isOpened={isEnvelopeOpened}
+          onReplay={handleReplay}
+          isCardArriving={isCardArriving}
+        />
+        <CardCustomizerModal
+          isOpen={isCustomizerOpen}
+          onClose={() => setIsCustomizerOpen(false)}
+          guestNameInput={customGuestName}
+          onGuestNameChange={setCustomGuestName}
+          selectedEvents={selectedEvents}
+          onSelectedEventsChange={setSelectedEvents}
+          eventType={customEventType}
+          themeId={themeId}
+          onThemeChange={setThemeId}
+          onDownloadPdf={handleModalDownloadPdf}
+          onDownloadJpg={handleModalDownloadJpg}
+          downloadingPdf={downloadingPdf}
+          downloadingJpg={downloadingJpg}
+        />
+      </div>
+    );
+  }
 
   return (
     <div
       style={{
-        padding: '0.75rem',
-        minHeight: '100vh',
+        width: '100%',
+        minHeight: '100dvh',
+        backgroundColor: '#03140D',
         display: 'flex',
-        flexDirection: 'column',
-        position: 'relative',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '1.5rem',
+        boxSizing: 'border-box',
+        overflowY: 'auto',
       }}
     >
-      {/* Royal Cinematic Preloader with Monogram Crest */}
       <RoyalPreloader coupleNames={coupleDisplayName} />
 
-      {/* Living Royal Emerald Environment with Botanical Foliage */}
-      <AtmosphericBackground />
-
-      {/* Zero-Cost Ambient Royal Music Synthesizer */}
-      <AmbientAudioToggle />
-
-      {/* Header */}
-      <header
-        style={{
-          textAlign: 'center',
-          padding: '0.85rem 3.5rem 0.4rem',
-          position: 'relative',
-          zIndex: 10,
-        }}
-      >
-        <div
-          style={{
-            fontFamily: "var(--font-display, 'Cinzel', serif)",
-            fontSize: 'clamp(0.65rem, 2.5vw, 0.75rem)',
-            letterSpacing: 'clamp(1.5px, 0.6vw, 3px)',
-            color: '#C6A15B',
-            textTransform: 'uppercase',
-            fontWeight: 700,
-            marginBottom: '0.2rem',
-          }}
-        >
-          ✦ The Wedding Celebration of ✦
-        </div>
-        <h3
-          className="gold-foil-living"
-          style={{
-            fontFamily: "var(--font-serif, 'Playfair Display', serif)",
-            fontSize: 'clamp(1.15rem, 4.5vw, 1.6rem)',
-            letterSpacing: '1px',
-            fontWeight: 700,
-            fontStyle: 'italic',
-          }}
-        >
-          {coupleDisplayName}
-        </h3>
-      </header>
-
-      {/* Main Experience Body */}
-      <main
-        style={{
-          flex: 1,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'relative',
-          zIndex: 10,
-        }}
-      >
-        {loading ? (
-          <div style={{ textAlign: 'center', color: '#C6A15B', padding: '3rem' }}>
-            <Loader2 size={38} className="animate-spin" style={{ margin: '0 auto 1rem' }} />
-            <p
-              style={{
-                fontFamily: "var(--font-display, 'Cinzel', serif)",
-                fontSize: '1rem',
-                letterSpacing: '1px',
-                color: '#F8F2E7',
-              }}
-            >
-              Preparing your personalized invitation...
-            </p>
-          </div>
-        ) : error ? (
-          <div
+      {loading ? (
+        <div style={{ textAlign: 'center', color: '#C6A15B' }}>
+          <Loader2
+            size={42}
+            className="animate-spin"
+            style={{ margin: '0 auto 1.2rem', color: '#D4AF37' }}
+          />
+          <p
             style={{
-              maxWidth: '440px',
-              padding: '2.25rem 1.75rem',
-              backgroundColor: '#FFFDF9',
-              borderRadius: '16px',
-              boxShadow: '0 16px 40px rgba(0, 0, 0, 0.5)',
-              textAlign: 'center',
-              border: '1.5px solid rgba(198, 161, 91, 0.45)',
+              fontFamily: "var(--font-display, 'Cinzel', serif)",
+              fontSize: '1rem',
+              letterSpacing: '1.5px',
+              color: '#F8F2E7',
             }}
           >
-            <AlertCircle size={42} color="#7A1C28" style={{ margin: '0 auto 1rem' }} />
-            <h3
-              style={{
-                fontFamily: "var(--font-serif, 'Playfair Display', serif)",
-                color: '#7A1C28',
-                marginBottom: '0.5rem',
-                fontSize: '1.35rem',
-                fontWeight: 700,
-              }}
-            >
-              Invitation Not Found
-            </h3>
-            <p style={{ color: '#493426', fontSize: '0.9rem', lineHeight: 1.55 }}>
-              The personalized invitation link you followed may be invalid or has expired. Please
-              verify the link provided by the host.
-            </p>
-          </div>
-        ) : invitation ? (
-          <div style={{ width: '100%' }}>
-            {/* Stage 1: Interactive Royal Envelope Opening Ceremony */}
-            {!isEnvelopeOpened ? (
-              <RoyalEnvelope
-                invitation={invitation}
-                onOpen={() => setIsEnvelopeOpened(true)}
-                isOpened={false}
-              />
-            ) : (
-              /* Stage 2: Three.js 3D Royal Physical Card Suite Unveiled */
-              <div className="animate-card-emerge" style={{ width: '100%' }}>
-                <CardSuite3D invitation={invitation} />
-              </div>
-            )}
-          </div>
-        ) : null}
-      </main>
-
-      {/* Royal Footer */}
-      <footer
-        style={{
-          textAlign: 'center',
-          padding: '1.5rem 0.5rem',
-          fontSize: '0.82rem',
-          color: '#C6A15B',
-          fontFamily: "var(--font-display, 'Cinzel', serif)",
-          letterSpacing: '1px',
-          position: 'relative',
-          zIndex: 10,
-        }}
-      >
-        Wedding Celebration of {coupleDisplayName} &bull; With Blessings, Love & Prayers
-      </footer>
+            Preparing your royal invitation...
+          </p>
+        </div>
+      ) : error ? (
+        <div
+          style={{
+            maxWidth: '440px',
+            padding: '2.5rem 2rem',
+            backgroundColor: '#FFFDF9',
+            borderRadius: '16px',
+            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
+            textAlign: 'center',
+            border: '1.5px solid rgba(198, 161, 91, 0.5)',
+          }}
+        >
+          <AlertCircle size={44} color="#7A1C28" style={{ margin: '0 auto 1rem' }} />
+          <h3
+            style={{
+              fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+              color: '#7A1C28',
+              marginBottom: '0.6rem',
+              fontSize: '1.35rem',
+              fontWeight: 700,
+            }}
+          >
+            Invitation Not Found
+          </h3>
+          <p style={{ color: '#493426', fontSize: '0.92rem', lineHeight: 1.6 }}>
+            The personalized invitation link you followed may be invalid or has expired. Please verify
+            the link provided by the host.
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }

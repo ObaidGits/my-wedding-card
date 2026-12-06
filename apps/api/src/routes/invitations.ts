@@ -3,7 +3,7 @@ import { db, getDatabase } from '../db/client';
 import { invitations, invitationActivities } from '../db/schema';
 import { eq, sql } from 'drizzle-orm';
 import { isValidToken } from '@wedding/shared';
-import { InvitationPublicView, InvitationStatus } from '@wedding/contracts';
+import { InvitationPublicView, InvitationStatus, EventType } from '@wedding/contracts';
 import { getCurrentSettings, resolveEventDetails, toPublicSettings } from '../services/settings';
 import crypto from 'crypto';
 
@@ -105,15 +105,16 @@ invitationsRouter.get('/:token', async (c) => {
   }
 
   const { settings } = await getCurrentSettings();
+  const resolvedType = (result.eventType as EventType) || 'baraat';
   const { eventTitle, coupleNames, personalizedGreeting, webGreeting, eventDetails } =
-    resolveEventDetails(result.eventType as 'baraat' | 'walima', settings, result.guestName);
+    resolveEventDetails(resolvedType, settings, result.guestName);
 
   const publicData: InvitationPublicView = {
     token: result.token,
     guestName: result.guestName,
     personalizedGreeting,
     webGreeting,
-    eventType: result.eventType as 'baraat' | 'walima',
+    eventType: resolvedType,
     eventTitle,
     coupleNames,
     status: newStatus as InvitationStatus,

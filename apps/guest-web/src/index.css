@@ -1,3 +1,8 @@
+@import './styles/animations.css';
+@import './styles/wedding-stage.css';
+@import './styles/decorations.css';
+@import './styles/envelope.css';
+
 /* Locally bundled OFL-licensed fonts */
 @font-face {
   font-family: 'Noto Naskh Arabic';
@@ -76,6 +81,27 @@
   --font-serif: 'Playfair Display', 'Cormorant Garamond', 'Noto Serif', Georgia, serif;
   --font-display: 'Cinzel', 'Playfair Display', serif;
   --font-sans: 'Noto Sans', system-ui, -apple-system, sans-serif;
+
+  /* Fluid Card & Envelope Geometry Tokens (True luxury portrait proportions, zero unwanted scroll on large screens) */
+  --card-height: min(605px, max(505px, calc(100dvh - 195px)));
+  --card-width: min(88vw, calc(var(--card-height) / 1.45));
+  --card-3d-height: min(565px, max(440px, calc(100dvh - 235px)));
+  --card-3d-width: min(88vw, calc(var(--card-3d-height) / 1.48));
+
+  /* Horizontal Royal Wedding Envelope Geometry Tokens */
+  --envelope-width: min(90vw, 640px);
+  --envelope-height: min(calc(100dvh - 180px), 410px);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --card-width: min(92vw, 390px);
+    --card-height: min(615px, max(485px, calc(100dvh - 165px)), calc(var(--card-width) * 1.66));
+    --card-3d-width: var(--card-width);
+    --card-3d-height: min(525px, max(395px, calc(100dvh - 255px)), calc(var(--card-width) * 1.56));
+    --envelope-width: min(92vw, 420px);
+    --envelope-height: min(calc(100dvh - 165px), 340px);
+  }
 }
 
 * {
@@ -211,11 +237,38 @@ body {
   animation: fadeIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Card Emergence from Envelope Pocket */
-@keyframes cardEmerge {
+/* Card Emergence from Envelope Pocket (Arriving from Top smoothly into position) */
+@keyframes cardEmergeFromEnvelope {
   0% {
-    transform: translateY(50px) scale(0.94);
-    opacity: 0;
+    transform: translateY(-90px) scale(0.93);
+    opacity: 0.15;
+    filter: blur(4px);
+  }
+  65% {
+    transform: translateY(5px) scale(1.008);
+    opacity: 1;
+    filter: blur(0px);
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+/* Card Soaring Down From Sky & Settling on Screen (Cinematic Handover) */
+@keyframes cardFlyDownFromSky {
+  0% {
+    transform: translateY(-95vh) scale(1.08);
+    opacity: 0.8;
+  }
+  60% {
+    transform: translateY(14px) scale(1.015);
+    opacity: 1;
+  }
+  82% {
+    transform: translateY(-4px) scale(0.998);
+    opacity: 1;
   }
   100% {
     transform: translateY(0px) scale(1);
@@ -223,8 +276,12 @@ body {
   }
 }
 
+.animate-card-fly-down {
+  animation: cardFlyDownFromSky 1.05s cubic-bezier(0.18, 0.9, 0.32, 1.02) forwards;
+}
+
 .animate-card-emerge {
-  animation: cardEmerge 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: cardFlyDownFromSky 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Envelope Flap 3D Fold Open */
@@ -272,6 +329,61 @@ body {
 
 .animate-pulse-glow {
   animation: pulseGlow 2.8s infinite ease-in-out;
+}
+
+/* Masterpiece Envelope Interactive Hitbox Styles */
+@keyframes buttonHaloPulse {
+  0%, 100% {
+    box-shadow: 0 0 16px rgba(247, 232, 170, 0.45), inset 0 0 6px rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(255, 225, 140, 0.8), inset 0 0 12px rgba(255, 255, 255, 0.35);
+    transform: translate(-50%, -50%) scale(1.02);
+  }
+}
+
+.royal-open-btn-hitbox {
+  animation: buttonHaloPulse 3s ease-in-out infinite;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+}
+
+.royal-open-btn-hitbox:hover {
+  transform: translate(-50%, -50%) scale(1.04) !important;
+  box-shadow: 0 0 38px rgba(255, 230, 160, 0.95), inset 0 0 15px rgba(255, 255, 255, 0.45) !important;
+}
+
+.royal-open-btn-hitbox:active {
+  transform: translate(-50%, -50%) scale(0.97) !important;
+}
+
+.royal-seal-hitbox {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
+}
+
+.royal-seal-hitbox:hover {
+  transform: translate(-50%, -50%) scale(1.08) !important;
+}
+
+.royal-seal-hitbox:hover .seal-glow-ring {
+  box-shadow: 0 0 25px rgba(255, 215, 0, 0.75), inset 0 0 12px rgba(255, 215, 0, 0.4);
+}
+
+.royal-seal-hitbox:active {
+  transform: translate(-50%, -50%) scale(0.95) !important;
+}
+
+.royal-control-btn {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
+}
+
+.royal-control-btn:hover {
+  transform: translate(-50%, -50%) scale(1.1) !important;
+  filter: drop-shadow(0 0 8px rgba(247, 232, 170, 0.8));
+}
+
+.royal-control-btn:active {
+  transform: translate(-50%, -50%) scale(0.92) !important;
 }
 
 /* Smooth Equalizer Animation for Audio Toggle */
@@ -425,18 +537,25 @@ body {
 }
 
 /* Mobile responsive adjustments */
-@media (max-width: 500px) {
+@media (max-width: 540px) {
   .suite-insert-bar {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
     gap: 4px;
-    padding: 6px;
-    border-radius: 18px;
+    padding: 4px;
+    border-radius: 20px;
+    justify-content: flex-start;
+  }
+  .suite-insert-bar::-webkit-scrollbar {
+    display: none;
   }
   .suite-insert-btn {
+    flex: 0 0 auto;
     font-size: 0.68rem;
-    padding: 7px 4px;
-    min-height: 38px;
+    padding: 6px 10px;
+    min-height: 34px;
   }
 }
 
@@ -444,29 +563,92 @@ body {
 .card-turn-control {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px dashed rgba(198, 161, 91, 0.45);
-  gap: 10px;
+  justify-content: center;
+  margin-top: 0.25rem;
+  padding-top: 0.2rem;
+  gap: 8px;
+  width: 100%;
 }
 
 .card-turn-btn {
   background: rgba(198, 161, 91, 0.12);
   border: 1.2px solid rgba(198, 161, 91, 0.45);
   color: #493426;
-  padding: 9px 18px;
+  padding: clamp(4px, 1cqh, 6px) clamp(10px, 3cqi, 13px);
   border-radius: 24px;
   font-family: var(--font-display, 'Cinzel', serif);
-  font-size: 0.8rem;
+  font-size: clamp(0.56rem, 1.75cqmin, 0.75rem);
   font-weight: 700;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.45px;
+  white-space: nowrap;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   transition: all 0.22s ease;
-  min-height: 44px;
+  min-height: clamp(28px, 5.5cqh, 33px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* Desktop Left/Right Flank Card Switcher Arrows (2D & 3D) */
+.card-suite-stage-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 40px);
+  width: 100%;
+}
+
+.desktop-card-nav-arrow {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .desktop-card-nav-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: rgba(6, 23, 17, 0.82);
+    border: 1.5px solid rgba(212, 175, 55, 0.65);
+    color: #DFC373;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65), inset 0 0 10px rgba(212, 175, 55, 0.14);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
+  }
+
+  .desktop-card-nav-arrow:hover:not(:disabled) {
+    transform: scale(1.08);
+    border-color: #FFF2BF;
+    color: #FFF4CE;
+    box-shadow: 0 0 22px rgba(255, 225, 145, 0.55), 0 8px 24px rgba(0, 0, 0, 0.75);
+  }
+
+  .desktop-card-nav-arrow:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  .desktop-card-nav-arrow:disabled {
+    opacity: 0.25;
+    cursor: default;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+}
+
+.mobile-3d-turn-nav {
+  display: flex;
+}
+
+@media (min-width: 769px) {
+  .mobile-3d-turn-nav {
+    display: none;
+  }
 }
 
 .card-turn-btn:hover {

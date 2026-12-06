@@ -40,13 +40,17 @@ adminRouter.get('/invitations', async (c) => {
   const search = c.req.query('search')?.trim();
   const eventType = c.req.query('eventType')?.trim();
 
-  let query = db.select().from(invitations).$dynamic();
-
+  const conditions = [];
   if (search) {
-    query = query.where(like(invitations.guestName, `%${search}%`));
+    conditions.push(like(invitations.guestName, `%${search}%`));
   }
-  if (eventType === 'baraat' || eventType === 'walima') {
-    query = query.where(eq(invitations.eventType, eventType));
+  if (eventType === 'baraat' || eventType === 'walima' || eventType === 'both') {
+    conditions.push(eq(invitations.eventType, eventType));
+  }
+
+  let query = db.select().from(invitations).$dynamic();
+  if (conditions.length > 0) {
+    query = query.where(and(...conditions));
   }
 
   const results = await query.orderBy(desc(invitations.createdAt)).all();
@@ -179,6 +183,7 @@ adminRouter.get('/stats', async (c) => {
     totalInvitations: allInvitations.length,
     baraatCount: allInvitations.filter((i) => i.eventType === 'baraat').length,
     walimaCount: allInvitations.filter((i) => i.eventType === 'walima').length,
+    bothCount: allInvitations.filter((i) => i.eventType === 'both').length,
     totalViews: allInvitations.reduce((sum, i) => sum + i.viewCount, 0),
     totalDownloads: allInvitations.reduce((sum, i) => sum + i.downloadCount, 0),
     recentCreatedCount: allInvitations.filter((i) => {

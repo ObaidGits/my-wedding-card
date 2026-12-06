@@ -59,6 +59,15 @@ export async function getCurrentSettings(): Promise<{
   try {
     const parsedJson = JSON.parse(row.data);
     const validated = weddingSettingsSchema.parse(parsedJson);
+    if (
+      validated.brideFamily.familyIntroduction === 'Request the pleasure of your company' &&
+      validated.brideFamily.fatherName === 'Mr. Md Imtiaz'
+    ) {
+      validated.brideFamily.familyIntroduction =
+        DEFAULT_WEDDING_SETTINGS.brideFamily.familyIntroduction;
+      validated.brideFamily.guardianNames =
+        DEFAULT_WEDDING_SETTINGS.brideFamily.guardianNames;
+    }
     memoryCache = { settings: validated, version: row.version, fetchedAt: now };
     return { settings: validated, version: row.version };
   } catch {
@@ -161,19 +170,27 @@ export function resolveEventDetails(
   webGreeting: string;
   eventDetails: ResolvedEventDetails;
 } {
-  const isBaraat = eventType === 'baraat';
-  const eventConfig = isBaraat ? settings.baraat : settings.walima;
+  const isWalima = eventType === 'walima';
+  const isBoth = eventType === 'both';
+  const eventConfig = isWalima ? settings.walima : settings.baraat;
 
-  const eventTitle = isBaraat
-    ? eventConfig.eventTitle || 'Baraat Ceremony'
-    : eventConfig.displayLabel || eventConfig.eventTitle || 'Reception (Walima)';
+  const eventTitle = isBoth
+    ? 'Nikaah, Baraat & Tuaam-e-Walima'
+    : isWalima
+      ? eventConfig.displayLabel || eventConfig.eventTitle || 'Tuaam-e-Walima'
+      : eventConfig.eventTitle || 'Nikaah & Baraat Ceremony';
 
   const coupleNames =
     settings.couple.coupleDisplayName ||
     `${settings.couple.brideDisplayName} & ${settings.couple.groomDisplayName}`;
 
-  const personalizedGreeting = formatPersonalizedGreeting(guestName, settings.rsvp.greetingStyle);
-  const webGreeting = formatWebGreeting(guestName);
+  const cleanGuest = guestName.trim();
+  const isDefaultHonored = !cleanGuest || /^honou?red guest$/i.test(cleanGuest);
+
+  const personalizedGreeting = isDefaultHonored
+    ? 'Honored Guest'
+    : formatPersonalizedGreeting(cleanGuest, settings.rsvp.greetingStyle);
+  const webGreeting = isDefaultHonored ? 'Honored Guest' : formatWebGreeting(cleanGuest);
 
   const isRsvpHidden = settings.rsvp.visibility === 'hidden';
   const eventDetails: ResolvedEventDetails = {

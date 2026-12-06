@@ -18,7 +18,7 @@ interface RoyalPreloaderProps {
  */
 export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
   onLoaded,
-  coupleNames = 'Hafsha & Zeeshan',
+  coupleNames = 'Obaidullah & Hafsha',
   minDurationMs = 1800,
 }) => {
   const [progress, setProgress] = useState(0);

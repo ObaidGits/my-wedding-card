@@ -1,0 +1,136 @@
+/* ======================================================== */
+/* FLORAL, LANTERN & PALACE TABLETOP DECORATIONS            */
+/* ======================================================== */
+
+/* Top-Left Floral Jasmine Archway Cluster */
+.floral-corner-top-left {
+  pointer-events: none;
+}
+
+/* Bottom-Right Blooming Jasmine Table Cluster */
+.floral-corner-bottom-right {
+  pointer-events: none;
+}
+
+/* Hanging Moroccan Lanterns */
+.hanging-lantern-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  transform-origin: top center;
+}
+
+.hanging-lantern-left {
+  animation: lanternSwayLeft 7.5s ease-in-out infinite;
+}
+
+.hanging-lantern-right {
+  animation: lanternSwayRight 8.2s ease-in-out infinite;
+}
+
+/* Ambient Radial Glow Behind Lanterns */
+.lantern-ambient-glow {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 195, 90, 0.45) 0%,
+    rgba(225, 140, 40, 0.2) 40%,
+    transparent 70%
+  );
+  filter: blur(14px);
+  pointer-events: none;
+  animation: lanternGlowPulse 4s ease-in-out infinite alternate;
+}
+
+/* Tabletop Fanoos Lantern (Bottom-Left) */
+.table-fanoos-container {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: clamp(140px, 18vw, 240px);
+  height: auto;
+  pointer-events: none;
+  z-index: 22;
+  filter: drop-shadow(0 14px 25px rgba(0, 0, 0, 0.85));
+}
+
+@media (max-width: 640px) {
+  .table-fanoos-container {
+    left: 0;
+    bottom: 0;
+    width: clamp(90px, 24vw, 135px);
+  }
+}
+
+/* Draped Embroidered Silk Cloth / Dupatta */
+.table-silk-cloth {
+  position: absolute;
+  left: clamp(-10px, 2vw, 40px);
+  bottom: 0;
+  width: clamp(140px, 22vw, 280px);
+  pointer-events: none;
+  z-index: 21;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.75));
+}
+
+@media (max-width: 640px) {
+  .table-silk-cloth {
+    left: -5px;
+    width: clamp(95px, 24vw, 140px);
+  }
+}
+
+/* Top-Right Control Buttons (Music & Fullscreen) */
+.stage-control-group {
+  position: absolute;
+  top: clamp(8px, 1.5dvh, 20px);
+  right: clamp(8px, 2.5vw, 32px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 40;
+}
+
+/* Top-Left Customize Control Button */
+.stage-customize-btn {
+  position: fixed;
+  top: clamp(8px, 1.5dvh, 16px);
+  z-index: 100;
+  height: clamp(36px, 4.5vw, 42px);
+  padding: 0 13px;
+  border-radius: 22px;
+  background-color: rgba(8, 23, 17, 0.94);
+  border: 1.5px solid #c6a15b;
+  color: #f8f2e7;
+  font-family: var(--font-display, 'Cinzel', serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(198, 161, 91, 0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (max-width: 768px) {
+  .stage-customize-btn {
+    width: clamp(36px, 4.5vw, 42px);
+    height: clamp(36px, 4.5vw, 42px);
+    padding: 0;
+    border-radius: 50%;
+    gap: 0;
+  }
+
+  .customize-btn-label {
+    display: none;
+  }
+}

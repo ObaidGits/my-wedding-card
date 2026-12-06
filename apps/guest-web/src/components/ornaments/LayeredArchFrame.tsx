@@ -5,7 +5,9 @@ interface LayeredArchFrameProps {
   className?: string;
   goldColor?: string;
   backgroundColor?: string;
+  edgeColor?: string;
   minHeight?: number | string;
+  style?: React.CSSProperties;
 }
 
 /**
@@ -14,37 +16,50 @@ interface LayeredArchFrameProps {
  * - Geometric Islamic pointed arch crown
  * - Inset double gold hairline strokes that never distort across any viewport height
  * - Delicate arch apex finial ornament
- * - Responsive inner padding preventing text collision
+ * - 100% fluid responsive scaling matching 3D card size
  */
 export const LayeredArchFrame: React.FC<LayeredArchFrameProps> = ({
   children,
   className = '',
   goldColor = '#C6A15B',
-  minHeight = '520px',
+  backgroundColor,
+  edgeColor,
+  style: customStyle,
 }) => {
   return (
     <div
       className={`layered-arch-panel tactile-cotton-paper ${className}`}
       style={{
         position: 'relative',
-        borderRadius: '160px 160px 18px 18px',
+        width: '100%',
+        height: '100%',
+        borderRadius: 'clamp(48px, 11vw, 75px) clamp(48px, 11vw, 75px) 14px 14px',
         border: `2px solid ${goldColor}`,
-        boxShadow: '0 18px 45px -8px rgba(0, 0, 0, 0.2), inset 0 0 50px rgba(220, 205, 175, 0.25)',
-        padding: '3rem 1.25rem 2rem',
+        boxShadow: '0 18px 45px -8px rgba(0, 0, 0, 0.2), inset 0 0 50px rgba(220, 205, 175, 0.18)',
+        padding:
+          'clamp(1.35rem, 3.8cqh, 2.30rem) clamp(0.64rem, 2.4cqi, 1.25rem) clamp(0.35rem, 1.1cqh, 0.85rem)',
         textAlign: 'center',
-        minHeight: typeof minHeight === 'number' ? `${minHeight}px` : minHeight,
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'center',
+        justifyContent: 'space-between',
+        boxSizing: 'border-box',
+        overflow: 'hidden',
+        ...(backgroundColor
+          ? {
+              backgroundColor,
+              backgroundImage: `radial-gradient(circle at 50% 45%, ${backgroundColor} 0%, ${edgeColor || backgroundColor} 100%)`,
+            }
+          : {}),
+        ...customStyle,
       }}
     >
       {/* Primary Inner Gold Hairline Frame */}
       <div
         style={{
           position: 'absolute',
-          inset: '7px',
-          borderRadius: '153px 153px 12px 12px',
-          border: '1.2px solid rgba(198, 161, 91, 0.7)',
+          inset: '6px',
+          borderRadius: 'clamp(42px, 10vw, 69px) clamp(42px, 10vw, 69px) 10px 10px',
+          border: `1.2px solid ${goldColor}B3`,
           pointerEvents: 'none',
           zIndex: 1,
         }}
@@ -54,9 +69,9 @@ export const LayeredArchFrame: React.FC<LayeredArchFrameProps> = ({
       <div
         style={{
           position: 'absolute',
-          inset: '12px',
-          borderRadius: '148px 148px 8px 8px',
-          border: '0.8px dashed rgba(198, 161, 91, 0.45)',
+          inset: '10px',
+          borderRadius: 'clamp(38px, 9.5vw, 65px) clamp(38px, 9.5vw, 65px) 7px 7px',
+          border: `0.8px dashed ${goldColor}73`,
           pointerEvents: 'none',
           zIndex: 1,
         }}
@@ -66,7 +81,7 @@ export const LayeredArchFrame: React.FC<LayeredArchFrameProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: '14px',
+          top: '7px',
           left: '50%',
           transform: 'translateX(-50%)',
           pointerEvents: 'none',
@@ -75,8 +90,8 @@ export const LayeredArchFrame: React.FC<LayeredArchFrameProps> = ({
         aria-hidden="true"
       >
         <svg
-          width="44"
-          height="20"
+          width="40"
+          height="18"
           viewBox="0 0 44 20"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
@@ -94,8 +109,23 @@ export const LayeredArchFrame: React.FC<LayeredArchFrameProps> = ({
         </svg>
       </div>
 
-      {/* Content Container */}
-      <div style={{ position: 'relative', zIndex: 2, width: '100%' }}>{children}</div>
+      {/* Content Container with internal safe scroll */}
+      <div
+        className="arch-scroll-body"
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          overflowY: 'auto',
+          scrollbarWidth: 'none',
+        }}
+      >
+        {children}
+      </div>
     </div>
   );
 };

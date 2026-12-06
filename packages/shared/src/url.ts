@@ -21,11 +21,20 @@ export function buildShareMessage(
   guestName: string,
   eventType: EventType,
   invitationUrl: string,
+  coupleNames: string = 'Obaidullah & Hafsha',
 ): string {
-  const eventName = eventType === 'baraat' ? 'Baraat' : 'Walima';
+  const eventName =
+    eventType === 'baraat'
+      ? 'Baraat'
+      : eventType === 'walima'
+        ? 'Walima'
+        : 'Baraat & Walima';
+  const greetingName = !guestName.trim() || /^honou?red guest$/i.test(guestName.trim())
+    ? 'Honored Guest'
+    : guestName.trim();
   return (
-    `Assalam-o-Alaikum ${guestName.trim()},\n\n` +
-    `You are cordially invited to celebrate the auspicious wedding ceremony of Hafsha & Zeeshan (${eventName}).\n\n` +
+    `Assalam-o-Alaikum ${greetingName},\n\n` +
+    `You are cordially invited to celebrate the auspicious wedding ceremony of ${coupleNames} (${eventName}).\n\n` +
     `Please view your personalized digital invitation here:\n${invitationUrl}\n\n` +
     `We look forward to welcoming you and celebrating this joyous occasion together!`
   );

@@ -136,7 +136,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
   return (
     <div
       style={{
-        margin: '0.75rem auto 1.25rem',
+        margin: '0.15rem auto 0.3rem',
         maxWidth: '420px',
         textAlign: 'center',
       }}
@@ -145,13 +145,13 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
         style={{
           display: 'inline-flex',
           alignItems: 'center',
-          gap: '8px',
-          marginBottom: '0.45rem',
+          gap: '6px',
+          marginBottom: '0.25rem',
         }}
       >
         <div
           style={{
-            width: '24px',
+            width: '18px',
             height: '1px',
             background: 'linear-gradient(90deg, transparent, #C6A15B)',
           }}
@@ -159,8 +159,8 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
         <span
           style={{
             fontFamily: "var(--font-display, 'Cinzel', serif)",
-            fontSize: '0.72rem',
-            letterSpacing: '2px',
+            fontSize: 'clamp(0.60rem, 1.85cqmin, 0.70rem)',
+            letterSpacing: '1.1px',
             color: '#8C6D33',
             textTransform: 'uppercase',
             fontWeight: 700,
@@ -170,7 +170,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
         </span>
         <div
           style={{
-            width: '24px',
+            width: '18px',
             height: '1px',
             background: 'linear-gradient(90deg, #C6A15B, transparent)',
           }}
@@ -184,9 +184,9 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
           justifyContent: 'center',
           alignItems: 'center',
           gap: '8px',
-          padding: '6px 12px',
+          padding: '5px 12px',
           backgroundColor: 'rgba(198, 161, 91, 0.08)',
-          borderRadius: '24px',
+          borderRadius: '20px',
           border: '1px solid rgba(198, 161, 91, 0.35)',
           boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
           maxWidth: '100%',
@@ -196,13 +196,13 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
         {timeUnits.map((u, i) => (
           <React.Fragment key={u.label}>
             {i > 0 && (
-              <span style={{ color: '#C6A15B', opacity: 0.6, fontSize: '0.8rem' }}>&bull;</span>
+              <span style={{ color: '#C6A15B', opacity: 0.6, fontSize: '0.78rem' }}>&bull;</span>
             )}
             <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: '3px' }}>
               <span
                 style={{
                   fontFamily: "var(--font-serif, 'Playfair Display', serif)",
-                  fontSize: '1.25rem',
+                  fontSize: 'clamp(1.02rem, 2.7cqh, 1.24rem)',
                   fontWeight: 700,
                   color: '#8C6D33',
                   lineHeight: 1,
@@ -212,8 +212,8 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
               </span>
               <span
                 style={{
-                  fontSize: '0.62rem',
-                  letterSpacing: '0.5px',
+                  fontSize: 'clamp(0.56rem, 1.65cqmin, 0.64rem)',
+                  letterSpacing: '0.4px',
                   textTransform: 'uppercase',
                   color: '#7A6B5D',
                   fontWeight: 600,

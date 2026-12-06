@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <!-- Royal Emerald Velvet Radial Gradient -->
+    <radialGradient id="emeraldBg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#134735" />
+      <stop offset="60%" stop-color="#08261C" />
+      <stop offset="100%" stop-color="#04150F" />
+    </radialGradient>
+
+    <!-- 24K Polished Champagne Gold Metallic Gradient -->
+    <linearGradient id="goldMetallic" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF6DD" />
+      <stop offset="30%" stop-color="#FCE794" />
+      <stop offset="70%" stop-color="#E3B748" />
+      <stop offset="100%" stop-color="#A67B1D" />
+    </linearGradient>
+
+    <!-- Delicate Inner Gold Line -->
+    <linearGradient id="goldInner" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3BC" stop-opacity="0.9" />
+      <stop offset="50%" stop-color="#E5BA48" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#FFEAA2" stop-opacity="0.8" />
+    </linearGradient>
+
+    <!-- Crisp Depth Shadow Filter -->
+    <filter id="monogramShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1.0" stdDeviation="0.6" flood-color="#000000" flood-opacity="0.8" />
+    </filter>
+  </defs>
+
+  <!-- 1. Emerald Squircle Body with 24K Gold Outer Border -->
+  <rect
+    x="2"
+    y="2"
+    width="60"
+    height="60"
+    rx="14"
+    ry="14"
+    fill="url(#emeraldBg)"
+    stroke="url(#goldMetallic)"
+    stroke-width="2.5"
+  />
+
+  <!-- 2. Delicate Inset Gold Accent Line -->
+  <rect
+    x="5.5"
+    y="5.5"
+    width="53"
+    height="53"
+    rx="11"
+    ry="11"
+    fill="none"
+    stroke="url(#goldInner)"
+    stroke-width="0.75"
+  />
+
+  <!-- 3. Exact Vector Monogram HZ with 24K Gold Fill & Depth Shadow -->
+  <g filter="url(#monogramShadow)" fill="url(#goldMetallic)">
+    <!-- Letter H -->
+    <g transform="matrix(0.0167847, 0, 0, -0.0167847, 4.222, 43.90)">
+      <path d="M1801 0H1034V78Q1059 80 1107.0 84.0Q1155 88 1173 96Q1210 111 1224.0 135.5Q1238 160 1238 198V687H632V209Q632 175 646.5 148.0Q661 121 696 106Q715 98 761.0 89.0Q807 80 836 78V0H69V78Q94 79 142.5 84.5Q191 90 213 98Q249 111 263.0 137.5Q277 164 277 200V1204Q277 1239 264.5 1263.0Q252 1287 213 1305Q184 1318 137.0 1328.5Q90 1339 69 1341V1419H836V1341Q805 1339 762.0 1331.0Q719 1323 696 1316Q657 1303 644.5 1274.5Q632 1246 632 1214V790H1238V1204Q1238 1239 1225.0 1263.0Q1212 1287 1173 1305Q1147 1317 1103.5 1327.5Q1060 1338 1034 1341V1419H1801V1341Q1769 1339 1729.0 1332.5Q1689 1326 1657 1316Q1619 1303 1606.0 1275.0Q1593 1247 1593 1214V209Q1593 173 1606.0 148.0Q1619 123 1657 106Q1681 96 1726.5 88.0Q1772 80 1801 78Z" />
+    </g>
+    <!-- Letter Z -->
+    <g transform="matrix(0.0167847, 0, 0, -0.0167847, 35.165, 43.90)">
+      <path d="M1397 479 1349 0H17V61L934 1327H623Q528 1327 486.0 1321.5Q444 1316 407 1299Q364 1283 312.0 1214.5Q260 1146 173 986H92L136 1419H1370V1358L453 92H810Q978 92 1038.5 105.5Q1099 119 1127 154Q1184 223 1232.5 305.5Q1281 388 1322 479Z" />
+    </g>
+  </g>
+</svg>

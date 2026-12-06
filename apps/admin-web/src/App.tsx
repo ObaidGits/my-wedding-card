@@ -26,7 +26,6 @@ import {
   RefreshCw,
   Smartphone,
   Settings,
-  AlertTriangle,
 } from 'lucide-react';
 
 export function App() {
@@ -81,50 +80,6 @@ export function App() {
 
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1.5rem' }}>
-      {/* Demo Banner */}
-      {settings.isDemo && (
-        <div
-          style={{
-            backgroundColor: '#FEF3C7',
-            border: '1px solid #F59E0B',
-            borderRadius: '8px',
-            padding: '10px 16px',
-            marginBottom: '1.5rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#92400E' }}>
-            <AlertTriangle size={18} />
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>
-              Demonstration Placeholders Active:
-            </span>
-            <span style={{ fontSize: '0.85rem' }}>
-              Names, venues, and timings are currently using demo placeholders until official
-              details are published.
-            </span>
-          </div>
-          <button
-            onClick={() => setIsSettingsModalOpen(true)}
-            style={{
-              padding: '4px 12px',
-              backgroundColor: '#B45309',
-              color: '#FFF',
-              border: 'none',
-              borderRadius: '4px',
-              fontSize: '0.8rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Configure Wedding Details
-          </button>
-        </div>
-      )}
-
       {/* Top Header */}
       <div
         style={{
@@ -277,9 +232,10 @@ export function App() {
             color: '#334155',
           }}
         >
-          <option value="">All Events (Baraat & Walima)</option>
+          <option value="">All Events (Baraat, Walima &amp; Both)</option>
           <option value="baraat">Baraat Only</option>
           <option value="walima">Walima Only</option>
+          <option value="both">Both (Baraat &amp; Walima)</option>
         </select>
 
         <button

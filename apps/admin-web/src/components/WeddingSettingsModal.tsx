@@ -97,7 +97,7 @@ export const WeddingSettingsModal: React.FC<WeddingSettingsModalProps> = ({
     try {
       setSaving(true);
       setStatusMessage(null);
-      const res = await updateWeddingSettings(settings);
+      const res = await updateWeddingSettings({ ...settings, isDemo: false });
       setSettings(res.settings);
       setVersion(res.version);
       setStatusMessage({
@@ -119,7 +119,7 @@ export const WeddingSettingsModal: React.FC<WeddingSettingsModalProps> = ({
   const handleReset = async () => {
     if (
       !window.confirm(
-        'Are you sure you want to reset all wedding settings to default demonstration placeholders?',
+        'Are you sure you want to restore all wedding settings to the official published wedding defaults?',
       )
     ) {
       return;
@@ -129,7 +129,7 @@ export const WeddingSettingsModal: React.FC<WeddingSettingsModalProps> = ({
       const res = await resetWeddingSettings();
       setSettings(res.settings);
       setVersion(res.version);
-      setStatusMessage({ type: 'success', text: 'Reset to default demo settings successfully.' });
+      setStatusMessage({ type: 'success', text: 'Restored official default wedding settings.' });
       if (onSettingsUpdated) onSettingsUpdated(res.settings);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Reset failed';
@@ -248,20 +248,6 @@ export const WeddingSettingsModal: React.FC<WeddingSettingsModalProps> = ({
               >
                 v{version}
               </span>
-              {settings.isDemo && (
-                <span
-                  style={{
-                    fontSize: '0.75rem',
-                    backgroundColor: '#B45309',
-                    color: '#FEF3C7',
-                    padding: '2px 8px',
-                    borderRadius: '12px',
-                    fontWeight: 600,
-                  }}
-                >
-                  DEMO PLACEHOLDERS ACTIVE
-                </span>
-              )}
             </div>
             <p style={{ fontSize: '0.8rem', color: '#94A3B8', marginTop: '2px' }}>
               Changes made here automatically update the guest web portal, parent mobile app, and
@@ -747,37 +733,6 @@ export const WeddingSettingsModal: React.FC<WeddingSettingsModalProps> = ({
                             marginTop: '4px',
                           }}
                         />
-                      </div>
-
-                      <div>
-                        <label
-                          style={{
-                            display: 'block',
-                            fontSize: '0.8rem',
-                            fontWeight: 600,
-                            color: '#475569',
-                          }}
-                        >
-                          Demonstration Mode
-                        </label>
-                        <label
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            marginTop: '8px',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={settings.isDemo}
-                            onChange={(e) => setSettings({ ...settings, isDemo: e.target.checked })}
-                          />
-                          <span style={{ fontSize: '0.85rem', color: '#475569' }}>
-                            Mark as Demo Data (Show demo indicators)
-                          </span>
-                        </label>
                       </div>
                     </div>
                   </div>
@@ -2007,6 +1962,96 @@ export const WeddingSettingsModal: React.FC<WeddingSettingsModalProps> = ({
                           }}
                         />
                       </div>
+
+                      <div style={{ gridColumn: '1 / -1' }}>
+                        <label
+                          style={{
+                            display: 'block',
+                            fontSize: '0.8rem',
+                            fontWeight: 600,
+                            color: '#475569',
+                          }}
+                        >
+                          Groom Family R.S.V.P. Names
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={settings.rsvp.groomRsvpNames || ''}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              rsvp: { ...settings.rsvp, groomRsvpNames: e.target.value },
+                            })
+                          }
+                          style={{
+                            width: '100%',
+                            padding: '8px 12px',
+                            border: '1px solid #CBD5E1',
+                            borderRadius: '6px',
+                            marginTop: '4px',
+                          }}
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          style={{
+                            display: 'block',
+                            fontSize: '0.8rem',
+                            fontWeight: 600,
+                            color: '#475569',
+                          }}
+                        >
+                          Groom R.S.V.P. Footer Line
+                        </label>
+                        <input
+                          type="text"
+                          value={settings.rsvp.groomRsvpFooter || ''}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              rsvp: { ...settings.rsvp, groomRsvpFooter: e.target.value },
+                            })
+                          }
+                          style={{
+                            width: '100%',
+                            padding: '8px 12px',
+                            border: '1px solid #CBD5E1',
+                            borderRadius: '6px',
+                            marginTop: '4px',
+                          }}
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          style={{
+                            display: 'block',
+                            fontSize: '0.8rem',
+                            fontWeight: 600,
+                            color: '#475569',
+                          }}
+                        >
+                          Bride Family R.S.V.P. Names
+                        </label>
+                        <input
+                          type="text"
+                          value={settings.rsvp.brideRsvpNames || ''}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              rsvp: { ...settings.rsvp, brideRsvpNames: e.target.value },
+                            })
+                          }
+                          style={{
+                            width: '100%',
+                            padding: '8px 12px',
+                            border: '1px solid #CBD5E1',
+                            borderRadius: '6px',
+                            marginTop: '4px',
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
                 )}
@@ -3080,7 +3125,7 @@ export const WeddingSettingsModal: React.FC<WeddingSettingsModalProps> = ({
               gap: '6px',
             }}
           >
-            <RotateCcw size={15} /> Reset to Demo Seed
+            <RotateCcw size={15} /> Reset to Official Defaults
           </button>
 
           <div style={{ display: 'flex', gap: '8px' }}>

@@ -103,18 +103,20 @@ export const CardTilt: React.FC<CardTiltProps> = ({ children, className = '', ma
       className={className}
       style={{
         perspective: '1400px',
-        transformStyle: 'preserve-3d',
+        width: '100%',
+        height: '100%',
       }}
     >
       <div
         ref={cardRef}
         style={{
-          transformStyle: 'preserve-3d',
           transition: isInteracting
             ? 'transform 0.08s ease-out'
             : 'transform 0.65s cubic-bezier(0.16, 1, 0.3, 1)',
           position: 'relative',
           animation: isInteracting ? 'none' : 'subtleCardBreathe 7s ease-in-out infinite',
+          width: '100%',
+          height: '100%',
         }}
       >
         {children}

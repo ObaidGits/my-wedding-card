@@ -78,6 +78,18 @@ export const StatsCards: React.FC<StatsCardsProps> = ({ stats }) => {
       </div>
 
       <div style={cardStyle}>
+        <div style={iconContainer('rgba(180, 140, 54, 0.12)', '#a16207')}>
+          <Sparkles size={22} />
+        </div>
+        <div>
+          <div style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 500 }}>Both Events</div>
+          <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#a16207' }}>
+            {stats.bothCount ?? 0}
+          </div>
+        </div>
+      </div>
+
+      <div style={cardStyle}>
         <div style={iconContainer('rgba(180, 140, 54, 0.1)', '#b48c36')}>
           <Eye size={22} />
         </div>

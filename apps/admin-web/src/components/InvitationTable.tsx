@@ -87,6 +87,7 @@ export const InvitationTable: React.FC<InvitationTableProps> = ({ invitations, o
         <tbody>
           {invitations.map((inv) => {
             const isBaraat = inv.eventType === 'baraat';
+            const isBoth = inv.eventType === 'both';
             return (
               <tr key={inv.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                 <td style={{ padding: '0.75rem 1rem', fontWeight: 600, color: '#0f172a' }}>
@@ -105,12 +106,12 @@ export const InvitationTable: React.FC<InvitationTableProps> = ({ invitations, o
                       borderRadius: '12px',
                       fontSize: '0.75rem',
                       fontWeight: 600,
-                      backgroundColor: isBaraat ? '#fff1f2' : '#ecfdf5',
-                      color: isBaraat ? '#9f1239' : '#059669',
+                      backgroundColor: isBoth ? '#fefce8' : isBaraat ? '#fff1f2' : '#ecfdf5',
+                      color: isBoth ? '#a16207' : isBaraat ? '#9f1239' : '#059669',
                       textTransform: 'capitalize',
                     }}
                   >
-                    {inv.eventType}
+                    {isBoth ? 'Baraat & Walima' : inv.eventType}
                   </span>
                 </td>
                 <td style={{ padding: '0.75rem 1rem' }}>

@@ -1,0 +1,273 @@
+/* ======================================================== */
+/* LUXURY EMERALD WEDDING ENVELOPE & 3D UNBOXING SUITE      */
+/* ======================================================== */
+
+.envelope-master-wrapper {
+  position: relative;
+  width: min(85vw, 600px, calc(min(44dvh, 365px) * 1.55));
+  aspect-ratio: 1.55 / 1;
+  min-height: 205px;
+  container-type: size;
+  margin: 0 auto;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+@media (max-width: 640px), (max-height: 500px) {
+  .envelope-master-wrapper {
+    width: min(92vw, 410px, calc(min(48dvh, 305px) * 1.42));
+    aspect-ratio: 1.42 / 1;
+    min-height: 185px;
+  }
+}
+
+/* Ambient Radial Golden Aura behind the envelope */
+.envelope-ambient-aura {
+  position: absolute;
+  inset: -15px;
+  border-radius: 22px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(198, 161, 91, 0.32) 0%,
+    rgba(16, 52, 38, 0.22) 50%,
+    transparent 72%
+  );
+  filter: blur(20px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Main Luxury Envelope Body */
+.envelope-leatherette-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: #061e15;
+  background-image: url('/assets/decorations/envelope_leatherette_texture.png');
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  border-radius: 12px;
+  border: 1.5px solid #C6A15B;
+  box-shadow: 
+    0 32px 75px -12px rgba(0, 0, 0, 0.95),
+    0 10px 28px rgba(198, 161, 91, 0.25),
+    inset 0 0 45px rgba(0, 0, 0, 0.7);
+  box-sizing: border-box;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transform-style: preserve-3d;
+  overflow: visible;
+  z-index: 2;
+}
+
+/* Gold Stitched Inner Hairline Border */
+.envelope-stitched-border {
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed rgba(212, 175, 55, 0.5);
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Four Corner Gold Filigree Brackets */
+.envelope-corner-ornament {
+  position: absolute;
+  width: clamp(22px, 5vw, 34px);
+  height: clamp(22px, 5vw, 34px);
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
+}
+
+.envelope-corner-tl { top: 6px; left: 6px; }
+.envelope-corner-tr { top: 6px; right: 6px; transform: scaleX(-1); }
+.envelope-corner-bl { bottom: 6px; left: 6px; transform: scaleY(-1); }
+.envelope-corner-br { bottom: 6px; right: 6px; transform: scale(-1); }
+
+/* Triangular 3D Folding Flap */
+.envelope-flap-3d {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 47%;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  z-index: 22;
+  transition: transform 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.85));
+}
+
+.envelope-flap-3d.flap-open {
+  transform: rotateX(-175deg) translateZ(2px);
+}
+
+/* Slender Woven Silk Satin Ribbon Band */
+.envelope-ribbon-band {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: 44%;
+  transform: translateY(-50%);
+  height: clamp(14px, 3.6cqi, 21px);
+  background: 
+    repeating-linear-gradient(
+      120deg,
+      rgba(255, 255, 255, 0.06) 0px,
+      rgba(255, 255, 255, 0.06) 1.5px,
+      transparent 1.5px,
+      transparent 3px
+    ),
+    linear-gradient(
+      180deg,
+      #8C6718 0%,
+      #BF993E 15%,
+      #F5E3B2 46%,
+      #ECD08C 54%,
+      #B58D31 82%,
+      #634208 100%
+    );
+  box-shadow: 
+    0 4px 12px rgba(0, 0, 0, 0.7),
+    0 1px 3px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.65),
+    inset 0 -1px 1.5px rgba(0, 0, 0, 0.55);
+  border-top: 0.8px solid rgba(255, 245, 200, 0.75);
+  border-bottom: 0.8px solid rgba(100, 70, 15, 0.75);
+  border-radius: 1px;
+  z-index: 28;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Stitched Gold Hairline Inset */
+.envelope-ribbon-band::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1.5px;
+  bottom: 1.5px;
+  border-top: 0.6px dashed rgba(255, 248, 215, 0.45);
+  border-bottom: 0.6px dashed rgba(110, 75, 15, 0.45);
+  pointer-events: none;
+}
+
+/* Center Compression / Shadow where Seal is stamped into the ribbon */
+.envelope-ribbon-cinch {
+  position: absolute;
+  width: clamp(70px, 16vw, 100px);
+  height: 100%;
+  background: radial-gradient(
+    ellipse 60% 100% at 50% 50%,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.2) 60%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Layered Ribbon Tails fanning cleanly beneath the wax seal & tucked behind the guest plaque */
+.envelope-ribbon-tails-container {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -18%);
+  width: clamp(92px, min(30cqi, 50cqh), 178px);
+  height: auto;
+  pointer-events: none;
+  z-index: 27;
+}
+
+/* Rich Carmine Ruby Molten Wax Seal (H&Z) */
+.envelope-wax-seal {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%) translateZ(12px);
+  width: clamp(54px, min(16cqi, 27cqh), 94px);
+  height: clamp(54px, min(16cqi, 27cqh), 94px);
+  cursor: pointer;
+  z-index: 32;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
+}
+
+.envelope-wax-seal:hover {
+  transform: translate(-50%, -50%) translateZ(12px) scale(1.08);
+  filter: drop-shadow(0 0 22px rgba(255, 215, 0, 0.9));
+}
+
+.envelope-wax-seal:active {
+  transform: translate(-50%, -50%) translateZ(12px) scale(0.95);
+}
+
+/* Baroque Notched Octagonal Guest Greeting Plaque */
+.envelope-guest-plaque {
+  position: relative;
+  width: 86%;
+  max-width: 440px;
+  margin: 0 auto clamp(6px, 1.8vh, 16px);
+  background: linear-gradient(180deg, #031E15 0%, #02140D 100%);
+  border: 1.4px solid #C6A15B;
+  border-radius: 6px;
+  box-shadow: 
+    0 6px 20px rgba(0, 0, 0, 0.8),
+    inset 0 0 14px rgba(0, 0, 0, 0.85),
+    0 0 8px rgba(198, 161, 91, 0.2);
+  padding: clamp(4px, 1.2vh, 8px) clamp(8px, 2.5vw, 18px);
+  text-align: center;
+  z-index: 16;
+  box-sizing: border-box;
+}
+
+/* Primary Illuminated Action Button: "Touch the Seal to Open >" */
+.envelope-primary-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: clamp(10px, 2vh, 16px) auto 0;
+  padding: clamp(7px, 1.4vh, 10px) clamp(20px, 5vw, 32px);
+  background: linear-gradient(180deg, #FDF4DE 0%, #E7C77E 45%, #CFA54D 100%);
+  border: 1.5px solid #FFF5D8;
+  border-radius: 9999px;
+  color: #34220A;
+  font-family: var(--font-serif, 'Playfair Display', serif);
+  font-size: clamp(0.78rem, 2vw, 0.92rem);
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  box-shadow: 
+    0 0 22px rgba(247, 232, 170, 0.65),
+    0 6px 18px rgba(0, 0, 0, 0.55),
+    inset 0 1px 3px #FFFFFF;
+  animation: envelopeButtonPulse 3s ease-in-out infinite;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 28;
+  user-select: none;
+  white-space: nowrap;
+  max-width: 90vw;
+  box-sizing: border-box;
+}
+
+.envelope-primary-button:hover {
+  transform: scale(1.04);
+  box-shadow: 
+    0 0 35px rgba(255, 235, 165, 0.95),
+    0 8px 24px rgba(0, 0, 0, 0.65),
+    inset 0 1px 4px #FFFFFF;
+}
+
+.envelope-primary-button:active {
+  transform: scale(0.97);
+}

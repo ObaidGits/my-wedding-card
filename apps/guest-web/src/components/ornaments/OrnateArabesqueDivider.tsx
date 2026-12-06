@@ -21,7 +21,7 @@ export const OrnateArabesqueDivider: React.FC<OrnateDividerProps> = ({
       style={{
         width: typeof width === 'number' ? `${width}px` : width,
         maxWidth: '340px',
-        margin: '0.85rem auto',
+        margin: 'clamp(1px, 0.35cqh, 5px) auto',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

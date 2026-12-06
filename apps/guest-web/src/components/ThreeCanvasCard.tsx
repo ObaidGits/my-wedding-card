@@ -3,15 +3,16 @@ import * as THREE from 'three';
 import { InvitationPublicView } from '@wedding/contracts';
 import {
   generateInvitationCanvas,
-  generateScheduleCanvas,
-  generateVenueCanvas,
-  generateBlessingsCanvas,
-  generateKeepsakeCanvas,
+  generateProgrammeVenueCanvas,
+  generateBlessingsKeepsakeCanvas,
   generateBackCoverCanvas,
 } from './three/CardTextureGenerator';
 
+import { CardThemeId } from '../services/invitationContent';
+
 interface ThreeCanvasCardProps {
   invitation: InvitationPublicView;
+  themeId?: CardThemeId;
   activeCardIndex: number;
   onCardChange?: (index: number) => void;
   onFallback?: () => void;
@@ -19,6 +20,7 @@ interface ThreeCanvasCardProps {
 
 export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
   invitation,
+  themeId = 'royal-ivory',
   activeCardIndex,
   onFallback,
 }) => {
@@ -60,28 +62,22 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
     return Math.max(distForHeight, distForWidth);
   };
 
-  // Generate canvas texture for active index
+  // Generate canvas texture for active index (3-card architecture)
   const getTextureForIndex = useCallback(
     (index: number) => {
       let canvas: HTMLCanvasElement;
       switch (index) {
         case 0:
-          canvas = generateInvitationCanvas(invitation);
+          canvas = generateInvitationCanvas(invitation, themeId);
           break;
         case 1:
-          canvas = generateScheduleCanvas();
+          canvas = generateProgrammeVenueCanvas(invitation, themeId);
           break;
         case 2:
-          canvas = generateVenueCanvas();
-          break;
-        case 3:
-          canvas = generateBlessingsCanvas();
-          break;
-        case 4:
-          canvas = generateKeepsakeCanvas(invitation);
+          canvas = generateBlessingsKeepsakeCanvas(invitation, themeId);
           break;
         default:
-          canvas = generateInvitationCanvas(invitation);
+          canvas = generateInvitationCanvas(invitation, themeId);
       }
       const tex = new THREE.CanvasTexture(canvas);
       tex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -90,10 +86,10 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     },
-    [invitation],
+    [invitation, themeId],
   );
 
-  // Update front texture whenever activeCardIndex changes
+  // Update front texture whenever activeCardIndex, invitation, or themeId changes
   useEffect(() => {
     if (frontMatRef.current) {
       const newTex = getTextureForIndex(activeCardIndex);
@@ -245,7 +241,7 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
     const coupleNames =
       invitation.coupleNames && invitation.coupleNames !== 'Groom & Bride'
         ? invitation.coupleNames
-        : invitation.settings?.couple?.coupleDisplayName || 'Hafsha & Zeeshan';
+        : invitation.settings?.couple?.coupleDisplayName || 'Obaidullah & Hafsha';
     const backCanvas = generateBackCoverCanvas(coupleNames);
     const backTexture = new THREE.CanvasTexture(backCanvas);
     backTexture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -473,20 +469,20 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
     <div
       style={{
         position: 'relative',
-        width: '100%',
-        maxWidth: '820px',
+        width: 'var(--card-3d-width)',
+        height: 'var(--card-3d-height)',
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
       }}
     >
-      {/* 3D Viewport Container - Free of Clutter & Buttons */}
+      {/* 3D Viewport Container - Exact Same Responsive Dimensions as 2D Card */}
       <div
         ref={mountRef}
         style={{
           width: '100%',
-          height: 'clamp(580px, 80vh, 780px)',
+          height: '100%',
           cursor: 'grab',
           touchAction: 'none',
           userSelect: 'none',

@@ -7,6 +7,8 @@ interface BotanicalBorderFrameProps {
   goldColor?: string;
   leafColor?: string;
   blossomColor?: string;
+  backgroundColor?: string;
+  style?: React.CSSProperties;
 }
 
 /**
@@ -20,28 +22,37 @@ export const BotanicalBorderFrame: React.FC<BotanicalBorderFrameProps> = ({
   goldColor = '#C6A15B',
   leafColor = '#6A7D63',
   blossomColor = '#C79B79',
+  backgroundColor = '#FAF7F2',
+  style: customStyle,
 }) => {
   return (
     <div
       className={`botanical-border-frame ${className}`}
       style={{
         position: 'relative',
-        backgroundColor: '#FAF7F2', // Warm Ivory Parchment
-        borderRadius: '24px',
-        padding: '1.25rem',
+        width: '100%',
+        height: '100%',
+        backgroundColor, // Theme outer frame background
+        backgroundImage: `radial-gradient(${goldColor}26 1px, transparent 1px), radial-gradient(${goldColor}1A 1px, transparent 1px)`,
+        backgroundSize: '18px 18px',
+        backgroundPosition: '0 0, 9px 9px',
+        borderRadius: '20px',
+        padding: 'clamp(7px, 1.8vw, 12px)',
         boxShadow:
-          '0 28px 65px -12px rgba(0, 0, 0, 0.45), 0 10px 24px -6px rgba(198, 161, 91, 0.18)',
+          '0 28px 65px -12px rgba(0, 0, 0, 0.45), 0 10px 24px -6px rgba(198, 161, 91, 0.22)',
         border: `2px solid ${goldColor}`,
+        boxSizing: 'border-box',
         overflow: 'hidden',
+        ...customStyle,
       }}
     >
       {/* Delicate Inner Gold Hairline */}
       <div
         style={{
           position: 'absolute',
-          inset: '6px',
-          border: '1px solid rgba(198, 161, 91, 0.45)',
-          borderRadius: '18px',
+          inset: '5px',
+          border: `1px solid ${goldColor}88`,
+          borderRadius: '16px',
           pointerEvents: 'none',
           zIndex: 1,
         }}
@@ -92,7 +103,7 @@ export const BotanicalBorderFrame: React.FC<BotanicalBorderFrameProps> = ({
       </div>
 
       {/* Main Card Content */}
-      <div style={{ position: 'relative', zIndex: 2 }}>{children}</div>
+      <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%' }}>{children}</div>
     </div>
   );
 };

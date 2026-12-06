@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const EVENT_TYPES = ['baraat', 'walima'] as const;
+export const EVENT_TYPES = ['baraat', 'walima', 'both'] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
 // Refined statuses distinguishing share-sheet invocation from delivery and views
@@ -32,10 +32,15 @@ export const createInvitationSchema = z.object({
   guestName: z
     .string()
     .trim()
-    .min(2, { message: 'Guest name must be at least 2 characters long' })
-    .max(100, { message: 'Guest name must be 100 characters or fewer' }),
+    .max(100, { message: 'Guest name must be 100 characters or fewer' })
+    .optional()
+    .default('')
+    .transform((val) => (val.length === 0 ? 'Honored Guest' : val))
+    .refine((val) => val.length >= 2, {
+      message: 'Guest name must be at least 2 characters long',
+    }),
   eventType: z.enum(EVENT_TYPES, {
-    errorMap: () => ({ message: 'Event type must be either "baraat" or "walima"' }),
+    errorMap: () => ({ message: 'Event type must be "baraat", "walima", or "both"' }),
   }),
   maxGuests: z.number().int().positive().max(20).default(1),
   notes: z.string().trim().max(500).optional(),
@@ -135,6 +140,13 @@ export const wordingSchema = z.object({
     .default(
       '“And among His signs is that He created for you companions, and placed between you affection and mercy.” — Chapter 30, Verse 21',
     ),
+  brideQuote: z
+    .string()
+    .trim()
+    .optional()
+    .default(
+      '“Two hearts that meet, two souls that unite,\nMay your life together be peaceful and bright.”',
+    ),
 });
 
 export const programmeItemSchema = z.object({
@@ -145,24 +157,37 @@ export const programmeItemSchema = z.object({
 export const eventDetailSchema = z.object({
   eventTitle: z.string().trim().min(1),
   displayLabel: z.string().trim().default('Reception (Walima)'),
-  eventDate: z.string().trim().default('2026-12-24'),
-  eventDay: z.string().trim().default('Thursday'),
-  time: z.string().trim().default('8:00 PM Onwards'),
+  eventDate: z.string().trim().default('2027-01-02'),
+  eventDay: z.string().trim().default('Saturday'),
+  time: z.string().trim().default('9:00 PM'),
   programme: z.array(programmeItemSchema).default([]),
-  hallName: z.string().trim().default('Sample Wedding Hall'),
-  address: z.string().trim().default('123 Demo Garden Street'),
-  cityStatePin: z.string().trim().default('Kolkata, West Bengal - 700001'),
+  hallName: z.string().trim().default('ALISHA ASHIYANA'),
+  address: z.string().trim().default('24, Sir Syed Ahmed Road'),
+  cityStatePin: z.string().trim().default('Kolkata-700 014'),
   googleMapsUrl: z.string().trim().default('https://maps.google.com'),
-  rsvpContact: z.string().trim().optional().default(''),
+  rsvpContact: z.string().trim().optional().default('+91 9748867099'),
 });
 
 export const rsvpSettingsSchema = z.object({
-  groomContactName: z.string().trim().default('Groom Family'),
-  groomContactPhone: z.string().trim().default('+91 ** **** ****'),
-  groomContactWhatsapp: z.string().trim().default('+91 ** **** ****'),
-  brideContactName: z.string().trim().default('Bride Family'),
-  brideContactPhone: z.string().trim().default('+91 ** **** ****'),
-  brideContactWhatsapp: z.string().trim().default('+91 ** **** ****'),
+  groomContactName: z.string().trim().default('Mr. & Mrs. Meraj Khalid'),
+  groomContactPhone: z.string().trim().default('+91 9748867099'),
+  groomContactWhatsapp: z.string().trim().default('+91 9748867099'),
+  groomRsvpNames: z
+    .string()
+    .trim()
+    .optional()
+    .default(
+      'Md Jalal, Md. Mumtaz Alam, Md. Ekram, Md. Maqsud, Mahfooz Alam, Md. Rafique, Saifullah Faizan, Khalilullah Rehan',
+    ),
+  groomRsvpFooter: z.string().trim().optional().default('All Relatives & Friends'),
+  brideContactName: z.string().trim().default('Mrs. & Mr. Md Imtiaz'),
+  brideContactPhone: z.string().trim().default('+91 9748867099'),
+  brideContactWhatsapp: z.string().trim().default('+91 9748867099'),
+  brideRsvpNames: z
+    .string()
+    .trim()
+    .optional()
+    .default('Rizwan Sadiq, Md Safwan, Md Musaib'),
   visibility: z.enum(['public', 'hidden']).default('public'),
   greetingStyle: z.enum(['formal_family', 'formal_individual', 'cordial']).default('formal_family'),
 });
@@ -179,7 +204,7 @@ export const designSettingsSchema = z.object({
 });
 
 export const weddingSettingsSchema = z.object({
-  isDemo: z.boolean().default(true),
+  isDemo: z.boolean().default(false),
   couple: coupleInfoSchema,
   groomFamily: familyInfoSchema,
   brideFamily: familyInfoSchema,
@@ -232,86 +257,94 @@ export interface ResolvedEventDetails {
 }
 
 export const DEFAULT_WEDDING_SETTINGS: WeddingSettings = {
-  isDemo: true,
+  isDemo: false,
   couple: {
-    groomFullName: 'Zeeshan Khan',
-    groomDisplayName: 'Zeeshan',
-    brideFullName: 'Hafsha Khatoon',
+    groomFullName: 'Obaidullah Zeeshan',
+    groomDisplayName: 'Obaidullah',
+    brideFullName: 'Hafsha Imtiaz',
     brideDisplayName: 'Hafsha',
-    coupleDisplayName: 'Hafsha & Zeeshan',
-    weddingTitle: 'Wedding Celebration of Hafsha & Zeeshan',
-    weddingTagline: 'In the name of the Divine, the Most Compassionate, the Most Merciful',
+    coupleDisplayName: 'Obaidullah & Hafsha',
+    weddingTitle: 'Wedding Celebration of Obaidullah & Hafsha',
+    weddingTagline: 'In the name of Allah, the Most Gracious, the Most Merciful',
   },
   groomFamily: {
-    fatherName: 'Dr. Tariq Khan',
-    motherName: 'Mrs. Shazia Khan',
-    guardianNames: 'Khan Family & Elders',
-    familyIntroduction: 'Cordially invite you with warm hearts to join our celebration',
-    familyAddress: 'Kolkata, West Bengal',
-    contactDetails: '+91 98300 12345',
+    fatherName: 'Mr. Meraj Khalid',
+    motherName: 'Mrs. Meraj Khalid',
+    guardianNames: 'Mr. & Mrs. Meraj Khalid',
+    familyIntroduction:
+      'Request the pleasure of your company on the auspicious occasion of the Marriage ceremony of their beloved son',
+    familyAddress:
+      '130/1, Dr. Lal Mohan Bhattacharjee Road, Kolkata-700 014 (Pahari Apartment)',
+    contactDetails: '+91 9748867099',
   },
   brideFamily: {
-    fatherName: 'Mr. Anwar Ahmed',
-    motherName: 'Mrs. Parveen Ahmed',
-    guardianNames: 'Ahmed Family & Elders',
-    familyIntroduction: 'Cordially invite you with warm hearts to join our celebration',
-    familyAddress: 'Kolkata, West Bengal',
-    contactDetails: '+91 98300 67890',
+    fatherName: 'Mr. Md Imtiaz',
+    motherName: 'Mrs. Md Imtiaz',
+    guardianNames: 'Mrs. & Mr. Md Imtiaz',
+    familyIntroduction:
+      'Request the pleasure of your company at the Wedding Ceremony of their beloved daughter',
+    familyAddress:
+      '120/1, Dr. Lal Mohan Bhattacharjee Road, Kolkata-700 014',
+    contactDetails: '+91 9748867099',
   },
   wording: {
-    bismillahArabic: '',
-    bismillahEnglish: 'In the name of the Divine, the Most Compassionate, the Most Merciful',
+    bismillahArabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+    bismillahEnglish: 'In the name of Allah, the Most Gracious, the Most Merciful',
     familyInvitationParagraph:
-      'Together with their families and cherished elders, warmly invite you to celebrate the joyous union and wedding ceremony of',
-    nikahWording: 'Wedding Ceremony & Solemnization',
-    coupleIntroduction: 'Together with their families',
+      'Request the pleasure of your company on the auspicious occasion of the Marriage ceremony of their beloved son',
+    nikahWording: 'Nikaah-E-Masnoonah at Azizia Masjid',
+    coupleIntroduction: 'Mr. & Mrs. Meraj Khalid',
     closingPrayer:
-      'With the blessings of Almighty God\nAwaiting your gracious presence and heartfelt warm wishes to bless the couple.',
+      'Insha Allah to be as per programme\nAwaiting your gracious presence and heartfelt prayers to bless the couple.',
     quranicVerse:
-      '“And of His wonders is that He created for you companions, and placed between your hearts affection, warmth, and mercy.” — Chapter 30, Verse 21',
+      '“And of His wonders is that He created for you companions, and placed between your hearts affection, warmth, and mercy.” — Surah Ar-Rum 30:21',
+    brideQuote:
+      '“Two hearts that meet, two souls that unite,\nMay your life together be peaceful and bright.”',
   },
   baraat: {
-    eventTitle: 'Baraat Ceremony & Solemnization',
+    eventTitle: 'Nikaah & Baraat Ceremony',
     displayLabel: 'Baraat Ceremony',
-    eventDate: '2026-12-24',
-    eventDay: 'Thursday',
-    time: '8:00 PM Onwards',
+    eventDate: '2027-01-02',
+    eventDay: 'Saturday',
+    time: '9:00 PM',
     programme: [
-      { time: '8:00 PM', title: 'Arrival of Guests & Welcome Refreshments' },
-      { time: '9:00 PM', title: 'Grand Arrival of Baraat' },
-      { time: '9:30 PM', title: 'Wedding Ceremony & Vows' },
-      { time: '11:00 PM', title: 'Celebration Banquet & Warm Farewell' },
+      { time: 'Baad Namaz-e-Asar', title: 'Nikaah-E-Masnoonah (Azizia Masjid)' },
+      { time: '9:00 PM', title: 'Departure of Baraat' },
+      { time: 'Baad Namaz-e-Esha', title: 'Wedding Dinner (Alisha Ashiyana)' },
     ],
-    hallName: 'The Grand Imperial Ballroom',
-    address: 'Park Palace Grounds, 12 Park Avenue',
-    cityStatePin: 'Kolkata, West Bengal - 700016',
-    googleMapsUrl: 'https://maps.google.com/?q=Kolkata+West+Bengal',
-    rsvpContact: '+91 98300 12345',
+    hallName: 'ALISHA ASHIYANA',
+    address: '24, Sir Syed Ahmed Road',
+    cityStatePin: 'Kolkata-700 014',
+    googleMapsUrl: 'https://maps.google.com/?q=Alisha+Ashiyana+24+Sir+Syed+Ahmed+Road+Kolkata+700014',
+    rsvpContact: '+91 9748867099',
   },
   walima: {
-    eventTitle: 'Wedding Reception (Walima)',
-    displayLabel: 'Reception (Walima)',
-    eventDate: '2026-12-26',
-    eventDay: 'Saturday',
-    time: '8:00 PM Onwards',
+    eventTitle: 'Tuaam-e-Walima',
+    displayLabel: 'Tuaam-e-Walima',
+    eventDate: '2027-01-04',
+    eventDay: 'Monday',
+    time: '9:00 PM',
     programme: [
-      { time: '8:00 PM', title: 'Reception of Honored Guests' },
-      { time: '8:30 PM', title: 'Celebratory Banquet & Dinner' },
-      { time: '10:00 PM', title: 'Blessings, Felicitation & Warm Wishes' },
+      { time: '9:00 PM', title: 'Dinner (Tuaam-e-Walima)' },
+      { time: '10:30 PM', title: 'Blessings & Warm Wishes' },
     ],
-    hallName: 'Royal Orchid Gardens',
-    address: '78 Emerald Boulevard, Prince Anwar Shah Road',
-    cityStatePin: 'Kolkata, West Bengal - 700045',
-    googleMapsUrl: 'https://maps.google.com/?q=Kolkata+West+Bengal',
-    rsvpContact: '+91 98300 67890',
+    hallName: 'GULSHAN HALL',
+    address: '81/1, Tiljala Road, E M Bypass 1st Crossing, Topsia',
+    cityStatePin: 'Kolkata-700 046',
+    googleMapsUrl: 'https://maps.google.com/?q=Gulshan+Hall+81/1+Tiljala+Road+Topsia+Kolkata+700046',
+    rsvpContact: '+91 9748867099',
   },
   rsvp: {
-    groomContactName: 'Dr. Tariq Khan',
-    groomContactPhone: '+91 98300 12345',
-    groomContactWhatsapp: '+91 98300 12345',
-    brideContactName: 'Mr. Anwar Ahmed',
-    brideContactPhone: '+91 98300 67890',
-    brideContactWhatsapp: '+91 98300 67890',
+    groomContactName: 'Mr. & Mrs. Meraj Khalid',
+    groomContactPhone: '+91 9748867099',
+    groomContactWhatsapp: '+91 9748867099',
+    groomRsvpNames:
+      'Md Jalal, Md. Mumtaz Alam, Md. Ekram, Md. Maqsud, Mahfooz Alam, Md. Rafique, Saifullah Faizan, Khalilullah Rehan',
+    groomRsvpFooter: 'All Relatives & Friends',
+    brideContactName: 'Mrs. & Mr. Md Imtiaz',
+    brideContactPhone: '+91 9748867099',
+    brideContactWhatsapp: '+91 9748867099',
+    brideRsvpNames: 'Rizwan Sadiq, Md Safwan, Md Musaib',
     visibility: 'public',
     greetingStyle: 'formal_family',
   },
@@ -347,6 +380,7 @@ export interface InvitationStats {
   totalInvitations: number;
   baraatCount: number;
   walimaCount: number;
+  bothCount?: number;
   totalViews: number;
   totalDownloads: number;
   recentCreatedCount: number;

@@ -61,7 +61,7 @@ describe('Shared Utilities', () => {
       expect(url).not.toContain('Guest');
     });
 
-    it('generates warm parent share message for Baraat', () => {
+    it('generates warm parent share message for Baraat and Both', () => {
       const message = buildShareMessage(
         'Uncle Tariq',
         'baraat',
@@ -70,6 +70,10 @@ describe('Shared Utilities', () => {
       expect(message).toContain('Uncle Tariq');
       expect(message).toContain('Baraat');
       expect(message).toContain('https://wedding.example/invite/AbCd1234');
+
+      const bothMsg = buildShareMessage('', 'both', 'https://wedding.example/invite/AbCd1234');
+      expect(bothMsg).toContain('Assalam-o-Alaikum Honored Guest');
+      expect(bothMsg).toContain('Baraat & Walima');
     });
   });
 
@@ -77,6 +81,7 @@ describe('Shared Utilities', () => {
     it('formats event titles correctly', () => {
       expect(formatEventTitle('baraat')).toBe('Baraat Celebration');
       expect(formatEventTitle('walima')).toBe('Walima Reception');
+      expect(formatEventTitle('both')).toBe('Baraat & Walima Celebrations');
     });
 
     it('sanitizes dangerous characters', () => {

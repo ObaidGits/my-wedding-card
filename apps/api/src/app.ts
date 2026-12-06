@@ -78,7 +78,7 @@ export function createApp() {
   // Root Welcome
   app.get('/', (c) => {
     return c.json({
-      name: 'Hafsha & Zeeshan Wedding Invitation API',
+      name: 'Obaidullah & Hafsha Wedding Invitation API',
       status: 'active',
       endpoints: {
         health: '/health',
