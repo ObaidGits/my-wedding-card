@@ -45,6 +45,7 @@ jobs:
       - name: Build Release APK
         working-directory: apps/mobile/android
         env:
+          NODE_ENV: production
           EXPO_PUBLIC_API_URL: ${{ inputs.api_url || 'https://wedding.bot-keep.xyz' }}
         run: ./gradlew assembleRelease --no-daemon
 
