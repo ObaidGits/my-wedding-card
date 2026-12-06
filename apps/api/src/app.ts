@@ -1,6 +1,9 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
+import { serveStatic } from '@hono/node-server/serve-static';
+import fs from 'fs';
+import path from 'path';
 import { healthRouter } from './routes/health';
 import { invitationsRouter } from './routes/invitations';
 import { adminRouter } from './routes/admin';
@@ -75,21 +78,62 @@ export function createApp() {
     });
   });
 
-  // Root Welcome
-  app.get('/', (c) => {
-    return c.json({
-      name: 'Obaidullah & Hafsha Wedding Invitation API',
-      status: 'active',
-      endpoints: {
-        health: '/health',
-        publicInvitation: '/api/invitations/:token',
-        devicePairing: '/api/auth/pair',
-        mobileInvitations: '/api/mobile/invitations',
-        adminInvitations: '/api/admin/invitations',
-        adminStats: '/api/admin/stats',
-      },
-    });
+  // Ensure unknown /api/* paths return 404 JSON rather than SPA HTML
+  app.all('/api/*', (c) => {
+    return c.json(
+      { success: false, error: { code: 'NOT_FOUND', message: 'API endpoint not found' } },
+      404,
+    );
   });
+
+  // Serve built Guest Web & Admin Web in production / standalone deployments
+  const repoRoot = path.resolve(__dirname, '../../..');
+  const guestDistDir = path.join(repoRoot, 'apps/guest-web/dist');
+  const adminDistDir = path.join(repoRoot, 'apps/admin-web/dist');
+  const hasBuiltWebApps =
+    process.env.NODE_ENV !== 'test' &&
+    fs.existsSync(path.join(guestDistDir, 'index.html')) &&
+    fs.existsSync(path.join(adminDistDir, 'index.html'));
+
+  if (hasBuiltWebApps) {
+    const guestDistRel = path.relative(process.cwd(), guestDistDir) || '.';
+    const adminDistRel = path.relative(process.cwd(), adminDistDir) || '.';
+
+    app.get('/admin', (c) => c.redirect('/admin/', 302));
+    app.use(
+      '/admin/*',
+      serveStatic({
+        root: adminDistRel,
+        rewriteRequestPath: (p) => p.replace(/^\/admin/, '') || '/',
+      }),
+    );
+    app.get('/admin/*', (c) => {
+      const html = fs.readFileSync(path.join(adminDistDir, 'index.html'), 'utf-8');
+      return c.html(html);
+    });
+
+    app.use('/*', serveStatic({ root: guestDistRel }));
+    app.get('/*', (c) => {
+      const html = fs.readFileSync(path.join(guestDistDir, 'index.html'), 'utf-8');
+      return c.html(html);
+    });
+  } else {
+    // Root Welcome (API-only / test mode)
+    app.get('/', (c) => {
+      return c.json({
+        name: 'Obaidullah & Hafsha Wedding Invitation API',
+        status: 'active',
+        endpoints: {
+          health: '/health',
+          publicInvitation: '/api/invitations/:token',
+          devicePairing: '/api/auth/pair',
+          mobileInvitations: '/api/mobile/invitations',
+          adminInvitations: '/api/admin/invitations',
+          adminStats: '/api/admin/stats',
+        },
+      });
+    });
+  }
 
   return app;
 }
