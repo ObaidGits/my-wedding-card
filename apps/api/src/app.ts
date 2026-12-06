@@ -99,6 +99,19 @@ export function createApp() {
     const guestDistRel = path.relative(process.cwd(), guestDistDir) || '.';
     const adminDistRel = path.relative(process.cwd(), adminDistDir) || '.';
 
+    app.use('/assets/*', async (c, next) => {
+      await next();
+      if (c.res.status === 200) {
+        c.header('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+      }
+    });
+    app.use('/fonts/*', async (c, next) => {
+      await next();
+      if (c.res.status === 200) {
+        c.header('Cache-Control', 'public, max-age=2592000');
+      }
+    });
+
     app.get('/admin', (c) => c.redirect('/admin/', 302));
     app.use(
       '/admin/*',
@@ -108,12 +121,14 @@ export function createApp() {
       }),
     );
     app.get('/admin/*', (c) => {
+      c.header('Cache-Control', 'no-cache');
       const html = fs.readFileSync(path.join(adminDistDir, 'index.html'), 'utf-8');
       return c.html(html);
     });
 
     app.use('/*', serveStatic({ root: guestDistRel }));
     app.get('/*', (c) => {
+      c.header('Cache-Control', 'no-cache');
       const html = fs.readFileSync(path.join(guestDistDir, 'index.html'), 'utf-8');
       return c.html(html);
     });

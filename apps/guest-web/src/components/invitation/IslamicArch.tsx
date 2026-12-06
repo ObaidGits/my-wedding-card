@@ -47,7 +47,7 @@ export const IslamicArch: React.FC<IslamicArchProps> = ({ className = '', isMobi
       {/* Scalable Vector Moorish Multi-Foil Arch Portal */}
       <svg
         viewBox={isMobile ? '0 0 576 1024' : '0 0 1440 900'}
-        preserveAspectRatio="xMidYMid slice"
+        preserveAspectRatio="xMidYMin slice"
         style={{
           width: '100%',
           height: '100%',
@@ -159,14 +159,14 @@ export const IslamicArch: React.FC<IslamicArchProps> = ({ className = '', isMobi
           /* ======================================================== */
           <g id="desktopMoorishPortal" filter="url(#archDepthShadow)">
             {/* Side Architectural Pillars & Recessed Jaali */}
-            <rect x="0" y="0" width="130" height="900" fill="url(#pillarShadeL)" />
-            <rect x="0" y="0" width="130" height="900" fill="url(#jaaliLattice)" />
-            <rect x="1310" y="0" width="130" height="900" fill="url(#pillarShadeR)" />
-            <rect x="1310" y="0" width="130" height="900" fill="url(#jaaliLattice)" />
+            <rect x="0" y="0" width="115" height="900" fill="url(#pillarShadeL)" />
+            <rect x="0" y="0" width="115" height="900" fill="url(#jaaliLattice)" />
+            <rect x="1325" y="0" width="115" height="900" fill="url(#pillarShadeR)" />
+            <rect x="1325" y="0" width="115" height="900" fill="url(#jaaliLattice)" />
 
             {/* Stepped Stone Outer Archway Molding */}
             <path
-              d="M 125 900 L 125 260 C 125 125, 360 65, 720 18 C 1080 65, 1315 125, 1315 260 L 1315 900"
+              d="M 110 900 L 110 260 C 110 120, 355 58, 720 12 C 1085 58, 1330 120, 1330 260 L 1330 900"
               fill="none"
               stroke="#041B13"
               strokeWidth="22"
@@ -174,7 +174,7 @@ export const IslamicArch: React.FC<IslamicArchProps> = ({ className = '', isMobi
 
             {/* Outer Gilded Antique Gold Chamfer */}
             <path
-              d="M 132 900 L 132 260 C 132 132, 365 72, 720 25 C 1075 72, 1308 132, 1308 260 L 1308 900"
+              d="M 117 900 L 117 260 C 117 126, 360 64, 720 18 C 1080 64, 1323 126, 1323 260 L 1323 900"
               fill="none"
               stroke="url(#archGoldDeep)"
               strokeWidth="4"
@@ -183,7 +183,7 @@ export const IslamicArch: React.FC<IslamicArchProps> = ({ className = '', isMobi
 
             {/* Inner Gilded Antique Gold Hairline */}
             <path
-              d="M 144 900 L 144 265 C 144 145, 375 84, 720 37 C 1065 84, 1296 145, 1296 265 L 1296 900"
+              d="M 129 900 L 129 265 C 129 138, 370 76, 720 29 C 1070 76, 1311 138, 1311 265 L 1311 900"
               fill="none"
               stroke="url(#archGoldAntique)"
               strokeWidth="1.8"
@@ -192,7 +192,7 @@ export const IslamicArch: React.FC<IslamicArchProps> = ({ className = '', isMobi
 
             {/* Moorish Multi-Foil Scallop Cusps Framing the Upper Crown */}
             <path
-              d="M 230 240 C 310 180, 420 135, 530 100 C 625 70, 680 48, 720 42 C 760 48, 815 70, 910 100 C 1020 135, 1130 180, 1210 240"
+              d="M 225 236 C 308 175, 420 128, 530 94 C 625 65, 680 44, 720 38 C 760 44, 815 65, 910 94 C 1020 128, 1132 175, 1215 236"
               fill="none"
               stroke="url(#archGoldAntique)"
               strokeWidth="1.4"

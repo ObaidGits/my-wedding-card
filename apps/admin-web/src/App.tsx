@@ -79,7 +79,7 @@ export function App() {
   const coupleTitle = settings.couple.coupleDisplayName || 'Hafsha & Zeeshan';
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1.5rem' }}>
+    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: 'clamp(1rem, 3vw, 2rem) clamp(0.85rem, 3vw, 1.5rem)' }}>
       {/* Top Header */}
       <div
         style={{

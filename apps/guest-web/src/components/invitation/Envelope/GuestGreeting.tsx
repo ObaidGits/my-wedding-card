@@ -57,12 +57,12 @@ export const GuestGreeting: React.FC<GuestGreetingProps> = ({
           justifyContent: 'center',
           gap: '6px',
           fontFamily: "var(--font-display, 'Cinzel', serif)",
-          fontSize: 'clamp(0.48rem, 1.65cqi, 0.62rem)',
+          fontSize: 'clamp(0.54rem, 1.8cqi, 0.72rem)',
           letterSpacing: 'clamp(1.2px, 0.4cqi, 2.6px)',
           color: '#C6A15B',
           textTransform: 'uppercase',
           fontWeight: 600,
-          marginBottom: '1px',
+          marginBottom: '2px',
         }}
       >
         <span>&mdash;</span>
@@ -74,7 +74,7 @@ export const GuestGreeting: React.FC<GuestGreetingProps> = ({
       <div
         style={{
           fontFamily: "var(--font-serif, 'Playfair Display', serif)",
-          fontSize: 'clamp(0.88rem, 3.6cqi, 1.35rem)',
+          fontSize: 'clamp(0.98rem, 3.9cqi, 1.55rem)',
           fontWeight: 700,
           color: '#FFF2C6',
           letterSpacing: '0.4px',

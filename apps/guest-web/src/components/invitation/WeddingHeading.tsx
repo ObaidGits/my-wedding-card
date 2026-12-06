@@ -45,19 +45,20 @@ export const WeddingHeading: React.FC<WeddingHeadingProps> = ({
       {/* ======================================================== */}
       <div
         style={{
-          width: compact ? 'clamp(115px, 22vw, 175px)' : 'clamp(140px, 26vw, 210px)',
-          height: compact ? 'clamp(26px, 3.8dvh, 38px)' : 'clamp(32px, 5dvh, 48px)',
+          width: compact ? 'clamp(110px, 18vw, 175px)' : 'clamp(145px, 22vw, 220px)',
+          height: compact ? 'clamp(24px, 3.6dvh, 36px)' : 'clamp(34px, 5dvh, 52px)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          marginBottom: compact ? '2px' : 'clamp(2px, 0.5dvh, 4px)',
+          marginBottom: compact ? '2px' : 'clamp(2px, 0.5dvh, 5px)',
           filter: 'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(212, 175, 55, 0.45))',
         }}
         aria-label="Bismillah ar-Rahman ar-Rahim"
       >
         <img
-          src="/assets/decorations/bismillah_gold.png"
+          src="/assets/decorations/bismillah_gold.webp"
           alt="Bismillah ar-Rahman ar-Rahim"
+          decoding="async"
           style={{
             width: '100%',
             height: '100%',
@@ -112,12 +113,12 @@ export const WeddingHeading: React.FC<WeddingHeadingProps> = ({
       <div
         style={{
           fontFamily: "var(--font-display, 'Cinzel', serif)",
-          fontSize: compact ? 'clamp(0.52rem, 1.3vw, 0.64rem)' : 'clamp(0.56rem, 1.5vw, 0.70rem)',
-          letterSpacing: 'clamp(1.6px, 0.45vw, 2.8px)',
+          fontSize: compact ? 'clamp(0.54rem, 1.1vw, 0.68rem)' : 'clamp(0.62rem, 1.3vw, 0.82rem)',
+          letterSpacing: 'clamp(1.6px, 0.45vw, 3px)',
           color: '#C6A15B',
           textTransform: 'uppercase',
           fontWeight: 700,
-          margin: compact ? '0 0 1px' : '0 0 clamp(1px, 0.4dvh, 3px)',
+          margin: compact ? '0 0 1px' : '0 0 clamp(2px, 0.5dvh, 4px)',
           textShadow: '0 1px 4px rgba(0, 0, 0, 0.9)',
         }}
       >
@@ -132,8 +133,8 @@ export const WeddingHeading: React.FC<WeddingHeadingProps> = ({
         style={{
           fontFamily: "'Great Vibes', cursive",
           fontSize: compact
-            ? 'clamp(1.35rem, min(4.2vw, 3.6dvh), 2.15rem)'
-            : 'clamp(1.65rem, min(5.2vw, 4.8dvh), 2.75rem)',
+            ? 'clamp(1.35rem, min(4vw, 3.6dvh), 2.25rem)'
+            : 'clamp(1.75rem, min(5.4vw, 5.2dvh), 3.1rem)',
           fontWeight: 400,
           lineHeight: 1.12,
           margin: 0,

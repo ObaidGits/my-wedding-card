@@ -46,8 +46,10 @@ export const EnvelopeFlap: React.FC<EnvelopeFlapProps> = ({ isOpen, className = 
         }}
       >
         <img
-          src="/assets/decorations/envelope_flap_embossed_clean.png"
+          src="/assets/decorations/envelope_flap_embossed_clean.webp"
           alt=""
+          fetchPriority="high"
+          decoding="async"
           style={{
             width: '100%',
             height: '100%',

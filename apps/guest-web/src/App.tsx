@@ -257,108 +257,113 @@ export function App() {
       ? effectiveInvitation.coupleNames
       : 'Obaidullah & Hafsha';
 
-  if (effectiveInvitation && !loading && !error) {
-    return (
-      <div
-        style={{
-          width: '100%',
-          height: '100dvh',
-          backgroundColor: '#03140D',
-          overflow: 'hidden',
-          position: 'relative',
-        }}
-      >
-        <RoyalPreloader coupleNames={coupleDisplayName} />
-        <RoyalEnvelope
-          invitation={effectiveInvitation}
-          themeId={themeId}
-          onOpenCustomizer={() => setIsCustomizerOpen(true)}
-          onOpen={handleEnvelopeOpenComplete}
-          isOpened={isEnvelopeOpened}
-          onReplay={handleReplay}
-          isCardArriving={isCardArriving}
-        />
-        <CardCustomizerModal
-          isOpen={isCustomizerOpen}
-          onClose={() => setIsCustomizerOpen(false)}
-          guestNameInput={customGuestName}
-          onGuestNameChange={setCustomGuestName}
-          selectedEvents={selectedEvents}
-          onSelectedEventsChange={setSelectedEvents}
-          eventType={customEventType}
-          themeId={themeId}
-          onThemeChange={setThemeId}
-          onDownloadPdf={handleModalDownloadPdf}
-          onDownloadJpg={handleModalDownloadJpg}
-          downloadingPdf={downloadingPdf}
-          downloadingJpg={downloadingJpg}
-        />
-      </div>
-    );
-  }
+  const isReady = Boolean(effectiveInvitation && !loading && !error);
 
   return (
     <div
       style={{
         width: '100%',
-        minHeight: '100dvh',
+        height: '100dvh',
         backgroundColor: '#03140D',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1.5rem',
-        boxSizing: 'border-box',
-        overflowY: 'auto',
+        overflow: isReady ? 'hidden' : 'auto',
+        position: 'relative',
       }}
     >
-      <RoyalPreloader coupleNames={coupleDisplayName} />
+      <RoyalPreloader coupleNames={coupleDisplayName} isDataReady={!loading} />
 
-      {loading ? (
-        <div style={{ textAlign: 'center', color: '#C6A15B' }}>
-          <Loader2
-            size={42}
-            className="animate-spin"
-            style={{ margin: '0 auto 1.2rem', color: '#D4AF37' }}
+      {isReady && effectiveInvitation ? (
+        <>
+          <RoyalEnvelope
+            invitation={effectiveInvitation}
+            themeId={themeId}
+            onOpenCustomizer={() => setIsCustomizerOpen(true)}
+            onOpen={handleEnvelopeOpenComplete}
+            isOpened={isEnvelopeOpened}
+            onReplay={handleReplay}
+            isCardArriving={isCardArriving}
           />
-          <p
-            style={{
-              fontFamily: "var(--font-display, 'Cinzel', serif)",
-              fontSize: '1rem',
-              letterSpacing: '1.5px',
-              color: '#F8F2E7',
-            }}
-          >
-            Preparing your royal invitation...
-          </p>
+          <CardCustomizerModal
+            isOpen={isCustomizerOpen}
+            onClose={() => setIsCustomizerOpen(false)}
+            guestNameInput={customGuestName}
+            onGuestNameChange={setCustomGuestName}
+            selectedEvents={selectedEvents}
+            onSelectedEventsChange={setSelectedEvents}
+            eventType={customEventType}
+            themeId={themeId}
+            onThemeChange={setThemeId}
+            onDownloadPdf={handleModalDownloadPdf}
+            onDownloadJpg={handleModalDownloadJpg}
+            downloadingPdf={downloadingPdf}
+            downloadingJpg={downloadingJpg}
+          />
+        </>
+      ) : loading ? (
+        <div
+          style={{
+            minHeight: '100dvh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1.5rem',
+          }}
+        >
+          <div style={{ textAlign: 'center', color: '#C6A15B' }}>
+            <Loader2
+              size={38}
+              className="animate-spin"
+              style={{ margin: '0 auto 1rem', color: '#D4AF37' }}
+            />
+            <p
+              style={{
+                fontFamily: "var(--font-display, 'Cinzel', serif)",
+                fontSize: '0.95rem',
+                letterSpacing: '1.5px',
+                color: '#F8F2E7',
+              }}
+            >
+              Preparing your royal invitation...
+            </p>
+          </div>
         </div>
       ) : error ? (
         <div
           style={{
-            maxWidth: '440px',
-            padding: '2.5rem 2rem',
-            backgroundColor: '#FFFDF9',
-            borderRadius: '16px',
-            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
-            textAlign: 'center',
-            border: '1.5px solid rgba(198, 161, 91, 0.5)',
+            minHeight: '100dvh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1.5rem',
           }}
         >
-          <AlertCircle size={44} color="#7A1C28" style={{ margin: '0 auto 1rem' }} />
-          <h3
+          <div
             style={{
-              fontFamily: "var(--font-serif, 'Playfair Display', serif)",
-              color: '#7A1C28',
-              marginBottom: '0.6rem',
-              fontSize: '1.35rem',
-              fontWeight: 700,
+              maxWidth: '440px',
+              padding: '2.5rem 2rem',
+              backgroundColor: '#FFFDF9',
+              borderRadius: '16px',
+              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
+              textAlign: 'center',
+              border: '1.5px solid rgba(198, 161, 91, 0.5)',
             }}
           >
-            Invitation Not Found
-          </h3>
-          <p style={{ color: '#493426', fontSize: '0.92rem', lineHeight: 1.6 }}>
-            The personalized invitation link you followed may be invalid or has expired. Please verify
-            the link provided by the host.
-          </p>
+            <AlertCircle size={44} color="#7A1C28" style={{ margin: '0 auto 1rem' }} />
+            <h3
+              style={{
+                fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                color: '#7A1C28',
+                marginBottom: '0.6rem',
+                fontSize: '1.35rem',
+                fontWeight: 700,
+              }}
+            >
+              Invitation Not Found
+            </h3>
+            <p style={{ color: '#493426', fontSize: '0.92rem', lineHeight: 1.6 }}>
+              The personalized invitation link you followed may be invalid or has expired. Please
+              verify the link provided by the host.
+            </p>
+          </div>
         </div>
       ) : null}
     </div>

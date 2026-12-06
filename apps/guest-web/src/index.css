@@ -82,25 +82,25 @@
   --font-display: 'Cinzel', 'Playfair Display', serif;
   --font-sans: 'Noto Sans', system-ui, -apple-system, sans-serif;
 
-  /* Fluid Card & Envelope Geometry Tokens (True luxury portrait proportions, zero unwanted scroll on large screens) */
-  --card-height: min(605px, max(505px, calc(100dvh - 195px)));
-  --card-width: min(88vw, calc(var(--card-height) / 1.45));
-  --card-3d-height: min(565px, max(440px, calc(100dvh - 235px)));
-  --card-3d-width: min(88vw, calc(var(--card-3d-height) / 1.48));
+  /* Fluid Card & Envelope Geometry Tokens (Scales seamlessly from 1024x640 laptops to 4K monitors & mobile with zero scroll) */
+  --card-height: clamp(380px, calc(100dvh - 196px), 760px);
+  --card-width: min(86vw, calc(var(--card-height) / 1.38));
+  --card-3d-height: clamp(360px, calc(100dvh - 216px), 710px);
+  --card-3d-width: min(86vw, calc(var(--card-3d-height) / 1.40));
 
   /* Horizontal Royal Wedding Envelope Geometry Tokens */
-  --envelope-width: min(90vw, 640px);
-  --envelope-height: min(calc(100dvh - 180px), 410px);
+  --envelope-width: min(88vw, 720px);
+  --envelope-height: min(calc(100dvh - 165px), 465px);
 }
 
 @media (max-width: 768px) {
   :root {
-    --card-width: min(92vw, 390px);
-    --card-height: min(615px, max(485px, calc(100dvh - 165px)), calc(var(--card-width) * 1.66));
+    --card-width: min(92vw, 420px);
+    --card-height: min(650px, max(440px, calc(100dvh - 155px)), calc(var(--card-width) * 1.62));
     --card-3d-width: var(--card-width);
-    --card-3d-height: min(525px, max(395px, calc(100dvh - 255px)), calc(var(--card-width) * 1.56));
-    --envelope-width: min(92vw, 420px);
-    --envelope-height: min(calc(100dvh - 165px), 340px);
+    --card-3d-height: min(560px, max(380px, calc(100dvh - 225px)), calc(var(--card-width) * 1.54));
+    --envelope-width: min(92vw, 440px);
+    --envelope-height: min(calc(100dvh - 160px), 340px);
   }
 }
 

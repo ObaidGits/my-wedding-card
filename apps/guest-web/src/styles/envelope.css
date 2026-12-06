@@ -4,7 +4,7 @@
 
 .envelope-master-wrapper {
   position: relative;
-  width: min(85vw, 600px, calc(min(44dvh, 365px) * 1.55));
+  width: min(84vw, 720px, calc(min(53dvh, 465px) * 1.55));
   aspect-ratio: 1.55 / 1;
   min-height: 205px;
   container-type: size;
@@ -18,9 +18,9 @@
   z-index: 20;
 }
 
-@media (max-width: 640px), (max-height: 500px) {
+@media (max-width: 640px), (max-height: 520px) {
   .envelope-master-wrapper {
-    width: min(92vw, 410px, calc(min(48dvh, 305px) * 1.42));
+    width: min(92vw, 430px, calc(min(48dvh, 320px) * 1.42));
     aspect-ratio: 1.42 / 1;
     min-height: 185px;
   }
@@ -48,7 +48,7 @@
   width: 100%;
   height: 100%;
   background-color: #061e15;
-  background-image: url('/assets/decorations/envelope_leatherette_texture.png');
+  background-image: url('/assets/decorations/envelope_leatherette_texture.webp');
   background-repeat: repeat;
   background-size: 180px 180px;
   border-radius: 12px;
@@ -236,14 +236,14 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin: clamp(10px, 2vh, 16px) auto 0;
-  padding: clamp(7px, 1.4vh, 10px) clamp(20px, 5vw, 32px);
+  margin: clamp(10px, 2dvh, 18px) auto 0;
+  padding: clamp(9px, 1.4dvh, 13px) clamp(24px, 3.2vw, 38px);
   background: linear-gradient(180deg, #FDF4DE 0%, #E7C77E 45%, #CFA54D 100%);
   border: 1.5px solid #FFF5D8;
   border-radius: 9999px;
   color: #34220A;
   font-family: var(--font-serif, 'Playfair Display', serif);
-  font-size: clamp(0.78rem, 2vw, 0.92rem);
+  font-size: clamp(0.84rem, 1.15vw + 0.35rem, 1.05rem);
   font-weight: 700;
   letter-spacing: 0.6px;
   cursor: pointer;

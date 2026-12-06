@@ -57,14 +57,15 @@ export const TableSetting: React.FC<TableSettingProps> = ({
 
       {/* High-Resolution Moroccan Fanoos Lantern */}
       <img
-        src="/assets/decorations/table_fanoos_silk_clean.png"
+        src="/assets/decorations/table_fanoos_silk_clean.webp"
         alt=""
+        decoding="async"
         style={{
           width: '100%',
           height: 'auto',
           display: 'block',
           filter:
-            'drop-shadow(0 14px 26px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 16px rgba(255, 200, 80, 0.3))',
+            'drop-shadow(0 12px 20px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 12px rgba(255, 200, 80, 0.25))',
           pointerEvents: 'none',
         }}
       />

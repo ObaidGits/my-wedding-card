@@ -4,57 +4,154 @@ interface RoyalPreloaderProps {
   onLoaded?: () => void;
   coupleNames?: string;
   minDurationMs?: number;
+  isDataReady?: boolean;
+}
+
+const CRITICAL_STAGE_ASSETS = [
+  '/assets/decorations/envelope_body_floral_clean.webp',
+  '/assets/decorations/envelope_flap_embossed_clean.webp',
+  '/assets/decorations/wax_seal_clean.webp',
+  '/assets/decorations/ribbon_tails_clean.webp',
+  '/assets/decorations/bismillah_gold.webp',
+  '/assets/decorations/lantern_hanging_clean.webp',
+  '/assets/decorations/table_fanoos_silk_clean.webp',
+  '/assets/decorations/floral_top_left_clean.webp',
+  '/assets/decorations/floral_bottom_right_clean.webp',
+  '/assets/decorations/envelope_leatherette_texture.webp',
+];
+
+function preloadImageAndDecode(src: string): Promise<void> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(done, done);
+      } else {
+        done();
+      }
+    };
+    img.onerror = done;
+    img.src = src;
+    if (img.complete) {
+      if (typeof img.decode === 'function') {
+        img.decode().then(done, done);
+      } else {
+        done();
+      }
+    }
+  });
 }
 
 /**
  * Living Calligraphy Monogram Preloader
  *
- * Replaces technical 0-100% numbers with a bespoke royal penmanship ceremony:
- * - Hand-inscribed calligraphy: "H", heart ligature "❦", and "Z" draw themselves in 24K gold
- * - Luminous molten gold quill nib (glowing beacon) physically traces the letters
- * - Ghost silhouette outline keeps structural balance from frame zero
- * - Expanding golden flourish rule replaces technical progress bars
- * - Seamless fade-and-expand dissolution directly into the Royal Sealed Envelope
+ * Coordinates both calligraphic animation timing AND real network/decode readiness of
+ * all envelope/stage assets + fonts before dissolving, preventing half-rendered frames.
  */
 export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
   onLoaded,
   coupleNames = 'Obaidullah & Hafsha',
-  minDurationMs = 1800,
+  minDurationMs = 1200,
+  isDataReady = true,
 }) => {
   const [progress, setProgress] = useState(0);
+  const [assetsReady, setAssetsReady] = useState(false);
+  const [assetProgress, setAssetProgress] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
   const [isFading, setIsFading] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
 
+  // Preload and decode all stage artwork + fonts in parallel
+  useEffect(() => {
+    let cancelled = false;
+    const totalSteps = CRITICAL_STAGE_ASSETS.length + 1;
+    let loadedSteps = 0;
+
+    const bump = () => {
+      loadedSteps += 1;
+      if (!cancelled) {
+        setAssetProgress(Math.round((loadedSteps / totalSteps) * 100));
+      }
+    };
+
+    const assetPromises = CRITICAL_STAGE_ASSETS.map((src) =>
+      preloadImageAndDecode(src).then(bump),
+    );
+    const fontPromise = (
+      typeof document !== 'undefined' && document.fonts?.ready
+        ? document.fonts.ready.catch(() => undefined)
+        : Promise.resolve()
+    ).then(bump);
+
+    const safetyTimeout = setTimeout(() => {
+      if (!cancelled) {
+        setAssetProgress(100);
+        setAssetsReady(true);
+      }
+    }, 6500);
+
+    Promise.all([...assetPromises, fontPromise]).then(() => {
+      clearTimeout(safetyTimeout);
+      if (!cancelled) {
+        setAssetProgress(100);
+        setAssetsReady(true);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      clearTimeout(safetyTimeout);
+    };
+  }, []);
+
   useEffect(() => {
     const hasSeen = sessionStorage.getItem('wedding_preloaded');
-    // First-time visitors experience the full 1.8s calligraphic inscription; subsequent visits fast-track to 600ms
-    const targetDuration = hasSeen ? 600 : minDurationMs;
-
+    const targetDuration = hasSeen ? 450 : minDurationMs;
     const startTime = performance.now();
+    let finishStarted = false;
+    let fadeTimer: ReturnType<typeof setTimeout> | undefined;
+    let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
     const interval = setInterval(() => {
       const elapsed = performance.now() - startTime;
-      const pct = Math.min(100, Math.round((elapsed / targetDuration) * 100));
-      setProgress(pct);
+      const timePct = Math.min(100, Math.round((elapsed / targetDuration) * 100));
+      const allReady = assetsReady && isDataReady;
+      const gatedPct = allReady
+        ? timePct
+        : Math.min(94, Math.min(timePct, Math.max(20, assetProgress)));
 
-      if (pct >= 100) {
+      setProgress((prev) => Math.max(prev, gatedPct));
+
+      if ((allReady && timePct >= 100 || elapsed >= 7000) && !finishStarted) {
+        finishStarted = true;
+        setProgress(100);
         clearInterval(interval);
         setIsComplete(true);
         sessionStorage.setItem('wedding_preloaded', 'true');
 
-        // Completion hold for 340ms to admire completed royal ligature, then graceful dissolve
-        setTimeout(() => {
+        fadeTimer = setTimeout(() => {
           setIsFading(true);
-          setTimeout(() => {
+          hideTimer = setTimeout(() => {
             setIsVisible(false);
             if (onLoaded) onLoaded();
-          }, 500);
-        }, 340);
+          }, 420);
+        }, 220);
       }
     }, 25);
 
-    return () => clearInterval(interval);
-  }, [minDurationMs, onLoaded]);
+    return () => {
+      clearInterval(interval);
+      if (fadeTimer) clearTimeout(fadeTimer);
+      if (hideTimer) clearTimeout(hideTimer);
+    };
+  }, [minDurationMs, onLoaded, assetsReady, assetProgress, isDataReady]);
 
   if (!isVisible) return null;
 

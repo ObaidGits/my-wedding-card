@@ -105,6 +105,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [downloadingJpg, setDownloadingJpg] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const [downloadCount, setDownloadCount] = useState(invitation.downloadCount);
 
   const content = resolveInvitationContent(invitation);
@@ -117,33 +118,39 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
   const handleDownloadPdf = async () => {
     try {
       setDownloadingPdf(true);
+      setDownloadError(null);
       await downloadCardAsPdf(invitation, themeId);
       if (invitation.token && invitation.token !== 'PUBLIC-INVITE') {
         await recordDownload(invitation.token).catch(() => null);
       }
       setDownloadCount((prev) => prev + 1);
-      setDownloadSuccess('3-page PDF keepsake downloaded!');
-      setTimeout(() => setDownloadSuccess(null), 4000);
+      setDownloadSuccess('PDF saved! Check your Downloads folder.');
+      setTimeout(() => setDownloadSuccess(null), 5000);
     } catch (err) {
       console.error('PDF Download error:', err);
+      setDownloadError('Could not save PDF right now. Please try again.');
+      setTimeout(() => setDownloadError(null), 5000);
     } finally {
       setDownloadingPdf(false);
     }
   };
 
-  // Handle JPG Download (Full 3-Card Suite Image)
+  // Handle Image Download (Full 3-Card Suite Image)
   const handleDownloadJpg = async () => {
     try {
       setDownloadingJpg(true);
+      setDownloadError(null);
       await downloadCardAsJpg(invitation, themeId);
       if (invitation.token && invitation.token !== 'PUBLIC-INVITE') {
         await recordDownload(invitation.token).catch(() => null);
       }
       setDownloadCount((prev) => prev + 1);
-      setDownloadSuccess('Full suite JPG saved!');
-      setTimeout(() => setDownloadSuccess(null), 4000);
+      setDownloadSuccess('Image saved! Check your Downloads / Gallery.');
+      setTimeout(() => setDownloadSuccess(null), 5000);
     } catch (err) {
-      console.error('JPG Download error:', err);
+      console.error('Image Download error:', err);
+      setDownloadError('Could not save image right now. Please try again.');
+      setTimeout(() => setDownloadError(null), 5000);
     } finally {
       setDownloadingJpg(false);
     }
@@ -1393,7 +1400,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           }}
                         >
                           <FileText size={11} />
-                          {downloadingPdf ? 'Generating...' : 'Download PDF'}
+                          {downloadingPdf ? 'Preparing PDF...' : 'Download PDF'}
                         </button>
 
                         <button
@@ -1417,7 +1424,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           }}
                         >
                           <ImageIcon size={11} color={theme.goldDeep} />
-                          {downloadingJpg ? 'Saving...' : 'Save JPG'}
+                          {downloadingJpg ? 'Saving Image...' : 'Save as Image'}
                         </button>
 
                         {(isBaraat
@@ -1456,6 +1463,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
 
                       {downloadSuccess && (
                         <div
+                          role="status"
                           style={{
                             marginTop: '3px',
                             color: '#19392B',
@@ -1468,6 +1476,20 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           }}
                         >
                           <Check size={12} /> {downloadSuccess}
+                        </div>
+                      )}
+
+                      {downloadError && (
+                        <div
+                          role="alert"
+                          style={{
+                            marginTop: '3px',
+                            color: '#7A1C28',
+                            fontSize: '0.68rem',
+                            fontWeight: 600,
+                          }}
+                        >
+                          {downloadError}
                         </div>
                       )}
 

@@ -13,10 +13,10 @@ interface HangingLanternProps {
  */
 export const HangingLantern: React.FC<HangingLanternProps> = ({ side, isMobile = false }) => {
   const isLeft = side === 'left';
-  const width = isMobile ? 'clamp(24px, 6.8vw, 40px)' : 'clamp(56px, 5vw, 78px)';
+  const width = isMobile ? 'clamp(24px, 6.8vw, 40px)' : 'clamp(50px, 4.6vw, 72px)';
   const horizontalOffset = isMobile
     ? 'clamp(4px, 1.5vw, 16px)'
-    : 'clamp(65px, 8vw, 130px)';
+    : 'clamp(90px, 12vw, 175px)';
 
   return (
     <div
@@ -55,14 +55,15 @@ export const HangingLantern: React.FC<HangingLanternProps> = ({ side, isMobile =
 
       {/* Antique Brass Hanging Lantern with Chain & Flame */}
       <img
-        src="/assets/decorations/lantern_hanging_clean.png"
+        src="/assets/decorations/lantern_hanging_clean.webp"
         alt=""
+        decoding="async"
         style={{
           width: '100%',
           height: 'auto',
           display: 'block',
           filter:
-            'drop-shadow(0 18px 32px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 20px rgba(255, 205, 90, 0.45))',
+            'drop-shadow(0 14px 24px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 14px rgba(255, 205, 90, 0.35))',
           pointerEvents: 'none',
           transform: isLeft ? 'none' : 'scaleX(-1)',
         }}

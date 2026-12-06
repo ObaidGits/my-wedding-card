@@ -53,15 +53,17 @@ export const WaxSeal: React.FC<WaxSealProps> = ({
     >
       {/* 1. High-Resolution Molten Wax & Laurel Wreath Base Artwork */}
       <img
-        src="/assets/decorations/wax_seal_clean.png"
+        src="/assets/decorations/wax_seal_clean.webp"
         alt=""
+        fetchPriority="high"
+        decoding="async"
         style={{
           width: '100%',
           height: '100%',
           objectFit: 'contain',
           display: 'block',
           filter:
-            'drop-shadow(0 12px 24px rgba(0, 0, 0, 0.95)) drop-shadow(0 2px 10px rgba(120, 18, 30, 0.8))',
+            'drop-shadow(0 10px 18px rgba(0, 0, 0, 0.85)) drop-shadow(0 2px 8px rgba(120, 18, 30, 0.65))',
           pointerEvents: 'none',
         }}
       />

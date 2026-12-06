@@ -21,15 +21,13 @@
   }
 }
 
-/* Warm candle flicker / incandescent glow inside lanterns */
+/* Warm candle flicker / incandescent glow inside lanterns (compositor-only, 0 filter repaint) */
 @keyframes lanternGlowPulse {
   0%, 100% {
-    opacity: 0.88;
-    filter: drop-shadow(0 0 16px rgba(255, 185, 80, 0.65)) drop-shadow(0 0 35px rgba(230, 145, 45, 0.35));
+    opacity: 0.72;
   }
   50% {
     opacity: 1;
-    filter: drop-shadow(0 0 24px rgba(255, 205, 105, 0.85)) drop-shadow(0 0 45px rgba(240, 160, 50, 0.5));
   }
 }
 
@@ -144,26 +142,22 @@
   }
 }
 
-/* Full Invitation Card Arriving from Sky to Center */
+/* Full Invitation Card Arriving from Sky to Center (compositor-only, smooth 60fps) */
 @keyframes cardFlyDownFromSky {
   0% {
-    transform: translateY(-110vh) scale(0.92);
+    transform: translateY(-95vh) scale(0.94);
     opacity: 0;
-    filter: blur(8px);
   }
-  40% {
-    opacity: 0.9;
-    filter: blur(2px);
+  45% {
+    opacity: 0.95;
   }
   75% {
-    transform: translateY(8px) scale(1.01);
+    transform: translateY(8px) scale(1.008);
     opacity: 1;
-    filter: blur(0px);
   }
   100% {
     transform: translateY(0px) scale(1);
     opacity: 1;
-    filter: blur(0px);
   }
 }
 

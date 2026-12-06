@@ -21,7 +21,7 @@ export const EnvelopeBack: React.FC<EnvelopeBackProps> = ({ className = '' }) =>
         position: 'absolute',
         inset: 0,
         backgroundColor: '#061e15',
-        backgroundImage: 'url(/assets/decorations/envelope_leatherette_texture.png)',
+        backgroundImage: 'url(/assets/decorations/envelope_leatherette_texture.webp)',
         backgroundRepeat: 'repeat',
         backgroundSize: '180px 180px',
         borderRadius: '12px',
@@ -35,8 +35,9 @@ export const EnvelopeBack: React.FC<EnvelopeBackProps> = ({ className = '' }) =>
     >
       {/* Cohesive Matching Emerald Botanical Leatherette Interior Lining (Zero geometric check boxes) */}
       <img
-        src="/assets/decorations/envelope_body_floral_clean.png"
+        src="/assets/decorations/envelope_body_floral_clean.webp"
         alt=""
+        decoding="async"
         style={{
           position: 'absolute',
           inset: 0,

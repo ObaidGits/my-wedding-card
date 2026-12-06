@@ -41,14 +41,15 @@ export const GoldRibbon: React.FC<GoldRibbonProps> = ({ isParted = false, classN
       {/* 2. Refined, Delicate Silk Satin Swallowtail Tails branching neatly beneath the seal */}
       <div className="envelope-ribbon-tails-container">
         <img
-          src="/assets/decorations/ribbon_tails_clean.png"
+          src="/assets/decorations/ribbon_tails_clean.webp"
           alt=""
+          decoding="async"
           style={{
             width: '100%',
             height: 'auto',
             display: 'block',
             filter:
-              'drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6))',
+              'drop-shadow(0 6px 12px rgba(0, 0, 0, 0.8)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55))',
             pointerEvents: 'none',
           }}
         />

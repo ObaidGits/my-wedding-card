@@ -62,8 +62,9 @@ export const EnvelopeBody: React.FC<EnvelopeBodyProps> = ({ className = '' }) =>
     >
       {/* 1. High-Resolution Matching Embossed Emerald Paper Body */}
       <img
-        src="/assets/decorations/envelope_body_embossed_clean.png"
+        src="/assets/decorations/envelope_body_floral_clean.webp"
         alt=""
+        decoding="async"
         style={{
           width: '100%',
           height: '100%',

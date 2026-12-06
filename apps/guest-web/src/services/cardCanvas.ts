@@ -1720,6 +1720,18 @@ export async function buildWeddingSuitePdfBlob(
   return createMultiPagePdfFromJpegs(pages);
 }
 
+function triggerBlobDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
 /**
  * Downloads high-resolution 3-page PDF keepsake card suite.
  */
@@ -1728,19 +1740,15 @@ export async function downloadCardAsPdf(
   themeId: CardThemeId = 'royal-ivory',
 ): Promise<void> {
   const pdfBlob = await buildWeddingSuitePdfBlob(invitation, themeId);
-  const url = URL.createObjectURL(pdfBlob);
-  const a = document.createElement('a');
   const cleanName = (invitation.guestName || 'Honored_Guest').replace(/[^a-zA-Z0-9]/g, '_');
-  a.href = url;
-  a.download = `Wedding_Invitation_${(invitation.eventType || 'both').toUpperCase()}_${cleanName}.pdf`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 15000);
+  triggerBlobDownload(
+    pdfBlob,
+    `Wedding_Invitation_${(invitation.eventType || 'both').toUpperCase()}_${cleanName}.pdf`,
+  );
 }
 
 /**
- * Downloads a crisp full-suite JPG sheet containing all 3 cards stacked cleanly.
+ * Downloads a crisp full-suite image sheet (JPEG) containing all 3 cards stacked cleanly.
  */
 export async function downloadCardAsJpg(
   invitation: InvitationPublicView,
@@ -1764,13 +1772,9 @@ export async function downloadCardAsJpg(
   });
 
   const blob = await canvasToJpegBlob(composite, 0.93);
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
   const cleanName = (invitation.guestName || 'Honored_Guest').replace(/[^a-zA-Z0-9]/g, '_');
-  a.href = url;
-  a.download = `Wedding_Suite_${(invitation.eventType || 'both').toUpperCase()}_${cleanName}.jpg`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 15000);
+  triggerBlobDownload(
+    blob,
+    `Wedding_Invitation_Image_${(invitation.eventType || 'both').toUpperCase()}_${cleanName}.jpg`,
+  );
 }

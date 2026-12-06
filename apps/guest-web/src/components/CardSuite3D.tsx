@@ -1,11 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { createPortal } from 'react-dom';
 import { InvitationPublicView } from '@wedding/contracts';
-import { ThreeCanvasCard } from './ThreeCanvasCard';
 import { InvitationCard } from './InvitationCard';
-import { MapPin, Download, ArrowRight, ArrowLeft, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
+
+const ThreeCanvasCard = lazy(() =>
+  import('./ThreeCanvasCard').then((m) => ({ default: m.ThreeCanvasCard })),
+);
+import { MapPin, Download, Image as ImageIcon, ArrowRight, ArrowLeft, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { recordDownload } from '../services/api';
-import { downloadCardAsPdf } from '../services/cardCanvas';
+import { downloadCardAsPdf, downloadCardAsJpg } from '../services/cardCanvas';
 import { CardThemeId } from '../services/invitationContent';
 
 interface CardSuite3DProps {
@@ -24,7 +27,9 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({
   const [activeCardIndex, setActiveCardIndex] = useState(0);
   const [viewMode, setViewMode] = useState<'3d' | 'classic'>('classic');
   const [webGLFailed, setWebGLFailed] = useState(false);
-  const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const [downloadSuccess, setDownloadSuccess] = useState<string | null>(null);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [downloadingImg, setDownloadingImg] = useState(false);
 
   const handleWebGLFallback = () => {
     setWebGLFailed(true);
@@ -33,14 +38,33 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({
 
   const handleDownloadKeepsake = async () => {
     try {
+      setDownloadingPdf(true);
       await downloadCardAsPdf(invitation, themeId);
       if (invitation.token && invitation.token !== 'PUBLIC-INVITE') {
         await recordDownload(invitation.token).catch(() => null);
       }
-      setDownloadSuccess(true);
-      setTimeout(() => setDownloadSuccess(false), 3000);
+      setDownloadSuccess('PDF saved! Check Downloads');
+      setTimeout(() => setDownloadSuccess(null), 4000);
     } catch (err) {
       console.error('3D PDF Download error:', err);
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
+  const handleDownloadImage = async () => {
+    try {
+      setDownloadingImg(true);
+      await downloadCardAsJpg(invitation, themeId);
+      if (invitation.token && invitation.token !== 'PUBLIC-INVITE') {
+        await recordDownload(invitation.token).catch(() => null);
+      }
+      setDownloadSuccess('Image saved! Check Downloads');
+      setTimeout(() => setDownloadSuccess(null), 4000);
+    } catch (err) {
+      console.error('3D Image Download error:', err);
+    } finally {
+      setDownloadingImg(false);
     }
   };
 
@@ -123,14 +147,34 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           {viewMode === '3d' && !webGLFailed ? (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              {/* Three.js 3D Viewport */}
-              <ThreeCanvasCard
-                invitation={invitation}
-                themeId={themeId}
-                activeCardIndex={activeCardIndex}
-                onCardChange={setActiveCardIndex}
-                onFallback={handleWebGLFallback}
-              />
+              {/* Three.js 3D Viewport (Lazy-loaded only when user switches to 3D Studio) */}
+              <Suspense
+                fallback={
+                  <div
+                    style={{
+                      width: 'var(--card-3d-width)',
+                      height: 'var(--card-3d-height)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#DFC373',
+                      fontFamily: "var(--font-display, 'Cinzel', serif)",
+                      fontSize: '0.88rem',
+                      letterSpacing: '1px',
+                    }}
+                  >
+                    Loading 3D Card Studio...
+                  </div>
+                }
+              >
+                <ThreeCanvasCard
+                  invitation={invitation}
+                  themeId={themeId}
+                  activeCardIndex={activeCardIndex}
+                  onCardChange={setActiveCardIndex}
+                  onFallback={handleWebGLFallback}
+                />
+              </Suspense>
 
               {/* Mobile-only 3D Card-Turn Navigation (Desktop uses Left/Right side arrows) */}
               <div
@@ -292,32 +336,81 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({
                   )}
 
                   {activeCardIndex === 2 && (
-                    <button
-                      onClick={handleDownloadKeepsake}
+                    <div
                       style={{
-                        display: 'inline-flex',
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        justifyContent: 'center',
                         alignItems: 'center',
                         gap: '8px',
-                        padding: '6px 18px',
-                        background:
-                          'linear-gradient(135deg, rgba(198, 161, 91, 0.25) 0%, rgba(16, 37, 30, 0.95) 100%)',
-                        border: '1.5px solid #C6A15B',
-                        borderRadius: '24px',
-                        color: '#F8F2E7',
-                        fontSize: '0.76rem',
-                        fontFamily: "var(--font-display, 'Cinzel', serif)",
-                        fontWeight: 700,
-                        letterSpacing: '0.8px',
-                        cursor: 'pointer',
-                        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
-                        transition: 'all 0.2s ease',
                       }}
                     >
-                      <Download size={14} color="#C6A15B" />
-                      <span>
-                        {downloadSuccess ? 'PDF Keepsake Saved!' : 'Download 3-Page PDF Card'}
-                      </span>
-                    </button>
+                      <button
+                        onClick={handleDownloadKeepsake}
+                        disabled={downloadingPdf}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '8px',
+                          padding: '6px 16px',
+                          background:
+                            'linear-gradient(135deg, rgba(198, 161, 91, 0.25) 0%, rgba(16, 37, 30, 0.95) 100%)',
+                          border: '1.5px solid #C6A15B',
+                          borderRadius: '24px',
+                          color: '#F8F2E7',
+                          fontSize: '0.76rem',
+                          fontFamily: "var(--font-display, 'Cinzel', serif)",
+                          fontWeight: 700,
+                          letterSpacing: '0.8px',
+                          cursor: downloadingPdf ? 'wait' : 'pointer',
+                          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
+                          transition: 'all 0.2s ease',
+                        }}
+                      >
+                        <Download size={14} color="#C6A15B" />
+                        <span>{downloadingPdf ? 'Preparing PDF...' : 'Download 3-Page PDF'}</span>
+                      </button>
+
+                      <button
+                        onClick={handleDownloadImage}
+                        disabled={downloadingImg}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '8px',
+                          padding: '6px 16px',
+                          backgroundColor: 'rgba(16, 37, 30, 0.92)',
+                          border: '1.5px solid rgba(198, 161, 91, 0.7)',
+                          borderRadius: '24px',
+                          color: '#F8F2E7',
+                          fontSize: '0.76rem',
+                          fontFamily: "var(--font-display, 'Cinzel', serif)",
+                          fontWeight: 700,
+                          letterSpacing: '0.8px',
+                          cursor: downloadingImg ? 'wait' : 'pointer',
+                          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
+                          transition: 'all 0.2s ease',
+                        }}
+                      >
+                        <ImageIcon size={14} color="#C6A15B" />
+                        <span>{downloadingImg ? 'Saving Image...' : 'Save as Image'}</span>
+                      </button>
+
+                      {downloadSuccess && (
+                        <span
+                          role="status"
+                          style={{
+                            width: '100%',
+                            textAlign: 'center',
+                            fontSize: '0.74rem',
+                            color: '#FFF2C6',
+                            fontWeight: 600,
+                          }}
+                        >
+                          {downloadSuccess}
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
               )}

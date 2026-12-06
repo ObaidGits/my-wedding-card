@@ -74,7 +74,7 @@ export const EnvelopeFrontPocket: React.FC<EnvelopeFrontPocketProps> = ({
           borderRadius: '12px',
           overflow: 'hidden',
           backgroundColor: '#061e15',
-          backgroundImage: 'url(/assets/decorations/envelope_body_floral_clean.png)',
+          backgroundImage: 'url(/assets/decorations/envelope_body_floral_clean.webp)',
           backgroundSize: 'cover',
           backgroundPosition: 'left bottom',
           boxShadow: 'inset -6px 0 18px rgba(0, 0, 0, 0.45)',
@@ -89,7 +89,7 @@ export const EnvelopeFrontPocket: React.FC<EnvelopeFrontPocketProps> = ({
           borderRadius: '12px',
           overflow: 'hidden',
           backgroundColor: '#061e15',
-          backgroundImage: 'url(/assets/decorations/envelope_body_floral_clean.png)',
+          backgroundImage: 'url(/assets/decorations/envelope_body_floral_clean.webp)',
           backgroundSize: 'cover',
           backgroundPosition: 'right bottom',
           boxShadow: 'inset 6px 0 18px rgba(0, 0, 0, 0.45)',
@@ -111,8 +111,9 @@ export const EnvelopeFrontPocket: React.FC<EnvelopeFrontPocketProps> = ({
       >
         {/* Matching Emerald Botanical Embossed Texture */}
         <img
-          src="/assets/decorations/envelope_body_floral_clean.png"
+          src="/assets/decorations/envelope_body_floral_clean.webp"
           alt=""
+          decoding="async"
           style={{
             width: '100%',
             height: '100%',

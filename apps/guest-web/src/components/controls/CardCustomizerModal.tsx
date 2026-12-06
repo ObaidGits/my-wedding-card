@@ -394,7 +394,7 @@ export const CardCustomizerModal: React.FC<CardCustomizerModalProps> = ({
                 }}
               >
                 <FileText size={14} />
-                {downloadingPdf ? 'Generating PDF...' : 'Download 3-Page PDF'}
+                {downloadingPdf ? 'Preparing PDF...' : 'Download 3-Page PDF'}
               </button>
 
               {onDownloadJpg && (
@@ -419,10 +419,16 @@ export const CardCustomizerModal: React.FC<CardCustomizerModalProps> = ({
                   }}
                 >
                   <ImageIcon size={14} />
-                  {downloadingJpg ? 'Saving...' : 'Save JPG'}
+                  {downloadingJpg ? 'Saving Image...' : 'Save as Image'}
                 </button>
               )}
             </div>
+          )}
+
+          {onDownloadPdf && (
+            <p style={{ fontSize: '0.71rem', color: '#6E6259', textAlign: 'center', margin: 0 }}>
+              Saves directly to your phone Gallery or computer Downloads folder
+            </p>
           )}
 
           <button
