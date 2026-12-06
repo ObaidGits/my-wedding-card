@@ -8,7 +8,7 @@ import path from 'path';
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 dotenv.config();
 
-const port = Number(process.env.PORT) || 3001;
+const port = Number(process.env.SERVER_PORT || process.env.PORT) || 3001;
 const host = process.env.API_HOST || '0.0.0.0';
 
 // Ensure database schema is migrated
