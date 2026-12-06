@@ -28,9 +28,8 @@ class RoyalAudioEngine {
         const audio = new Audio();
         audio.loop = true;
         audio.preload = 'auto';
-        // Prefer lightweight 192kbps MP3 stream, with uncompressed WAV fallback
-        const canPlayMp3 = audio.canPlayType('audio/mpeg');
-        audio.src = canPlayMp3 ? '/audio/wedding-ambient.mp3' : '/audio/wedding-ambient.wav';
+        // Lightweight 192kbps MP3 stream supported by all modern browsers
+        audio.src = '/audio/wedding-ambient.mp3';
         audio.volume = this.backgroundVolume;
         this.audio = audio;
 

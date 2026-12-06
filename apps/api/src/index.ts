@@ -4,7 +4,8 @@ import { runMigrations } from './db/migrate';
 import dotenv from 'dotenv';
 import path from 'path';
 
-// Load root or local .env
+// Load container/repo root .env and local apps/api/.env
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 dotenv.config();
 
