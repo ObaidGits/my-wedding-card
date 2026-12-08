@@ -80,6 +80,12 @@ export function runMigrations(customDb?: ReturnType<typeof getDatabase>) {
     );
 
     CREATE INDEX IF NOT EXISTS idx_settings_history_version ON wedding_settings_history(version);
+
+    CREATE TABLE IF NOT EXISTS app_config (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
   `);
 
   // Safe additive check for device_id column on existing databases

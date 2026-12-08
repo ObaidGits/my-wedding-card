@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { DeviceView, PairingCodeView } from '@wedding/contracts';
 import { formatFriendlyDate } from '@wedding/shared';
-import { createPairingCode, fetchDevices, revokeDevice } from '../services/api';
+import {
+  createPairingCode,
+  fetchDevices,
+  revokeDevice,
+  fetchMobileAppPassword,
+  saveMobileAppPassword,
+} from '../services/api';
 import { X, Smartphone, Key, Copy, Check, ShieldAlert, RefreshCw } from 'lucide-react';
 
 interface DeviceManagerModalProps {
@@ -15,20 +21,52 @@ export const DeviceManagerModal: React.FC<DeviceManagerModalProps> = ({ isOpen, 
   const [pairingCode, setPairingCode] = useState<PairingCodeView | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [appPasswordInput, setAppPasswordInput] = useState('');
+  const [allowAnyPassword, setAllowAnyPassword] = useState(false);
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [passwordSavedMsg, setPasswordSavedMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadDevices = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await fetchDevices();
+      const [data, pwdCfg] = await Promise.all([
+        fetchDevices(),
+        fetchMobileAppPassword().catch(() => null),
+      ]);
       setDevices(data);
+      if (pwdCfg) {
+        setAllowAnyPassword(pwdCfg.mode === 'any');
+        setAppPasswordInput(pwdCfg.customPassword || '');
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load devices');
     } finally {
       setLoading(false);
     }
   }, []);
+
+  const handleSaveAppPassword = async () => {
+    try {
+      setSavingPassword(true);
+      setError(null);
+      setPasswordSavedMsg(null);
+      const target = allowAnyPassword ? '*' : appPasswordInput.trim();
+      await saveMobileAppPassword(target);
+      setPasswordSavedMsg(
+        allowAnyPassword
+          ? 'Open pairing enabled! Any 4+ character password connects phones.'
+          : target
+            ? `App Password saved! Parents can now connect using "${target}".`
+            : 'Using server Admin Password directly for mobile app login.',
+      );
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to save app password');
+    } finally {
+      setSavingPassword(false);
+    }
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -160,7 +198,7 @@ export const DeviceManagerModal: React.FC<DeviceManagerModalProps> = ({ isOpen, 
             </div>
           )}
 
-          {/* Section 1: Pairing Code Generator */}
+          {/* Section 1: Simple Mobile App Password */}
           <div
             style={{
               padding: '1.25rem',
@@ -169,43 +207,116 @@ export const DeviceManagerModal: React.FC<DeviceManagerModalProps> = ({ isOpen, 
               borderRadius: '8px',
             }}
           >
-            <div
+            <h3 style={{ fontSize: '0.95rem', fontWeight: 600, color: '#1e293b', margin: '0 0 0.4rem' }}>
+              Simple Mobile App Password (Recommended)
+            </h3>
+            <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '0 0 0.85rem 0' }}>
+              No one-time codes needed! Set any simple reusable password for family phones, or
+              leave blank to use your main Admin Password directly.
+            </p>
+
+            <label
               style={{
                 display: 'flex',
-                justifyContent: 'space-between',
                 alignItems: 'center',
-                marginBottom: '0.5rem',
+                gap: '8px',
+                fontSize: '0.84rem',
+                fontWeight: 500,
+                color: '#0f172a',
+                marginBottom: '0.75rem',
+                cursor: 'pointer',
               }}
             >
-              <h3 style={{ fontSize: '0.95rem', fontWeight: 600, color: '#1e293b', margin: 0 }}>
-                Authorize New Parent Phone
-              </h3>
-              <button
-                onClick={handleGenerateCode}
-                disabled={isGenerating}
+              <input
+                type="checkbox"
+                checked={allowAnyPassword}
+                onChange={(e) => setAllowAnyPassword(e.target.checked)}
+              />
+              Allow any dynamic password (4+ characters — ultra-simple setup)
+            </label>
+
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+              <input
+                type="text"
+                disabled={allowAnyPassword}
+                placeholder={
+                  allowAnyPassword
+                    ? 'Open mode enabled (any password works)'
+                    : 'e.g. zeeshan123 (leave empty for Admin Password)'
+                }
+                value={allowAnyPassword ? '' : appPasswordInput}
+                onChange={(e) => setAppPasswordInput(e.target.value)}
                 style={{
-                  padding: '0.5rem 0.85rem',
-                  backgroundColor: '#1e293b',
+                  flex: 1,
+                  minWidth: '210px',
+                  padding: '0.5rem 0.75rem',
+                  borderRadius: '6px',
+                  border: '1px solid #cbd5e1',
+                  backgroundColor: allowAnyPassword ? '#f1f5f9' : '#fff',
+                }}
+              />
+              <button
+                type="button"
+                onClick={handleSaveAppPassword}
+                disabled={savingPassword}
+                style={{
+                  padding: '0.5rem 1rem',
+                  backgroundColor: '#059669',
                   color: '#fff',
                   border: 'none',
                   borderRadius: '6px',
-                  fontSize: '0.825rem',
+                  fontSize: '0.85rem',
                   fontWeight: 600,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  cursor: isGenerating ? 'not-allowed' : 'pointer',
+                  cursor: savingPassword ? 'wait' : 'pointer',
                 }}
               >
-                <Key size={14} />
-                {isGenerating ? 'Generating...' : 'Generate Pairing Code'}
+                {savingPassword ? 'Saving...' : 'Save Setting'}
               </button>
             </div>
-            <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '0 0 1rem 0' }}>
-              Generates a single-use 8-character pairing code valid for 15 minutes. The parent
-              enters this code in the Android mobile app. The server issues a revocable device
-              credential stored in the Android Keystore.
-            </p>
+
+            {passwordSavedMsg && (
+              <div
+                style={{
+                  marginTop: '0.65rem',
+                  padding: '0.5rem 0.75rem',
+                  borderRadius: '6px',
+                  backgroundColor: '#ecfdf5',
+                  border: '1px solid #a7f3d0',
+                  color: '#065f46',
+                  fontSize: '0.8rem',
+                }}
+              >
+                {passwordSavedMsg}
+              </div>
+            )}
+
+            <details style={{ marginTop: '0.9rem' }}>
+              <summary style={{ fontSize: '0.78rem', color: '#64748b', cursor: 'pointer' }}>
+                Optional: Generate single-use 8-character pairing code
+              </summary>
+              <div style={{ marginTop: '0.6rem' }}>
+                <button
+                  onClick={handleGenerateCode}
+                  disabled={isGenerating}
+                  style={{
+                    padding: '0.45rem 0.85rem',
+                    backgroundColor: '#1e293b',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '6px',
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    cursor: isGenerating ? 'not-allowed' : 'pointer',
+                  }}
+                >
+                  <Key size={14} />
+                  {isGenerating ? 'Generating...' : 'Generate 1-Time Code'}
+                </button>
+              </div>
+            </details>
 
             {pairingCode && (
               <div
@@ -315,8 +426,8 @@ export const DeviceManagerModal: React.FC<DeviceManagerModalProps> = ({ isOpen, 
                   fontSize: '0.875rem',
                 }}
               >
-                No mobile devices have paired yet. Generate a pairing code above to connect a
-                parent's phone.
+                No mobile devices connected yet. Open the Android app and enter your App Password to
+                connect.
               </div>
             ) : (
               <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', overflow: 'hidden' }}>

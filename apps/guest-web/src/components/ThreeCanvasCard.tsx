@@ -241,7 +241,7 @@ export const ThreeCanvasCard: React.FC<ThreeCanvasCardProps> = ({
     const coupleNames =
       invitation.coupleNames && invitation.coupleNames !== 'Groom & Bride'
         ? invitation.coupleNames
-        : invitation.settings?.couple?.coupleDisplayName || 'Obaidullah & Hafsha';
+        : invitation.settings?.couple?.coupleDisplayName || 'Zeeshan & Hafsha';
     const backCanvas = generateBackCoverCanvas(coupleNames);
     const backTexture = new THREE.CanvasTexture(backCanvas);
     backTexture.minFilter = THREE.LinearMipmapLinearFilter;

@@ -116,6 +116,79 @@ describe('API Integration & Architecture Tests', () => {
       expect(json.success).toBe(true);
       expect(json.data.status).toBe('active');
     });
+
+    it('Mobile device pairs using ADMIN_TOKEN_SECRET directly without generating a pairing code', async () => {
+      const res = await app.request('/api/auth/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password: adminSecret,
+          deviceName: "Mom's Phone",
+        }),
+      });
+      expect(res.status).toBe(200);
+      const json = (await res.json()) as {
+        success: boolean;
+        data: { deviceToken: string; deviceName: string };
+      };
+      expect(json.success).toBe(true);
+      expect(json.data.deviceToken).toMatch(/^dt_[0-9a-f]{64}$/);
+      expect(json.data.deviceName).toBe("Mom's Phone");
+    });
+
+    it('Admin sets a custom dynamic mobile password and allows open mode pairing', async () => {
+      const setRes = await app.request('/api/admin/devices/password', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-token': adminSecret,
+        },
+        body: JSON.stringify({ password: 'zeeshan2027' }),
+      });
+      expect(setRes.status).toBe(200);
+
+      const pairRes = await app.request('/api/auth/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password: 'zeeshan2027',
+          deviceName: 'Brother Phone',
+        }),
+      });
+      expect(pairRes.status).toBe(200);
+
+      // Wrong password rejected unless open mode
+      const badRes = await app.request('/api/auth/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password: 'wrong-pass-check',
+          deviceName: 'Test Phone',
+        }),
+      });
+      expect(badRes.status).toBe(401);
+
+      // Enable ultra-simple open dynamic password ('*')
+      const openRes = await app.request('/api/admin/devices/password', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-token': adminSecret,
+        },
+        body: JSON.stringify({ password: '*' }),
+      });
+      expect(openRes.status).toBe(200);
+
+      const openPair = await app.request('/api/auth/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password: 'any-dynamic-password',
+          deviceName: 'Uncle Phone',
+        }),
+      });
+      expect(openPair.status).toBe(200);
+    });
   });
 
   describe('Mobile Invitation Creation & Duplicate Prevention', () => {

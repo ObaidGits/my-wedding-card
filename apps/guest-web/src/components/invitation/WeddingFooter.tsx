@@ -12,13 +12,13 @@ interface WeddingFooterProps {
  * and arabesque dividers, matching the reference images.
  */
 export const WeddingFooter: React.FC<WeddingFooterProps> = ({
-  coupleNames = 'Obaidullah & Hafsha',
+  coupleNames = 'Zeeshan & Hafsha',
   className = '',
 }) => {
   const displayNames =
     coupleNames && coupleNames !== 'Groom & Bride'
       ? coupleNames
-      : 'Obaidullah & Hafsha';
+      : 'Zeeshan & Hafsha';
 
   return (
     <footer

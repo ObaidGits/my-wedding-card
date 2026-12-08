@@ -64,7 +64,7 @@ export const WeddingStage: React.FC<WeddingStageProps> = ({
   const coupleNames =
     invitation.coupleNames && invitation.coupleNames !== 'Groom & Bride'
       ? invitation.coupleNames
-      : invitation.settings?.couple?.coupleDisplayName || 'Obaidullah & Hafsha';
+      : invitation.settings?.couple?.coupleDisplayName || 'Zeeshan & Hafsha';
 
   const handleCardReplay = () => {
     reset();

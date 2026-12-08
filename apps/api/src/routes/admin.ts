@@ -6,6 +6,7 @@ import {
   pairingCodes,
   devices,
   weddingSettingsHistory,
+  appConfig,
 } from '../db/schema';
 import { eq, like, desc, and, sql } from 'drizzle-orm';
 import { createInvitationSchema, InvitationStats, DeviceView } from '@wedding/contracts';
@@ -330,6 +331,70 @@ adminRouter.post('/devices/:id/revoke', async (c) => {
       id,
       status: 'revoked',
       revokedAt: now,
+    },
+  });
+});
+
+// Get simple mobile app password configuration
+adminRouter.get('/devices/password', async (c) => {
+  let stored: string | null = null;
+  try {
+    const row = await db
+      .select()
+      .from(appConfig)
+      .where(eq(appConfig.key, 'mobile_app_password'))
+      .get();
+    stored = row?.value ?? null;
+  } catch {
+    stored = null;
+  }
+
+  return c.json({
+    success: true,
+    data: {
+      mode: stored === '*' ? 'any' : stored ? 'custom' : 'admin_secret',
+      customPassword: stored && stored !== '*' ? stored : '',
+      hasAdminSecret: Boolean(process.env.ADMIN_TOKEN_SECRET?.trim()),
+    },
+  });
+});
+
+// Configure reusable dynamic mobile app password (or '*' to allow any dynamic password)
+adminRouter.put('/devices/password', async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as { password?: string };
+  const raw = typeof body.password === 'string' ? body.password.trim() : '';
+
+  if (raw.length > 0 && raw !== '*' && raw.length < 4) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Password must be at least 4 characters (or leave empty / "*" for open).',
+        },
+      },
+      400,
+    );
+  }
+
+  const now = new Date().toISOString();
+  if (!raw) {
+    await db.delete(appConfig).where(eq(appConfig.key, 'mobile_app_password'));
+  } else {
+    await db
+      .insert(appConfig)
+      .values({ key: 'mobile_app_password', value: raw, updatedAt: now })
+      .onConflictDoUpdate({
+        target: appConfig.key,
+        set: { value: raw, updatedAt: now },
+      });
+  }
+
+  return c.json({
+    success: true,
+    data: {
+      mode: raw === '*' ? 'any' : raw ? 'custom' : 'admin_secret',
+      customPassword: raw && raw !== '*' ? raw : '',
     },
   });
 });

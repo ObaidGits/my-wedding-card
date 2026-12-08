@@ -33,9 +33,11 @@ import { createLocalDraft, syncOutboxItem, OutboxItem, getOutboxItems } from './
 
 export default function App() {
   const [credentials, setCredentials] = useState<DeviceCredentials | null>(null);
-  const [serverUrl, setServerUrlState] = useState<string>('http://localhost:3001');
+  const [serverUrl, setServerUrlState] = useState<string>(
+    process.env.EXPO_PUBLIC_API_URL || 'https://wedding.bot-keep.xyz',
+  );
   const [initialLoading, setInitialLoading] = useState(true);
-  const [weddingTitle, setWeddingTitle] = useState('Obaidullah & Hafsha');
+  const [weddingTitle, setWeddingTitle] = useState('Zeeshan & Hafsha');
   const [walimaDisplayLabel, setWalimaDisplayLabel] = useState('Walima');
 
   // Pairing State
@@ -43,6 +45,7 @@ export default function App() {
   const [deviceName, setDeviceName] = useState("Parent's Phone");
   const [pairingLoading, setPairingLoading] = useState(false);
   const [customServerUrl, setCustomServerUrl] = useState('');
+  const [showAdvancedUrl, setShowAdvancedUrl] = useState(false);
 
   // Invitation Form State
   const [guestName, setGuestName] = useState('');
@@ -84,15 +87,18 @@ export default function App() {
   const handlePairDevice = async () => {
     const code = pairingCode.trim();
     if (code.length < 4) {
-      Alert.alert('Invalid Code', 'Please enter a valid pairing code from the Admin Dashboard.');
+      Alert.alert(
+        'Enter Password',
+        'Please enter the app password (at least 4 characters). Check the Admin Dashboard under Mobile Devices.',
+      );
       return;
     }
 
     setPairingLoading(true);
     try {
-      const targetUrl = customServerUrl.trim() || serverUrl;
+      const targetUrl = (customServerUrl.trim() || serverUrl).replace(/\/+$/, '');
       const res = await pairDevice(targetUrl, {
-        pairingCode: code,
+        password: code,
         deviceName: deviceName.trim() || "Parent's Phone",
       });
 
@@ -284,24 +290,25 @@ export default function App() {
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.pairingTitle}>Pair This Phone</Text>
+            <Text style={styles.pairingTitle}>Connect Your Phone</Text>
             <Text style={styles.pairingNotice}>
-              To protect the wedding guest list, this phone must be paired with the server before
-              generating invitations. Ask the wedding administrator for a 1-time Pairing Code.
+              Enter the wedding app password set in the Admin Dashboard (or your Admin Password) to
+              connect. No temporary pairing code needed.
             </Text>
 
-            <Text style={styles.label}>1. Pairing Code (8 Characters)</Text>
+            <Text style={styles.label}>1. App Password</Text>
             <TextInput
               style={[styles.input, styles.codeInput]}
-              placeholder="e.g. K7M2-9P4W"
+              placeholder="Enter password (min 4 characters)"
               placeholderTextColor="#999"
-              autoCapitalize="characters"
+              autoCapitalize="none"
               autoCorrect={false}
+              secureTextEntry
               value={pairingCode}
               onChangeText={setPairingCode}
             />
 
-            <Text style={[styles.label, { marginTop: 14 }]}>2. Device Name</Text>
+            <Text style={[styles.label, { marginTop: 14 }]}>2. Your Name / Phone</Text>
             <TextInput
               style={styles.input}
               placeholder="e.g. Parent's Phone"
@@ -310,19 +317,32 @@ export default function App() {
               onChangeText={setDeviceName}
             />
 
-            <Text style={[styles.label, { marginTop: 14 }]}>3. Server Address</Text>
-            <TextInput
-              style={[styles.input, { fontSize: 14 }]}
-              placeholder="https://api.your-wedding-domain.com"
-              placeholderTextColor="#999"
-              autoCapitalize="none"
-              autoCorrect={false}
-              value={customServerUrl}
-              onChangeText={setCustomServerUrl}
-            />
-            <Text style={styles.hint}>
-              For local Wi-Fi testing, use your computer's LAN IP or production domain.
-            </Text>
+            <TouchableOpacity
+              onPress={() => setShowAdvancedUrl((prev) => !prev)}
+              activeOpacity={0.7}
+              style={{ marginTop: 12 }}
+            >
+              <Text style={styles.hint}>
+                {showAdvancedUrl
+                  ? '▾ Hide Server URL'
+                  : `▸ Connected server: ${customServerUrl || serverUrl} (Tap to change)`}
+              </Text>
+            </TouchableOpacity>
+
+            {showAdvancedUrl && (
+              <>
+                <Text style={[styles.label, { marginTop: 10 }]}>Server Address</Text>
+                <TextInput
+                  style={[styles.input, { fontSize: 14 }]}
+                  placeholder="https://wedding.bot-keep.xyz"
+                  placeholderTextColor="#999"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  value={customServerUrl}
+                  onChangeText={setCustomServerUrl}
+                />
+              </>
+            )}
 
             <TouchableOpacity
               style={[styles.primaryButton, pairingLoading && styles.buttonDisabled]}
@@ -333,14 +353,13 @@ export default function App() {
               {pairingLoading ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text style={styles.primaryButtonText}>Activate & Connect Phone</Text>
+                <Text style={styles.primaryButtonText}>Connect Phone</Text>
               )}
             </TouchableOpacity>
 
             <View style={styles.securityNote}>
               <Text style={styles.securityNoteText}>
-                🔒 Security: Pairing issues a revocable credential stored securely in Android
-                Keystore. The master admin secret is never stored on this phone.
+                🔒 One-time setup: your phone stays connected automatically across restarts.
               </Text>
             </View>
           </View>

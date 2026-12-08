@@ -68,6 +68,18 @@ export async function getCurrentSettings(): Promise<{
       validated.brideFamily.guardianNames =
         DEFAULT_WEDDING_SETTINGS.brideFamily.guardianNames;
     }
+    if (validated.couple.groomFullName === 'Obaidullah Zeeshan') {
+      validated.couple.groomFullName = 'Zeeshan';
+    }
+    if (validated.couple.groomDisplayName === 'Obaidullah') {
+      validated.couple.groomDisplayName = 'Zeeshan';
+    }
+    if (validated.couple.coupleDisplayName === 'Obaidullah & Hafsha') {
+      validated.couple.coupleDisplayName = 'Zeeshan & Hafsha';
+    }
+    if (validated.couple.weddingTitle === 'Wedding Celebration of Obaidullah & Hafsha') {
+      validated.couple.weddingTitle = 'Wedding Celebration of Zeeshan & Hafsha';
+    }
     memoryCache = { settings: validated, version: row.version, fetchedAt: now };
     return { settings: validated, version: row.version };
   } catch {

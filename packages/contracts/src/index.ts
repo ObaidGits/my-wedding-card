@@ -60,19 +60,24 @@ export const updateInvitationSchema = createInvitationSchema.partial().extend({
 
 export type UpdateInvitationInput = z.infer<typeof updateInvitationSchema>;
 
-// Device Pairing Schemas
-export const pairDeviceSchema = z.object({
-  pairingCode: z
-    .string()
-    .trim()
-    .min(4, { message: 'Pairing code must be at least 4 characters' })
-    .max(32),
-  deviceName: z
-    .string()
-    .trim()
-    .min(2, { message: 'Device name must be at least 2 characters' })
-    .max(64),
-});
+// Device Pairing Schemas (supports dynamic password OR legacy one-time pairing code)
+export const pairDeviceSchema = z
+  .object({
+    pairingCode: z.string().trim().max(64).optional(),
+    password: z.string().trim().max(64).optional(),
+    deviceName: z
+      .string()
+      .trim()
+      .min(2, { message: 'Device name must be at least 2 characters' })
+      .max(64),
+  })
+  .refine(
+    (data) => {
+      const secret = (data.password ?? data.pairingCode ?? '').trim();
+      return secret.length >= 4;
+    },
+    { message: 'Password or pairing code must be at least 4 characters', path: ['password'] },
+  );
 
 export type PairDeviceInput = z.infer<typeof pairDeviceSchema>;
 
@@ -259,12 +264,12 @@ export interface ResolvedEventDetails {
 export const DEFAULT_WEDDING_SETTINGS: WeddingSettings = {
   isDemo: false,
   couple: {
-    groomFullName: 'Obaidullah Zeeshan',
-    groomDisplayName: 'Obaidullah',
+    groomFullName: 'Zeeshan',
+    groomDisplayName: 'Zeeshan',
     brideFullName: 'Hafsha Imtiaz',
     brideDisplayName: 'Hafsha',
-    coupleDisplayName: 'Obaidullah & Hafsha',
-    weddingTitle: 'Wedding Celebration of Obaidullah & Hafsha',
+    coupleDisplayName: 'Zeeshan & Hafsha',
+    weddingTitle: 'Wedding Celebration of Zeeshan & Hafsha',
     weddingTagline: 'In the name of Allah, the Most Gracious, the Most Merciful',
   },
   groomFamily: {

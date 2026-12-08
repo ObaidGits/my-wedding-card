@@ -7,17 +7,20 @@ interface RoyalPreloaderProps {
   isDataReady?: boolean;
 }
 
-const CRITICAL_STAGE_ASSETS = [
+const HERO_ENVELOPE_ASSETS = [
   '/assets/decorations/envelope_body_floral_clean.webp',
   '/assets/decorations/envelope_flap_embossed_clean.webp',
   '/assets/decorations/wax_seal_clean.webp',
   '/assets/decorations/ribbon_tails_clean.webp',
   '/assets/decorations/bismillah_gold.webp',
+  '/assets/decorations/envelope_leatherette_texture.webp',
+];
+
+const AMBIENT_STAGE_ASSETS = [
   '/assets/decorations/lantern_hanging_clean.webp',
   '/assets/decorations/table_fanoos_silk_clean.webp',
   '/assets/decorations/floral_top_left_clean.webp',
   '/assets/decorations/floral_bottom_right_clean.webp',
-  '/assets/decorations/envelope_leatherette_texture.webp',
 ];
 
 function preloadImageAndDecode(src: string): Promise<void> {
@@ -52,13 +55,13 @@ function preloadImageAndDecode(src: string): Promise<void> {
 /**
  * Living Calligraphy Monogram Preloader
  *
- * Coordinates both calligraphic animation timing AND real network/decode readiness of
- * all envelope/stage assets + fonts before dissolving, preventing half-rendered frames.
+ * Prioritizes instant readiness: preloads and decodes core envelope graphics (~150 KB WebP)
+ * while streaming corner ambient props in parallel, without blocking on slow external fonts.
  */
 export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
   onLoaded,
-  coupleNames = 'Obaidullah & Hafsha',
-  minDurationMs = 1200,
+  coupleNames = 'Zeeshan & Hafsha',
+  minDurationMs = 950,
   isDataReady = true,
 }) => {
   const [progress, setProgress] = useState(0);
@@ -68,10 +71,10 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
   const [isFading, setIsFading] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
 
-  // Preload and decode all stage artwork + fonts in parallel
+  // Preload & decode core hero envelope assets first; warm corner ambient assets in background
   useEffect(() => {
     let cancelled = false;
-    const totalSteps = CRITICAL_STAGE_ASSETS.length + 1;
+    const totalSteps = HERO_ENVELOPE_ASSETS.length;
     let loadedSteps = 0;
 
     const bump = () => {
@@ -81,23 +84,20 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
       }
     };
 
-    const assetPromises = CRITICAL_STAGE_ASSETS.map((src) =>
-      preloadImageAndDecode(src).then(bump),
-    );
-    const fontPromise = (
-      typeof document !== 'undefined' && document.fonts?.ready
-        ? document.fonts.ready.catch(() => undefined)
-        : Promise.resolve()
-    ).then(bump);
+    const heroPromises = HERO_ENVELOPE_ASSETS.map((src) => preloadImageAndDecode(src).then(bump));
+    // Warm ambient corner props in parallel without blocking initial envelope reveal
+    AMBIENT_STAGE_ASSETS.forEach((src) => {
+      void preloadImageAndDecode(src);
+    });
 
     const safetyTimeout = setTimeout(() => {
       if (!cancelled) {
         setAssetProgress(100);
         setAssetsReady(true);
       }
-    }, 6500);
+    }, 4000);
 
-    Promise.all([...assetPromises, fontPromise]).then(() => {
+    Promise.all(heroPromises).then(() => {
       clearTimeout(safetyTimeout);
       if (!cancelled) {
         setAssetProgress(100);
@@ -113,7 +113,7 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
 
   useEffect(() => {
     const hasSeen = sessionStorage.getItem('wedding_preloaded');
-    const targetDuration = hasSeen ? 450 : minDurationMs;
+    const targetDuration = hasSeen ? 350 : minDurationMs;
     const startTime = performance.now();
     let finishStarted = false;
     let fadeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -125,11 +125,11 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
       const allReady = assetsReady && isDataReady;
       const gatedPct = allReady
         ? timePct
-        : Math.min(94, Math.min(timePct, Math.max(20, assetProgress)));
+        : Math.min(94, Math.min(timePct, Math.max(25, assetProgress)));
 
       setProgress((prev) => Math.max(prev, gatedPct));
 
-      if ((allReady && timePct >= 100 || elapsed >= 7000) && !finishStarted) {
+      if (((allReady && timePct >= 100) || elapsed >= 4500) && !finishStarted) {
         finishStarted = true;
         setProgress(100);
         clearInterval(interval);

@@ -11,7 +11,7 @@ function makeInv(overrides: Partial<InvitationPublicView> = {}): InvitationPubli
     webGreeting: 'Honored Guest',
     eventType: 'both',
     eventTitle: 'Nikaah, Baraat & Tuaam-e-Walima',
-    coupleNames: 'Obaidullah & Hafsha',
+    coupleNames: 'Zeeshan & Hafsha',
     status: 'created',
     viewCount: 0,
     downloadCount: 0,

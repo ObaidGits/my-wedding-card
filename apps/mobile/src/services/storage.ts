@@ -100,7 +100,7 @@ export async function saveServerUrl(url: string): Promise<void> {
 }
 
 export async function getServerUrl(): Promise<string> {
-  const defaultUrl = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3001';
+  const defaultUrl = process.env.EXPO_PUBLIC_API_URL || 'https://wedding.bot-keep.xyz';
   try {
     if (Platform.OS === 'web') {
       return localStorage.getItem(KEY_SERVER_URL) || memoryFallback[KEY_SERVER_URL] || defaultUrl;

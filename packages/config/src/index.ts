@@ -1,8 +1,8 @@
 export const APP_CONFIG = {
   couple: {
-    groom: 'Obaidullah Zeeshan',
+    groom: 'Zeeshan',
     bride: 'Hafsha Imtiaz',
-    names: 'Obaidullah & Hafsha',
+    names: 'Zeeshan & Hafsha',
   },
   events: {
     baraat: {

@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { serveStatic } from '@hono/node-server/serve-static';
@@ -12,6 +13,9 @@ import { mobileRouter } from './routes/mobile';
 
 export function createApp() {
   const app = new Hono();
+
+  // Gzip/Deflate compression for fast loading on slow networks
+  app.use('*', compress());
 
   // Request logging
   app.use('*', logger());
@@ -102,7 +106,13 @@ export function createApp() {
     app.use('/assets/*', async (c, next) => {
       await next();
       if (c.res.status === 200) {
-        c.header('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+        const isHashedBundle = /[.-][a-zA-Z0-9_-]{6,}\.(js|css)$/.test(c.req.path);
+        c.header(
+          'Cache-Control',
+          isHashedBundle
+            ? 'public, max-age=31536000, immutable'
+            : 'public, max-age=604800, stale-while-revalidate=86400',
+        );
       }
     });
     app.use('/fonts/*', async (c, next) => {
@@ -136,7 +146,7 @@ export function createApp() {
     // Root Welcome (API-only / test mode)
     app.get('/', (c) => {
       return c.json({
-        name: 'Obaidullah & Hafsha Wedding Invitation API',
+        name: 'Zeeshan & Hafsha Wedding Invitation API',
         status: 'active',
         endpoints: {
           health: '/health',

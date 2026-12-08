@@ -13,7 +13,7 @@ interface WeddingHeadingProps {
  * Great Vibes metallic gold foil script. Matches the reference visual layout precisely.
  */
 export const WeddingHeading: React.FC<WeddingHeadingProps> = ({
-  coupleNames = 'Obaidullah & Hafsha',
+  coupleNames = 'Zeeshan & Hafsha',
   className = '',
   compact = false,
 }) => {
@@ -21,7 +21,7 @@ export const WeddingHeading: React.FC<WeddingHeadingProps> = ({
   const displayNames =
     coupleNames && coupleNames !== 'Groom & Bride'
       ? coupleNames
-      : 'Obaidullah & Hafsha';
+      : 'Zeeshan & Hafsha';
 
   return (
       <header

@@ -92,3 +92,9 @@ export const weddingSettingsHistory = sqliteTable(
   },
   (table) => [index('idx_settings_history_version').on(table.version)],
 );
+
+export const appConfig = sqliteTable('app_config', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});

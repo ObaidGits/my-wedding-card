@@ -21,7 +21,7 @@ export function buildShareMessage(
   guestName: string,
   eventType: EventType,
   invitationUrl: string,
-  coupleNames: string = 'Obaidullah & Hafsha',
+  coupleNames: string = 'Zeeshan & Hafsha',
 ): string {
   const eventName =
     eventType === 'baraat'

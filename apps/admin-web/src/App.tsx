@@ -13,6 +13,9 @@ import {
   deleteInvitation,
   downloadExportCsv,
   fetchWeddingSettings,
+  setAdminToken,
+  getAdminToken,
+  AdminAuthError,
 } from './services/api';
 import { StatsCards } from './components/StatsCards';
 import { InvitationTable } from './components/InvitationTable';
@@ -26,6 +29,7 @@ import {
   RefreshCw,
   Smartphone,
   Settings,
+  Lock,
 } from 'lucide-react';
 
 export function App() {
@@ -33,6 +37,9 @@ export function App() {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [settings, setSettings] = useState<WeddingSettings>(DEFAULT_WEDDING_SETTINGS);
   const [loading, setLoading] = useState(true);
+  const [authRequired, setAuthRequired] = useState(false);
+  const [adminPasswordInput, setAdminPasswordInput] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [eventTypeFilter, setEventTypeFilter] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -43,24 +50,41 @@ export function App() {
   const loadData = useCallback(async () => {
     try {
       setIsRefreshing(true);
-      const [statsData, invitationsData, settingsData] = await Promise.all([
-        fetchStats().catch(() => null),
+      setAuthError(null);
+      const [invitationsData, statsData, settingsData] = await Promise.all([
         fetchInvitations({ search, eventType: eventTypeFilter }),
+        fetchStats().catch(() => null),
         fetchWeddingSettings().catch(() => null),
       ]);
+      setAuthRequired(false);
       setStats(statsData);
       setInvitations(invitationsData);
       if (settingsData) {
         setSettings(settingsData.settings);
       }
     } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error('Failed to load dashboard data:', err);
+      if (err instanceof AdminAuthError) {
+        setAuthRequired(true);
+        if (getAdminToken()) {
+          setAuthError('Saved password did not match server. Please re-enter Admin Password.');
+        }
+      } else {
+        // eslint-disable-next-line no-console
+        console.error('Failed to load dashboard data:', err);
+      }
     } finally {
       setLoading(false);
       setIsRefreshing(false);
     }
   }, [search, eventTypeFilter]);
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = adminPasswordInput.trim();
+    if (!cleaned) return;
+    setAdminToken(cleaned);
+    await loadData();
+  };
 
   useEffect(() => {
     loadData();
@@ -76,7 +100,90 @@ export function App() {
     await loadData();
   };
 
-  const coupleTitle = settings.couple.coupleDisplayName || 'Hafsha & Zeeshan';
+  const coupleTitle = settings.couple.coupleDisplayName || 'Zeeshan & Hafsha';
+
+  if (authRequired) {
+    return (
+      <div
+        style={{
+          minHeight: '100dvh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '1.25rem',
+          backgroundColor: '#F8FAFC',
+        }}
+      >
+        <form
+          onSubmit={handleAdminLogin}
+          style={{
+            width: '100%',
+            maxWidth: '400px',
+            backgroundColor: '#FFFFFF',
+            borderRadius: '12px',
+            border: '1px solid #E2E8F0',
+            padding: '1.75rem',
+            boxShadow: '0 10px 25px rgba(15, 23, 42, 0.08)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.5rem' }}>
+            <Lock size={20} color="#0F172A" />
+            <h1 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#0F172A', margin: 0 }}>
+              {coupleTitle} &bull; Admin Sign In
+            </h1>
+          </div>
+          <p style={{ fontSize: '0.85rem', color: '#64748B', marginBottom: '1.1rem' }}>
+            Enter your server Admin Password to open the dashboard.
+          </p>
+          {authError && (
+            <div
+              style={{
+                padding: '0.65rem',
+                borderRadius: '6px',
+                backgroundColor: '#FEF2F2',
+                border: '1px solid #FECACA',
+                color: '#B91C1C',
+                fontSize: '0.8rem',
+                marginBottom: '0.85rem',
+              }}
+            >
+              {authError}
+            </div>
+          )}
+          <input
+            type="password"
+            placeholder="Enter Admin Password"
+            value={adminPasswordInput}
+            onChange={(e) => setAdminPasswordInput(e.target.value)}
+            autoFocus
+            style={{
+              width: '100%',
+              padding: '0.65rem 0.85rem',
+              borderRadius: '6px',
+              border: '1px solid #CBD5E1',
+              marginBottom: '0.9rem',
+            }}
+          />
+          <button
+            type="submit"
+            disabled={isRefreshing}
+            style={{
+              width: '100%',
+              padding: '0.7rem',
+              backgroundColor: '#0F172A',
+              color: '#FFFFFF',
+              border: 'none',
+              borderRadius: '6px',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {isRefreshing ? 'Connecting...' : 'Open Admin Dashboard'}
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: 'clamp(1rem, 3vw, 2rem) clamp(0.85rem, 3vw, 1.5rem)' }}>

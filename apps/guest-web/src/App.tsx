@@ -8,9 +8,49 @@ import { RoyalPreloader } from './components/RoyalPreloader';
 import { CardCustomizerModal } from './components/controls/CardCustomizerModal';
 import { AlertCircle, Loader2 } from 'lucide-react';
 
+function buildPublicPreview(publicSettings: InvitationPublicView['settings']): InvitationPublicView {
+  const coupleNames = publicSettings.couple.coupleDisplayName || 'Zeeshan & Hafsha';
+  return {
+    token: 'PUBLIC-INVITE',
+    guestName: 'Honored Guest',
+    personalizedGreeting: 'Honored Guest',
+    webGreeting: 'Honored Guest',
+    eventType: 'both',
+    eventTitle: 'Nikaah, Baraat & Tuaam-e-Walima',
+    coupleNames,
+    status: 'created',
+    viewCount: 0,
+    downloadCount: 0,
+    createdAt: new Date().toISOString(),
+    eventDetails: {
+      eventType: 'both',
+      eventTitle: 'Nikaah, Baraat & Tuaam-e-Walima',
+      eventDate: publicSettings.baraat.eventDate,
+      eventDay: publicSettings.baraat.eventDay,
+      time: publicSettings.baraat.time,
+      programme: publicSettings.baraat.programme,
+      hallName: publicSettings.baraat.hallName,
+      address: publicSettings.baraat.address,
+      cityStatePin: publicSettings.baraat.cityStatePin,
+      googleMapsUrl: publicSettings.baraat.googleMapsUrl,
+      rsvpContact: publicSettings.baraat.rsvpContact,
+    },
+    settings: publicSettings,
+  };
+}
+
 export function App() {
-  const [invitation, setInvitation] = useState<InvitationPublicView | null>(null);
-  const [loading, setLoading] = useState(true);
+  const hasInviteToken = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const match = window.location.pathname.match(/\/invite\/([A-Za-z0-9_-]+)/);
+    const queryParams = new URLSearchParams(window.location.search);
+    return Boolean(match?.[1] || queryParams.get('token'));
+  }, []);
+
+  const [invitation, setInvitation] = useState<InvitationPublicView | null>(() =>
+    hasInviteToken ? null : buildPublicPreview(DEFAULT_WEDDING_SETTINGS),
+  );
+  const [loading, setLoading] = useState(hasInviteToken);
   const [error, setError] = useState<string | null>(null);
   const [isEnvelopeOpened, setIsEnvelopeOpened] = useState(false);
   const [isCardArriving, setIsCardArriving] = useState(false);
@@ -95,94 +135,18 @@ export function App() {
           setLoading(false);
         });
     } else {
-      // Unselected / normal website: default to 'both' events & 'Honored Guest'
+      // Render immediately with default settings and sync live settings asynchronously in background
       fetchPublicSettings()
         .then((publicSettings) => {
-          const coupleNames = publicSettings.couple.coupleDisplayName;
-          const previewInvitation: InvitationPublicView = {
-            token: 'PUBLIC-INVITE',
-            guestName: 'Honored Guest',
-            personalizedGreeting: 'Honored Guest',
-            webGreeting: 'Honored Guest',
-            eventType: 'both',
-            eventTitle: 'Nikaah, Baraat & Tuaam-e-Walima',
-            coupleNames,
-            status: 'created',
-            viewCount: 0,
-            downloadCount: 0,
-            createdAt: new Date().toISOString(),
-            eventDetails: {
-              eventType: 'both',
-              eventTitle: 'Nikaah, Baraat & Tuaam-e-Walima',
-              eventDate: publicSettings.baraat.eventDate,
-              eventDay: publicSettings.baraat.eventDay,
-              time: publicSettings.baraat.time,
-              programme: publicSettings.baraat.programme,
-              hallName: publicSettings.baraat.hallName,
-              address: publicSettings.baraat.address,
-              cityStatePin: publicSettings.baraat.cityStatePin,
-              googleMapsUrl: publicSettings.baraat.googleMapsUrl,
-              rsvpContact: publicSettings.baraat.rsvpContact,
-            },
-            settings: publicSettings,
-          };
+          const previewInvitation = buildPublicPreview(publicSettings);
           setInvitation(previewInvitation);
-          setSelectedEvents({ baraat: false, walima: false });
-          setCustomGuestName('');
           updateSocialMeta(
-            `Wedding Invitation | ${coupleNames}`,
-            `Together with their families, cordially invite you to celebrate the wedding union of ${coupleNames}.`,
+            `Wedding Invitation | ${previewInvitation.coupleNames}`,
+            `Together with their families, cordially invite you to celebrate the wedding union of ${previewInvitation.coupleNames}.`,
           );
-          setLoading(false);
         })
         .catch(() => {
-          const defaultSettings = DEFAULT_WEDDING_SETTINGS;
-          const coupleNames = defaultSettings.couple.coupleDisplayName;
-          const fallbackInvitation: InvitationPublicView = {
-            token: 'PUBLIC-INVITE',
-            guestName: 'Honored Guest',
-            personalizedGreeting: 'Honored Guest',
-            webGreeting: 'Honored Guest',
-            eventType: 'both',
-            eventTitle: 'Nikaah, Baraat & Tuaam-e-Walima',
-            coupleNames,
-            status: 'created',
-            viewCount: 0,
-            downloadCount: 0,
-            createdAt: new Date().toISOString(),
-            eventDetails: {
-              eventType: 'both',
-              eventTitle: 'Nikaah, Baraat & Tuaam-e-Walima',
-              eventDate: defaultSettings.baraat.eventDate,
-              eventDay: defaultSettings.baraat.eventDay,
-              time: defaultSettings.baraat.time,
-              programme: defaultSettings.baraat.programme,
-              hallName: defaultSettings.baraat.hallName,
-              address: defaultSettings.baraat.address,
-              cityStatePin: defaultSettings.baraat.cityStatePin,
-              googleMapsUrl: defaultSettings.baraat.googleMapsUrl,
-              rsvpContact: defaultSettings.baraat.rsvpContact,
-            },
-            settings: {
-              isDemo: false,
-              couple: defaultSettings.couple,
-              groomFamily: defaultSettings.groomFamily,
-              brideFamily: defaultSettings.brideFamily,
-              wording: defaultSettings.wording,
-              baraat: defaultSettings.baraat,
-              walima: defaultSettings.walima,
-              rsvp: defaultSettings.rsvp,
-              design: defaultSettings.design,
-            },
-          };
-          setInvitation(fallbackInvitation);
-          setSelectedEvents({ baraat: false, walima: false });
-          setCustomGuestName('');
-          updateSocialMeta(
-            `Wedding Invitation | ${coupleNames}`,
-            `Request the pleasure of your company on the auspicious occasion of the Marriage ceremony of ${coupleNames}.`,
-          );
-          setLoading(false);
+          // Keep instant default preview cleanly on offline/slow connections
         });
     }
   }, []);
@@ -255,7 +219,7 @@ export function App() {
   const coupleDisplayName =
     effectiveInvitation?.coupleNames && effectiveInvitation.coupleNames !== 'Groom & Bride'
       ? effectiveInvitation.coupleNames
-      : 'Obaidullah & Hafsha';
+      : 'Zeeshan & Hafsha';
 
   const isReady = Boolean(effectiveInvitation && !loading && !error);
 

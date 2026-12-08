@@ -18,6 +18,13 @@ export function setAdminToken(token: string): void {
   localStorage.setItem('wedding_admin_token', token);
 }
 
+export class AdminAuthError extends Error {
+  constructor(message = 'Admin password required') {
+    super(message);
+    this.name = 'AdminAuthError';
+  }
+}
+
 function getHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -31,6 +38,7 @@ function getHeaders(): Record<string, string> {
 
 export async function fetchStats(): Promise<InvitationStats> {
   const res = await fetch(`${API_BASE}/stats`, { headers: getHeaders() });
+  if (res.status === 401) throw new AdminAuthError();
   const data = await res.json();
   if (!res.ok || !data.success) {
     throw new Error(data.error?.message || 'Failed to fetch statistics');
@@ -49,6 +57,7 @@ export async function fetchInvitations(params?: {
   const res = await fetch(`${API_BASE}/invitations?${query.toString()}`, {
     headers: getHeaders(),
   });
+  if (res.status === 401) throw new AdminAuthError();
   const data = await res.json();
   if (!res.ok || !data.success) {
     throw new Error(data.error?.message || 'Failed to fetch invitations');
@@ -187,6 +196,36 @@ export async function fetchSettingsHistory(): Promise<
   const data = await res.json();
   if (!res.ok || !data.success) {
     throw new Error(data.error?.message || 'Failed to fetch settings history');
+  }
+  return data.data;
+}
+
+export interface MobilePasswordConfig {
+  mode: 'admin_secret' | 'custom' | 'any';
+  customPassword: string;
+  hasAdminSecret?: boolean;
+}
+
+export async function fetchMobileAppPassword(): Promise<MobilePasswordConfig> {
+  const res = await fetch(`${API_BASE}/devices/password`, { headers: getHeaders() });
+  if (res.status === 401) throw new AdminAuthError();
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to fetch app password config');
+  }
+  return data.data;
+}
+
+export async function saveMobileAppPassword(password: string): Promise<MobilePasswordConfig> {
+  const res = await fetch(`${API_BASE}/devices/password`, {
+    method: 'PUT',
+    headers: getHeaders(),
+    body: JSON.stringify({ password }),
+  });
+  if (res.status === 401) throw new AdminAuthError();
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    throw new Error(data.error?.message || 'Failed to save app password');
   }
   return data.data;
 }

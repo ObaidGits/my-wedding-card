@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { db, getDatabase } from '../db/client';
-import { pairingCodes, devices } from '../db/schema';
+import { pairingCodes, devices, appConfig } from '../db/schema';
 import { eq } from 'drizzle-orm';
 import { pairDeviceSchema } from '@wedding/contracts';
 import { generateDeviceToken } from '@wedding/shared';
@@ -9,7 +9,14 @@ import crypto from 'crypto';
 
 export const authRouter = new Hono();
 
-// Pair a new mobile device using a one-time pairing code
+function constantTimeEquals(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+// Pair a mobile device using a dynamic password OR a one-time pairing code
 authRouter.post('/pair', async (c) => {
   try {
     const body = await c.req.json();
@@ -21,7 +28,7 @@ authRouter.post('/pair', async (c) => {
           success: false,
           error: {
             code: 'VALIDATION_ERROR',
-            message: 'Invalid pairing request',
+            message: 'Invalid connection request. Enter at least 4 characters for password.',
             details: parsed.error.format(),
           },
         },
@@ -29,37 +36,63 @@ authRouter.post('/pair', async (c) => {
       );
     }
 
-    const { pairingCode, deviceName } = parsed.data;
-    const cleanCode = pairingCode.toUpperCase().replace(/\s+/g, '');
+    const rawSecret = (parsed.data.password ?? parsed.data.pairingCode ?? '').trim();
+    const deviceName = parsed.data.deviceName.trim();
+    const cleanCode = rawSecret.toUpperCase().replace(/\s+/g, '');
 
-    // Execute pairing inside an atomic transaction
     const sqliteDb = getDatabase();
     const result = sqliteDb.transaction(() => {
-      // Find code
+      const now = new Date().toISOString();
+
+      // 1. Check if input matches an explicit legacy one-time pairing code
       const codeRecord = db
         .select()
         .from(pairingCodes)
         .where(eq(pairingCodes.code, cleanCode))
         .get();
 
-      if (!codeRecord) {
-        throw new Error('PAIRING_CODE_INVALID');
+      if (codeRecord) {
+        if (codeRecord.usedAt) {
+          throw new Error('PAIRING_CODE_USED');
+        }
+        if (new Date(codeRecord.expiresAt).getTime() < Date.now()) {
+          throw new Error('PAIRING_CODE_EXPIRED');
+        }
+        db.update(pairingCodes).set({ usedAt: now }).where(eq(pairingCodes.id, codeRecord.id)).run();
+      } else {
+        // 2. Dynamic / Reusable App Password check (Admin-configured, env, or open simple mode '*')
+        let dbAppPassword: string | null = null;
+        try {
+          const cfg = db
+            .select()
+            .from(appConfig)
+            .where(eq(appConfig.key, 'mobile_app_password'))
+            .get();
+          dbAppPassword = cfg?.value ?? null;
+        } catch {
+          dbAppPassword = null;
+        }
+
+        const envMobilePassword = process.env.MOBILE_APP_PASSWORD?.trim();
+        const adminSecret = process.env.ADMIN_TOKEN_SECRET?.trim();
+
+        const isOpenDynamicMode = dbAppPassword === '*';
+        const matchesDbPassword = Boolean(
+          dbAppPassword && dbAppPassword !== '*' && constantTimeEquals(rawSecret, dbAppPassword),
+        );
+        const matchesEnvMobile = Boolean(
+          envMobilePassword && constantTimeEquals(rawSecret, envMobilePassword),
+        );
+        const matchesAdminSecret = Boolean(
+          adminSecret && constantTimeEquals(rawSecret, adminSecret),
+        );
+
+        if (!isOpenDynamicMode && !matchesDbPassword && !matchesEnvMobile && !matchesAdminSecret) {
+          throw new Error('PAIRING_CODE_INVALID');
+        }
       }
 
-      if (codeRecord.usedAt) {
-        throw new Error('PAIRING_CODE_USED');
-      }
-
-      if (new Date(codeRecord.expiresAt).getTime() < Date.now()) {
-        throw new Error('PAIRING_CODE_EXPIRED');
-      }
-
-      const now = new Date().toISOString();
-
-      // Mark code as used
-      db.update(pairingCodes).set({ usedAt: now }).where(eq(pairingCodes.id, codeRecord.id)).run();
-
-      // Generate revocable device token
+      // Issue permanent revocable device credential
       const deviceToken = generateDeviceToken();
       const tokenHash = hashDeviceToken(deviceToken);
       const deviceId = crypto.randomUUID();
@@ -67,7 +100,7 @@ authRouter.post('/pair', async (c) => {
       db.insert(devices)
         .values({
           id: deviceId,
-          name: deviceName.trim(),
+          name: deviceName,
           tokenHash,
           status: 'active',
           lastSeenAt: now,
@@ -78,7 +111,7 @@ authRouter.post('/pair', async (c) => {
       return {
         deviceId,
         deviceToken,
-        deviceName: deviceName.trim(),
+        deviceName,
       };
     })();
 
@@ -93,9 +126,12 @@ authRouter.post('/pair', async (c) => {
       return c.json(
         {
           success: false,
-          error: { code: 'PAIRING_CODE_INVALID', message: 'Pairing code is not recognized.' },
+          error: {
+            code: 'PAIRING_CODE_INVALID',
+            message: 'Incorrect app password or pairing code.',
+          },
         },
-        404,
+        401,
       );
     }
     if (msg === 'PAIRING_CODE_USED') {
