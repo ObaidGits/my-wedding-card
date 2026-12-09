@@ -12,6 +12,7 @@ import {
   createInvitation,
   deleteInvitation,
   downloadExportCsv,
+  downloadDatabaseBackup,
   fetchWeddingSettings,
   setAdminToken,
   getAdminToken,
@@ -22,7 +23,16 @@ import { InvitationTable } from './components/InvitationTable';
 import { CreateModal } from './components/CreateModal';
 import { DeviceManagerModal } from './components/DeviceManagerModal';
 import { WeddingSettingsModal } from './components/WeddingSettingsModal';
-import { Plus, Download, Search, RefreshCw, Smartphone, Settings, Lock } from 'lucide-react';
+import {
+  Plus,
+  Download,
+  Search,
+  RefreshCw,
+  Smartphone,
+  Settings,
+  Lock,
+  Database,
+} from 'lucide-react';
 
 export function App() {
   const [stats, setStats] = useState<InvitationStats | null>(null);
@@ -83,8 +93,9 @@ export function App() {
   }, [loadData]);
 
   const handleCreate = async (payload: CreateInvitationInput) => {
-    await createInvitation(payload);
+    const created = await createInvitation(payload);
     await loadData();
+    return created;
   };
 
   const handleDelete = async (id: string) => {
@@ -266,6 +277,26 @@ export function App() {
           </button>
 
           <button
+            onClick={() => downloadDatabaseBackup()}
+            title="Download SQLite Database Backup"
+            style={{
+              padding: '0.6rem 1rem',
+              backgroundColor: '#FFF',
+              border: '1px solid #CBD5E1',
+              color: '#334155',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontWeight: 500,
+              cursor: 'pointer',
+              borderRadius: '6px',
+            }}
+          >
+            <Database size={16} />
+            Backup DB
+          </button>
+
+          <button
             onClick={() => setIsModalOpen(true)}
             style={{
               padding: '0.6rem 1.25rem',
@@ -370,12 +401,17 @@ export function App() {
           Loading wedding invitations...
         </div>
       ) : (
-        <InvitationTable invitations={invitations} onDelete={handleDelete} />
+        <InvitationTable
+          invitations={invitations}
+          coupleNames={coupleTitle}
+          onDelete={handleDelete}
+        />
       )}
 
       {/* Create Modal */}
       <CreateModal
         isOpen={isModalOpen}
+        coupleNames={coupleTitle}
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleCreate}
       />

@@ -103,6 +103,20 @@ export async function downloadExportCsv(): Promise<void> {
   URL.revokeObjectURL(url);
 }
 
+export async function downloadDatabaseBackup(): Promise<void> {
+  const res = await fetch(`${API_BASE}/backup`, { headers: getHeaders() });
+  if (!res.ok) throw new Error('Failed to download database backup');
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `wedding-backup-${new Date().toISOString().slice(0, 10)}.db`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 export async function createPairingCode(): Promise<PairingCodeView> {
   const res = await fetch(`${API_BASE}/devices/pairing-code`, {
     method: 'POST',

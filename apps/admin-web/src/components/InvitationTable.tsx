@@ -1,28 +1,42 @@
 import React, { useState } from 'react';
 import { Invitation } from '@wedding/contracts';
-import { buildInvitationUrl, formatFriendlyDate } from '@wedding/shared';
-import { Copy, Check, ExternalLink, Trash2 } from 'lucide-react';
+import { buildInvitationUrl, buildShareMessage, formatFriendlyDate } from '@wedding/shared';
+import { Copy, Check, ExternalLink, Trash2, MessageCircle } from 'lucide-react';
 
 interface InvitationTableProps {
   invitations: Invitation[];
+  coupleNames?: string;
   onDelete: (id: string) => Promise<void>;
 }
 
-export const InvitationTable: React.FC<InvitationTableProps> = ({ invitations, onDelete }) => {
+export const InvitationTable: React.FC<InvitationTableProps> = ({
+  invitations,
+  coupleNames = 'Zeeshan & Hafsha',
+  onDelete,
+}) => {
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
+  const [copiedMsgToken, setCopiedMsgToken] = useState<string | null>(null);
+
+  const resolveUrl = (token: string) => {
+    const baseUrl = window.location.origin.replace(':5174', ':5173');
+    return buildInvitationUrl(baseUrl, token);
+  };
 
   const handleCopy = (token: string) => {
-    const baseUrl = window.location.origin.replace(':5174', ':5173');
-    const url = buildInvitationUrl(baseUrl, token);
-    navigator.clipboard.writeText(url);
+    navigator.clipboard.writeText(resolveUrl(token));
     setCopiedToken(token);
     setTimeout(() => setCopiedToken(null), 2000);
   };
 
+  const handleCopyMessage = (inv: Invitation) => {
+    const msg = buildShareMessage(inv.guestName, inv.eventType, resolveUrl(inv.token), coupleNames);
+    navigator.clipboard.writeText(msg);
+    setCopiedMsgToken(inv.token);
+    setTimeout(() => setCopiedMsgToken(null), 2000);
+  };
+
   const handleOpen = (token: string) => {
-    const baseUrl = window.location.origin.replace(':5174', ':5173');
-    const url = buildInvitationUrl(baseUrl, token);
-    window.open(url, '_blank');
+    window.open(resolveUrl(token), '_blank');
   };
 
   if (invitations.length === 0) {
@@ -153,6 +167,29 @@ export const InvitationTable: React.FC<InvitationTableProps> = ({ invitations, o
                 </td>
                 <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
                   <div style={{ display: 'inline-flex', gap: '6px' }}>
+                    <button
+                      onClick={() => handleCopyMessage(inv)}
+                      title="Copy WhatsApp Message + Link"
+                      style={{
+                        padding: '6px 10px',
+                        border: '1px solid #86efac',
+                        backgroundColor: copiedMsgToken === inv.token ? '#dcfce7' : '#f0fdf4',
+                        color: '#15803d',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                      }}
+                    >
+                      {copiedMsgToken === inv.token ? (
+                        <Check size={14} />
+                      ) : (
+                        <MessageCircle size={14} />
+                      )}
+                      <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>
+                        {copiedMsgToken === inv.token ? 'Copied' : 'Msg'}
+                      </span>
+                    </button>
+
                     <button
                       onClick={() => handleCopy(inv.token)}
                       title="Copy Personalized URL"

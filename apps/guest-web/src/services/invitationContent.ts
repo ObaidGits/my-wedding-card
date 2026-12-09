@@ -450,3 +450,94 @@ export function resolveInvitationContent(
           : baraatCfg.eventTitle || 'Nikaah & Baraat',
   };
 }
+
+function parseTimeTo24Hour(timeStr: string): { hour: number; minute: number } {
+  const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})\s*(am|pm)?$/i);
+  if (!match || !match[1] || !match[2]) return { hour: 21, minute: 0 };
+  let hour = parseInt(match[1], 10);
+  const minute = parseInt(match[2], 10);
+  const meridiem = (match[3] || '').toLowerCase();
+  if (meridiem === 'pm' && hour < 12) hour += 12;
+  if (meridiem === 'am' && hour === 12) hour = 0;
+  return { hour: Math.min(23, Math.max(0, hour)), minute: Math.min(59, Math.max(0, minute)) };
+}
+
+function toIcsUtcStamp(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return (
+    date.getUTCFullYear() +
+    pad(date.getUTCMonth() + 1) +
+    pad(date.getUTCDate()) +
+    'T' +
+    pad(date.getUTCHours()) +
+    pad(date.getUTCMinutes()) +
+    pad(date.getUTCSeconds()) +
+    'Z'
+  );
+}
+
+function escapeIcsText(val: string): string {
+  return val
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r?\n/g, '\\n');
+}
+
+/**
+ * Generates an RFC 5545 .ics calendar payload for Baraat or Walima (IST +05:30).
+ */
+export function buildWeddingCalendarIcs(
+  content: ResolvedInvitationContent,
+  target: 'baraat' | 'walima',
+): string {
+  const ev = target === 'walima' ? content.walima : content.baraat;
+  const { hour, minute } = parseTimeTo24Hour(ev.time);
+  const hh = String(hour).padStart(2, '0');
+  const mm = String(minute).padStart(2, '0');
+  const start = new Date(`${ev.dateIso}T${hh}:${mm}:00+05:30`);
+  const safeStart = Number.isNaN(start.getTime()) ? new Date('2027-01-02T15:30:00Z') : start;
+  const end = new Date(safeStart.getTime() + 3 * 60 * 60 * 1000);
+  const location = `${ev.hallName}, ${ev.address}, ${ev.cityStatePin}`;
+  const summary = `${ev.title} — ${content.couple.coupleDisplayName}`;
+  const description = [
+    `Cordially invited: ${content.guestDisplay}`,
+    `Programme: ${ev.programme.map((p) => `${p.time} ${p.title}`).join(' | ')}`,
+    `Maps: ${ev.googleMapsUrl}`,
+  ].join('\n');
+
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//HafshaZeeshanWedding//Invitation//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `UID:wedding-${target}-${ev.dateIso}@wedding-invite`,
+    `DTSTAMP:${toIcsUtcStamp(new Date())}`,
+    `DTSTART:${toIcsUtcStamp(safeStart)}`,
+    `DTEND:${toIcsUtcStamp(end)}`,
+    `SUMMARY:${escapeIcsText(summary)}`,
+    `LOCATION:${escapeIcsText(location)}`,
+    `DESCRIPTION:${escapeIcsText(description)}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+}
+
+export function downloadWeddingCalendar(
+  content: ResolvedInvitationContent,
+  target: 'baraat' | 'walima',
+): void {
+  const ics = buildWeddingCalendarIcs(content, target);
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const slug = content.couple.coupleDisplayName.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+  a.download = `${target === 'walima' ? 'Walima' : 'Baraat'}-${slug || 'Wedding'}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

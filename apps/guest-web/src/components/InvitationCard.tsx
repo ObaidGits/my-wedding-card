@@ -12,11 +12,17 @@ import {
   ArrowRight,
   ArrowLeft,
   RotateCcw,
+  CalendarPlus,
 } from 'lucide-react';
 import { InvitationPublicView } from '@wedding/contracts';
 import { recordDownload } from '../services/api';
 import { downloadCardAsPdf, downloadCardAsJpg } from '../services/cardCanvas';
-import { CARD_THEMES, CardThemeId, resolveInvitationContent } from '../services/invitationContent';
+import {
+  CARD_THEMES,
+  CardThemeId,
+  downloadWeddingCalendar,
+  resolveInvitationContent,
+} from '../services/invitationContent';
 import { CardTilt } from './CardTilt';
 import { CountdownTimer } from './CountdownTimer';
 import { BotanicalBorderFrame, LayeredArchFrame, OrnateArabesqueDivider } from './ornaments';
@@ -792,27 +798,50 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                                 <strong>{content.baraat.hallName}</strong> &bull;{' '}
                                 {content.baraat.address}, {content.baraat.cityStatePin}
                               </div>
-                              <a
-                                href={content.baraat.googleMapsUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{
-                                  flexShrink: 0,
-                                  padding: '4px 11px',
-                                  backgroundColor: theme.gold,
-                                  color: '#FFFDF9',
-                                  borderRadius: '16px',
-                                  fontSize: 'clamp(0.64rem, 1.8cqi, 0.76rem)',
-                                  fontWeight: 700,
-                                  fontFamily: "var(--font-display, 'Cinzel', serif)",
-                                  textDecoration: 'none',
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                }}
-                              >
-                                <Navigation size={11} /> Maps
-                              </a>
+                              <div style={{ display: 'flex', gap: '5px', flexShrink: 0 }}>
+                                <a
+                                  href={content.baraat.googleMapsUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={{
+                                    flexShrink: 0,
+                                    padding: '4px 10px',
+                                    backgroundColor: theme.gold,
+                                    color: '#FFFDF9',
+                                    borderRadius: '16px',
+                                    fontSize: 'clamp(0.64rem, 1.8cqi, 0.76rem)',
+                                    fontWeight: 700,
+                                    fontFamily: "var(--font-display, 'Cinzel', serif)",
+                                    textDecoration: 'none',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                  }}
+                                >
+                                  <Navigation size={11} /> Maps
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => downloadWeddingCalendar(content, 'baraat')}
+                                  aria-label="Save Baraat date to calendar"
+                                  style={{
+                                    padding: '4px 9px',
+                                    backgroundColor: theme.paperInner,
+                                    color: theme.goldDeep,
+                                    border: `1px solid ${theme.gold}80`,
+                                    borderRadius: '16px',
+                                    fontSize: 'clamp(0.64rem, 1.8cqi, 0.76rem)',
+                                    fontWeight: 700,
+                                    fontFamily: "var(--font-display, 'Cinzel', serif)",
+                                    cursor: 'pointer',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                  }}
+                                >
+                                  <CalendarPlus size={11} /> Save Date
+                                </button>
+                              </div>
                             </div>
                           </div>
 
@@ -889,27 +918,50 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                                 <strong>{content.walima.hallName}</strong> &bull;{' '}
                                 {content.walima.address}, {content.walima.cityStatePin}
                               </div>
-                              <a
-                                href={content.walima.googleMapsUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{
-                                  flexShrink: 0,
-                                  padding: '4px 11px',
-                                  backgroundColor: theme.gold,
-                                  color: '#FFFDF9',
-                                  borderRadius: '16px',
-                                  fontSize: 'clamp(0.64rem, 1.8cqi, 0.76rem)',
-                                  fontWeight: 700,
-                                  fontFamily: "var(--font-display, 'Cinzel', serif)",
-                                  textDecoration: 'none',
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                }}
-                              >
-                                <Navigation size={11} /> Maps
-                              </a>
+                              <div style={{ display: 'flex', gap: '5px', flexShrink: 0 }}>
+                                <a
+                                  href={content.walima.googleMapsUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={{
+                                    flexShrink: 0,
+                                    padding: '4px 10px',
+                                    backgroundColor: theme.gold,
+                                    color: '#FFFDF9',
+                                    borderRadius: '16px',
+                                    fontSize: 'clamp(0.64rem, 1.8cqi, 0.76rem)',
+                                    fontWeight: 700,
+                                    fontFamily: "var(--font-display, 'Cinzel', serif)",
+                                    textDecoration: 'none',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                  }}
+                                >
+                                  <Navigation size={11} /> Maps
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => downloadWeddingCalendar(content, 'walima')}
+                                  aria-label="Save Walima date to calendar"
+                                  style={{
+                                    padding: '4px 9px',
+                                    backgroundColor: theme.paperInner,
+                                    color: theme.goldDeep,
+                                    border: `1px solid ${theme.gold}80`,
+                                    borderRadius: '16px',
+                                    fontSize: 'clamp(0.64rem, 1.8cqi, 0.76rem)',
+                                    fontWeight: 700,
+                                    fontFamily: "var(--font-display, 'Cinzel', serif)",
+                                    cursor: 'pointer',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                  }}
+                                >
+                                  <CalendarPlus size={11} /> Save Date
+                                </button>
+                              </div>
                             </div>
                           </div>
 
@@ -1078,29 +1130,66 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                                   </strong>
                                 </p>
 
-                                <a
-                                  href={ev.googleMapsUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
+                                <div
                                   style={{
-                                    padding: '6px 18px',
-                                    backgroundColor: theme.gold,
-                                    color: '#FFFDF9',
-                                    borderRadius: '22px',
-                                    fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)',
-                                    fontWeight: 700,
-                                    fontFamily: "var(--font-display, 'Cinzel', serif)",
-                                    letterSpacing: '0.6px',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '6px',
-                                    textDecoration: 'none',
-                                    minHeight: '32px',
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    flexWrap: 'wrap',
+                                    gap: '8px',
                                   }}
                                 >
-                                  <Navigation size={13} />
-                                  Get Directions in Google Maps
-                                </a>
+                                  <a
+                                    href={ev.googleMapsUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{
+                                      padding: '6px 16px',
+                                      backgroundColor: theme.gold,
+                                      color: '#FFFDF9',
+                                      borderRadius: '22px',
+                                      fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)',
+                                      fontWeight: 700,
+                                      fontFamily: "var(--font-display, 'Cinzel', serif)",
+                                      letterSpacing: '0.6px',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '6px',
+                                      textDecoration: 'none',
+                                      minHeight: '32px',
+                                    }}
+                                  >
+                                    <Navigation size={13} />
+                                    Get Directions in Google Maps
+                                  </a>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      downloadWeddingCalendar(
+                                        content,
+                                        isWalima ? 'walima' : 'baraat',
+                                      )
+                                    }
+                                    style={{
+                                      padding: '6px 14px',
+                                      backgroundColor: theme.paperInner,
+                                      color: theme.goldDeep,
+                                      border: `1.2px solid ${theme.gold}80`,
+                                      borderRadius: '22px',
+                                      fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)',
+                                      fontWeight: 700,
+                                      fontFamily: "var(--font-display, 'Cinzel', serif)",
+                                      letterSpacing: '0.5px',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '6px',
+                                      cursor: 'pointer',
+                                      minHeight: '32px',
+                                    }}
+                                  >
+                                    <CalendarPlus size={13} />
+                                    Add to Calendar
+                                  </button>
+                                </div>
                               </div>
                             </>
                           );
@@ -1475,7 +1564,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                             }}
                           >
                             <MessageCircle size={12} />
-                            Blessings
+                            Send Dua
                           </button>
                         )}
                       </div>

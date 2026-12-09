@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { EventType } from '@wedding/contracts';
-import { buildShareMessage, buildInvitationUrl } from '@wedding/shared';
+import { buildShareMessage, buildInvitationUrl, formatGuestNameTitleCase } from '@wedding/shared';
 import {
   getDeviceCredentials,
   saveDeviceCredentials,
@@ -75,6 +75,9 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   const [recentInvites, setRecentInvites] = useState<MobileInvitationListItem[]>([]);
   const [recentLoading, setRecentLoading] = useState(false);
+  const [serverOnline, setServerOnline] = useState<boolean>(true);
+  const [recentQuery, setRecentQuery] = useState('');
+  const [recentFilter, setRecentFilter] = useState<'all' | 'pending' | 'viewed'>('all');
   const [duplicateWarning, setDuplicateWarning] = useState<{
     id?: string;
     token?: string;
@@ -88,10 +91,13 @@ export default function App() {
     try {
       const items = await fetchMobileInvitations(url, token);
       setRecentInvites(items);
+      setServerOnline(true);
     } catch (err: unknown) {
       if (err instanceof MobileApiError && (err.status === 401 || err.status === 403)) {
         await clearDeviceCredentials();
         setCredentials(null);
+      } else {
+        setServerOnline(false);
       }
     } finally {
       setRecentLoading(false);
@@ -129,6 +135,7 @@ export default function App() {
             setCredentials(null);
           } else {
             setCredentials(creds);
+            setServerOnline(status === 'valid');
             if (status === 'valid') {
               void loadRecentInvites(url, creds.deviceToken);
             }
@@ -225,7 +232,10 @@ export default function App() {
       );
       return;
     }
-    const effectiveGuestName = trimmed || 'Honored Guest';
+    const effectiveGuestName = trimmed ? formatGuestNameTitleCase(trimmed) : 'Honored Guest';
+    if (trimmed) {
+      setGuestName(effectiveGuestName);
+    }
 
     if (!credentials) {
       Alert.alert('Device Not Paired', 'Please pair this device before creating invitations.');
@@ -249,6 +259,7 @@ export default function App() {
         forceAllowDuplicate,
       );
       setActiveItem({ ...synced });
+      setServerOnline(true);
       void loadRecentInvites(serverUrl, credentials.deviceToken);
     } catch (err: unknown) {
       if (await handleRevokedError(err)) return;
@@ -296,12 +307,31 @@ export default function App() {
     }
   };
 
-  // Open Native Android Share Sheet for any synced invitation
+  const handleCheckConnection = async () => {
+    if (!credentials) return;
+    const status = await verifyDeviceStatus(serverUrl, credentials.deviceToken);
+    if (status === 'revoked') {
+      await clearDeviceCredentials();
+      setCredentials(null);
+      setActiveItem(null);
+      setRecentInvites([]);
+      return;
+    }
+    const online = status === 'valid';
+    setServerOnline(online);
+    if (online) {
+      syncPublicSettings(serverUrl);
+      void loadRecentInvites(serverUrl, credentials.deviceToken);
+    }
+  };
+
+  // Open WhatsApp directly or Native Share Sheet for any synced invitation
   const shareInvitationUrl = async (
     targetGuest: string,
     targetEvent: EventType,
     targetUrl: string,
     targetId?: string,
+    directWhatsApp = false,
   ) => {
     if (!credentials) return;
     try {
@@ -309,6 +339,15 @@ export default function App() {
 
       if (targetId) {
         recordShareSheetOpened(serverUrl, credentials.deviceToken, targetId).catch(() => {});
+      }
+
+      if (directWhatsApp) {
+        const waUrl = `whatsapp://send?text=${encodeURIComponent(message)}`;
+        const canOpenWa = await Linking.canOpenURL(waUrl).catch(() => false);
+        if (canOpenWa) {
+          await Linking.openURL(waUrl);
+          return;
+        }
       }
 
       const eventLabel =
@@ -327,13 +366,14 @@ export default function App() {
     }
   };
 
-  const handleShare = async () => {
+  const handleShare = async (directWhatsApp = true) => {
     if (!activeItem?.syncedUrl) return;
     await shareInvitationUrl(
       activeItem.guestName,
       activeItem.eventType,
       activeItem.syncedUrl,
       activeItem.syncedInvitation?.id,
+      directWhatsApp,
     );
   };
 
@@ -480,10 +520,18 @@ export default function App() {
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {/* Device Status Bar */}
         <View style={styles.topBar}>
-          <View style={styles.deviceBadge}>
-            <View style={styles.onlineDot} />
-            <Text style={styles.deviceNameText}>Paired: {credentials.deviceName}</Text>
-          </View>
+          <TouchableOpacity
+            style={[styles.deviceBadge, !serverOnline && styles.deviceBadgeOffline]}
+            onPress={handleCheckConnection}
+            activeOpacity={0.75}
+          >
+            <View style={[styles.onlineDot, !serverOnline && styles.offlineDot]} />
+            <Text style={[styles.deviceNameText, !serverOnline && styles.deviceNameOffline]}>
+              {serverOnline
+                ? `Connected • ${serverUrl.replace(/^https?:\/\//, '').split('/')[0]}`
+                : 'Offline — Tap to Retry'}
+            </Text>
+          </TouchableOpacity>
           <TouchableOpacity onPress={handleUnpair} activeOpacity={0.7}>
             <Text style={styles.unpairText}>Disconnect</Text>
           </TouchableOpacity>
@@ -505,6 +553,11 @@ export default function App() {
             placeholderTextColor="#999"
             value={guestName}
             onChangeText={setGuestName}
+            onBlur={() => {
+              if (guestName.trim().length > 1) {
+                setGuestName(formatGuestNameTitleCase(guestName));
+              }
+            }}
             returnKeyType="done"
           />
           <Text style={styles.hint}>
@@ -654,15 +707,13 @@ export default function App() {
                   {activeItem.syncedUrl}
                 </Text>
 
-                {/* Share via WhatsApp / Native Share */}
+                {/* Direct 1-Tap WhatsApp + Fallback Share */}
                 <TouchableOpacity
                   style={styles.whatsappButton}
-                  onPress={handleShare}
+                  onPress={() => handleShare(true)}
                   activeOpacity={0.85}
                 >
-                  <Text style={styles.whatsappButtonText}>
-                    Open Share Sheet (WhatsApp / Messages)
-                  </Text>
+                  <Text style={styles.whatsappButtonText}>Send Directly on WhatsApp</Text>
                 </TouchableOpacity>
 
                 <View style={styles.secondaryActionRow}>
@@ -679,7 +730,15 @@ export default function App() {
                     onPress={() => activeItem.syncedUrl && handleOpenPreview(activeItem.syncedUrl)}
                     activeOpacity={0.85}
                   >
-                    <Text style={styles.previewButtonText}>Preview Card</Text>
+                    <Text style={styles.previewButtonText}>Preview</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.previewButton, { flex: 0.9 }]}
+                    onPress={() => handleShare(false)}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={styles.previewButtonText}>More</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -742,14 +801,67 @@ export default function App() {
             </TouchableOpacity>
           </View>
 
-          {recentInvites.length === 0 ? (
-            <Text style={styles.recentEmptyText}>
-              {recentLoading
-                ? 'Loading invitations...'
-                : 'No invitations created from this phone yet.'}
-            </Text>
-          ) : (
-            recentInvites.slice(0, 8).map((inv) => {
+          {recentInvites.length > 0 && (
+            <View style={styles.recentFilterBlock}>
+              <TextInput
+                style={styles.recentSearchInput}
+                placeholder="Search guest name..."
+                placeholderTextColor="#94A3B8"
+                value={recentQuery}
+                onChangeText={setRecentQuery}
+              />
+              <View style={styles.recentFilterRow}>
+                {(
+                  [
+                    { id: 'all', label: 'All' },
+                    { id: 'pending', label: 'Pending' },
+                    { id: 'viewed', label: 'Viewed' },
+                  ] as const
+                ).map((pill) => {
+                  const active = recentFilter === pill.id;
+                  return (
+                    <TouchableOpacity
+                      key={pill.id}
+                      onPress={() => setRecentFilter(pill.id)}
+                      style={[styles.filterPill, active && styles.filterPillActive]}
+                      activeOpacity={0.8}
+                    >
+                      <Text style={[styles.filterPillText, active && styles.filterPillTextActive]}>
+                        {pill.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {(() => {
+            const q = recentQuery.trim().toLowerCase();
+            const filtered = recentInvites.filter((inv) => {
+              if (q && !inv.guestName.toLowerCase().includes(q)) return false;
+              if (recentFilter === 'pending') {
+                return inv.status === 'created' || inv.status === 'share_opened';
+              }
+              if (recentFilter === 'viewed') {
+                return inv.status === 'viewed' || inv.status === 'downloaded';
+              }
+              return true;
+            });
+
+            if (filtered.length === 0) {
+              return (
+                <Text style={styles.recentEmptyText}>
+                  {recentLoading
+                    ? 'Loading invitations...'
+                    : recentInvites.length === 0
+                      ? 'No invitations created from this phone yet.'
+                      : 'No guests match your search/filter.'}
+                </Text>
+              );
+            }
+
+            return filtered.slice(0, 15).map((inv) => {
               const targetUrl = inv.url || buildInvitationUrl(serverUrl, inv.token);
               const eventTag =
                 inv.eventType === 'baraat'
@@ -757,26 +869,46 @@ export default function App() {
                   : inv.eventType === 'walima'
                     ? walimaDisplayLabel
                     : 'Both';
+              const statusLabel =
+                inv.status === 'downloaded'
+                  ? 'Saved'
+                  : inv.status === 'viewed'
+                    ? 'Viewed'
+                    : inv.status === 'share_opened'
+                      ? 'Shared'
+                      : 'Created';
+              const isPositive = inv.status === 'viewed' || inv.status === 'downloaded';
               return (
                 <View key={inv.id} style={styles.recentItem}>
                   <View style={styles.recentMeta}>
                     <Text style={styles.recentGuest} numberOfLines={1}>
                       {inv.guestName}
                     </Text>
-                    <Text style={styles.recentSub}>
-                      {eventTag} • {inv.maxGuests} seat{inv.maxGuests === 1 ? '' : 's'} •{' '}
-                      {inv.status.replace('_', ' ')} ({inv.viewCount} views)
-                    </Text>
+                    <View style={styles.recentSubRow}>
+                      <View
+                        style={[styles.statusMiniPill, isPositive && styles.statusMiniPillGreen]}
+                      >
+                        <Text
+                          style={[styles.statusMiniText, isPositive && styles.statusMiniTextGreen]}
+                        >
+                          {statusLabel}
+                        </Text>
+                      </View>
+                      <Text style={styles.recentSub}>
+                        {eventTag} • {inv.maxGuests} seat{inv.maxGuests === 1 ? '' : 's'} (
+                        {inv.viewCount} views)
+                      </Text>
+                    </View>
                   </View>
                   <View style={styles.recentActions}>
                     <TouchableOpacity
                       style={styles.recentActionChip}
                       onPress={() =>
-                        shareInvitationUrl(inv.guestName, inv.eventType, targetUrl, inv.id)
+                        shareInvitationUrl(inv.guestName, inv.eventType, targetUrl, inv.id, true)
                       }
                       activeOpacity={0.8}
                     >
-                      <Text style={styles.recentActionText}>Share</Text>
+                      <Text style={styles.recentActionText}>WhatsApp</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={styles.recentActionChipMuted}
@@ -795,8 +927,8 @@ export default function App() {
                   </View>
                 </View>
               );
-            })
-          )}
+            });
+          })()}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -843,6 +975,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     color: '#065F46',
+  },
+  deviceBadgeOffline: {
+    backgroundColor: '#FEF3C7',
+    borderColor: '#FCD34D',
+  },
+  offlineDot: {
+    backgroundColor: '#D97706',
+  },
+  deviceNameOffline: {
+    color: '#92400E',
   },
   unpairText: {
     fontSize: 12,
@@ -1266,5 +1408,67 @@ const styles = StyleSheet.create({
     color: '#5C441A',
     fontSize: 11,
     fontWeight: '600',
+  },
+  recentFilterBlock: {
+    marginBottom: 10,
+    gap: 8,
+  },
+  recentSearchInput: {
+    backgroundColor: '#FAF8F5',
+    borderWidth: 1,
+    borderColor: '#E2D7C5',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    fontSize: 13,
+    color: '#1E293B',
+  },
+  recentFilterRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  filterPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 16,
+    backgroundColor: '#F5EFE6',
+    borderWidth: 1,
+    borderColor: '#E2D7C5',
+  },
+  filterPillActive: {
+    backgroundColor: '#0D3828',
+    borderColor: '#0D3828',
+  },
+  filterPillText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#5C441A',
+  },
+  filterPillTextActive: {
+    color: '#FFFFFF',
+  },
+  recentSubRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 3,
+  },
+  statusMiniPill: {
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 6,
+  },
+  statusMiniPillGreen: {
+    backgroundColor: '#DCFCE7',
+  },
+  statusMiniText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#92400E',
+  },
+  statusMiniTextGreen: {
+    color: '#166534',
   },
 });

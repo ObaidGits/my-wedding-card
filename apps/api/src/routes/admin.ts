@@ -13,6 +13,9 @@ import { createInvitationSchema, InvitationStats, DeviceView } from '@wedding/co
 import { generateSecureToken, generatePairingCode } from '@wedding/shared';
 import { getCurrentSettings, updateSettings, resetSettingsToDefault } from '../services/settings';
 import crypto from 'crypto';
+import fs from 'fs/promises';
+import os from 'os';
+import path from 'path';
 
 export const adminRouter = new Hono();
 
@@ -241,6 +244,23 @@ adminRouter.get('/export', async (c) => {
   c.header('Content-Type', 'text/csv');
   c.header('Content-Disposition', 'attachment; filename="invitations-export.csv"');
   return c.text(csvContent);
+});
+
+// Safe WAL-consistent SQLite Database Backup
+adminRouter.get('/backup', async (c) => {
+  const tmpFile = path.join(os.tmpdir(), `wedding-backup-${crypto.randomUUID()}.db`);
+  try {
+    await getDatabase().backup(tmpFile);
+    const buffer = await fs.readFile(tmpFile);
+    const stamp = new Date().toISOString().slice(0, 10);
+    return c.body(new Uint8Array(buffer), 200, {
+      'Content-Type': 'application/octet-stream',
+      'Content-Disposition': `attachment; filename="wedding-backup-${stamp}.db"`,
+      'Cache-Control': 'no-store',
+    });
+  } finally {
+    await fs.unlink(tmpFile).catch(() => {});
+  }
 });
 
 // Delete / Revoke invitation

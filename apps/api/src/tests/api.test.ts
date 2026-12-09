@@ -434,6 +434,17 @@ describe('API Integration & Architecture Tests', () => {
       };
       expect(baraatJson.data).toHaveLength(0);
     });
+
+    it('Downloads a valid WAL-safe SQLite database backup', async () => {
+      const res = await app.request('/api/admin/backup', {
+        headers: { 'x-admin-token': adminSecret },
+      });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-disposition')).toContain('wedding-backup-');
+      const buf = new Uint8Array(await res.arrayBuffer());
+      const header = new TextDecoder().decode(buf.slice(0, 16));
+      expect(header).toBe('SQLite format 3\0');
+    });
   });
 
   describe('Device Revocation by Admin', () => {

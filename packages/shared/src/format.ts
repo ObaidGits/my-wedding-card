@@ -90,3 +90,59 @@ export function formatWebGreeting(guestName: string): string {
   }
   return `Dear ${clean}`;
 }
+
+const HONORIFIC_MAP: Record<string, string> = {
+  mr: 'Mr.',
+  'mr.': 'Mr.',
+  mrs: 'Mrs.',
+  'mrs.': 'Mrs.',
+  ms: 'Ms.',
+  'ms.': 'Ms.',
+  dr: 'Dr.',
+  'dr.': 'Dr.',
+  prof: 'Prof.',
+  'prof.': 'Prof.',
+  md: 'MD',
+  'md.': 'MD',
+};
+
+const LOWERCASE_CONNECTORS = new Set(['and', 'of', 'the', 'with']);
+
+/**
+ * Normalizes messy or voice-typed guest names into clean Title Case.
+ * Preserves common honorifics (Mr., Mrs., Ms., Dr., Prof., MD) and hyphenated parts.
+ */
+export function formatGuestNameTitleCase(input: string): string {
+  const clean = sanitizeInput(input).replace(/\s+/g, ' ');
+  if (!clean) return '';
+
+  return clean
+    .split(' ')
+    .map((word, idx) => {
+      if (!word) return word;
+      if (word === '&') return '&';
+
+      const lower = word.toLowerCase();
+      const honorific = HONORIFIC_MAP[lower];
+      if (honorific) return honorific;
+
+      if (idx > 0 && LOWERCASE_CONNECTORS.has(lower)) {
+        return lower;
+      }
+
+      const isAllLower = word === lower;
+      const isAllUpperLong = word === word.toUpperCase() && word.length > 2;
+
+      return word
+        .split('-')
+        .map((part) => {
+          if (!part) return part;
+          if (isAllLower || isAllUpperLong) {
+            return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+          }
+          return part.charAt(0).toUpperCase() + part.slice(1);
+        })
+        .join('-');
+    })
+    .join(' ');
+}

@@ -11,6 +11,7 @@ import {
   sanitizeInput,
   formatPersonalizedGreeting,
   formatWebGreeting,
+  formatGuestNameTitleCase,
 } from './format';
 
 describe('Shared Utilities', () => {
@@ -113,6 +114,15 @@ describe('Shared Utilities', () => {
       expect(formatWebGreeting('Dear Farhan')).toBe('Dear Farhan');
       expect(formatWebGreeting('')).toBe('Dear Guest');
       expect(formatWebGreeting('   ')).toBe('Dear Guest');
+    });
+
+    it('normalizes voice-typed and messy guest names cleanly', () => {
+      expect(formatGuestNameTitleCase('dr hamza khan')).toBe('Dr. Hamza Khan');
+      expect(formatGuestNameTitleCase('uncle   tariq and family')).toBe('Uncle Tariq and Family');
+      expect(formatGuestNameTitleCase('md faizan & family')).toBe('MD Faizan & Family');
+      expect(formatGuestNameTitleCase('mrs. amina begum')).toBe('Mrs. Amina Begum');
+      expect(formatGuestNameTitleCase('TARIQ ANWAR')).toBe('Tariq Anwar');
+      expect(formatGuestNameTitleCase('   ')).toBe('');
     });
   });
 });

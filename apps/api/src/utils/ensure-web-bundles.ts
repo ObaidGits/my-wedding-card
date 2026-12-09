@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 
-const WEB_BUILD_REVISION = '2026-12-10-fast-envelope-lazy-suite';
+const WEB_BUILD_REVISION = '2026-12-10-calendar-bulk-backup-v120';
 
 function getLatestMtimeMs(targetPath: string): number {
   if (!fs.existsSync(targetPath)) return 0;
