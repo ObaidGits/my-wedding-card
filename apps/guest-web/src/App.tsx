@@ -1,11 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
-import { InvitationPublicView, DEFAULT_WEDDING_SETTINGS, EventType } from '@wedding/contracts';
-import { fetchInvitation, fetchPublicSettings, recordDownload } from './services/api';
-import { downloadCardAsPdf, downloadCardAsJpg } from './services/cardCanvas';
+import { InvitationPublicView, DEFAULT_WEDDING_SETTINGS } from '@wedding/contracts';
+import { fetchInvitation, fetchPublicSettings } from './services/api';
 import { CardThemeId } from './services/invitationContent';
 import { RoyalEnvelope } from './components/RoyalEnvelope';
 import { RoyalPreloader } from './components/RoyalPreloader';
-import { CardCustomizerModal } from './components/controls/CardCustomizerModal';
 import { AlertCircle, Loader2 } from 'lucide-react';
 
 function buildPublicPreview(
@@ -56,23 +54,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [isEnvelopeOpened, setIsEnvelopeOpened] = useState(false);
   const [isCardArriving, setIsCardArriving] = useState(false);
-
-  // Live customization state (Name, Event selection Baraat/Walima/Both, Theme Palette)
-  const [customGuestName, setCustomGuestName] = useState<string>('');
-  const [selectedEvents, setSelectedEvents] = useState<{ baraat: boolean; walima: boolean }>({
-    baraat: false,
-    walima: false,
-  });
-  const customEventType: EventType =
-    selectedEvents.baraat && !selectedEvents.walima
-      ? 'baraat'
-      : !selectedEvents.baraat && selectedEvents.walima
-        ? 'walima'
-        : 'both';
-  const [themeId, setThemeId] = useState<CardThemeId>('royal-ivory');
-  const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
-  const [downloadingPdf, setDownloadingPdf] = useState(false);
-  const [downloadingJpg, setDownloadingJpg] = useState(false);
+  const themeId: CardThemeId = 'royal-ivory';
 
   const handleEnvelopeOpenComplete = () => {
     setIsEnvelopeOpened(true);
@@ -118,14 +100,6 @@ export function App() {
       fetchInvitation(extractedToken)
         .then((data) => {
           setInvitation(data);
-          const ev = data.eventType || 'both';
-          setSelectedEvents({
-            baraat: ev === 'baraat' || ev === 'both',
-            walima: ev === 'walima' || ev === 'both',
-          });
-          setCustomGuestName(
-            /^honou?red guest$/i.test((data.guestName || '').trim()) ? '' : data.guestName || '',
-          );
           updateSocialMeta(
             `${data.eventTitle} | ${data.coupleNames}`,
             `Together with their families, cordially invite you to celebrate the wedding union of ${data.coupleNames}.`,
@@ -153,70 +127,7 @@ export function App() {
     }
   }, []);
 
-  // Derive live effective invitation reflecting user's Name & Event customizations
-  const effectiveInvitation = useMemo<InvitationPublicView | null>(() => {
-    if (!invitation) return null;
-    const trimmedName = customGuestName.trim();
-    const effectiveName = trimmedName.length > 0 ? trimmedName : 'Honored Guest';
-    const settings = invitation.settings;
-    const isWalima = customEventType === 'walima';
-    const isBoth = customEventType === 'both';
-    const eventCfg = isWalima ? settings.walima : settings.baraat;
-    const eventTitle = isBoth
-      ? 'Nikaah, Baraat & Tuaam-e-Walima'
-      : isWalima
-        ? eventCfg.displayLabel || eventCfg.eventTitle || 'Tuaam-e-Walima'
-        : eventCfg.eventTitle || 'Nikaah & Baraat Ceremony';
-
-    return {
-      ...invitation,
-      guestName: effectiveName,
-      personalizedGreeting: effectiveName,
-      webGreeting: effectiveName,
-      eventType: customEventType,
-      eventTitle,
-      eventDetails: {
-        ...invitation.eventDetails,
-        eventType: customEventType,
-        eventTitle,
-        eventDate: eventCfg.eventDate,
-        eventDay: eventCfg.eventDay,
-        time: eventCfg.time,
-        programme: eventCfg.programme,
-        hallName: eventCfg.hallName,
-        address: eventCfg.address,
-        cityStatePin: eventCfg.cityStatePin,
-        googleMapsUrl: eventCfg.googleMapsUrl,
-        rsvpContact: eventCfg.rsvpContact,
-      },
-    };
-  }, [invitation, customGuestName, customEventType]);
-
-  const handleModalDownloadPdf = async () => {
-    if (!effectiveInvitation) return;
-    try {
-      setDownloadingPdf(true);
-      await downloadCardAsPdf(effectiveInvitation, themeId);
-      if (effectiveInvitation.token && effectiveInvitation.token !== 'PUBLIC-INVITE') {
-        await recordDownload(effectiveInvitation.token).catch(() => null);
-      }
-    } finally {
-      setDownloadingPdf(false);
-    }
-  };
-
-  const handleModalDownloadJpg = async () => {
-    if (!effectiveInvitation) return;
-    try {
-      setDownloadingJpg(true);
-      await downloadCardAsJpg(effectiveInvitation, themeId);
-      if (effectiveInvitation.token && effectiveInvitation.token !== 'PUBLIC-INVITE') {
-        await recordDownload(effectiveInvitation.token).catch(() => null);
-      }
-    } finally {
-      setDownloadingJpg(false);
-    }
-  };
+  const effectiveInvitation = invitation;
 
   const coupleDisplayName =
     effectiveInvitation?.coupleNames && effectiveInvitation.coupleNames !== 'Groom & Bride'
@@ -238,32 +149,14 @@ export function App() {
       <RoyalPreloader coupleNames={coupleDisplayName} isDataReady={!loading} />
 
       {isReady && effectiveInvitation ? (
-        <>
-          <RoyalEnvelope
-            invitation={effectiveInvitation}
-            themeId={themeId}
-            onOpenCustomizer={() => setIsCustomizerOpen(true)}
-            onOpen={handleEnvelopeOpenComplete}
-            isOpened={isEnvelopeOpened}
-            onReplay={handleReplay}
-            isCardArriving={isCardArriving}
-          />
-          <CardCustomizerModal
-            isOpen={isCustomizerOpen}
-            onClose={() => setIsCustomizerOpen(false)}
-            guestNameInput={customGuestName}
-            onGuestNameChange={setCustomGuestName}
-            selectedEvents={selectedEvents}
-            onSelectedEventsChange={setSelectedEvents}
-            eventType={customEventType}
-            themeId={themeId}
-            onThemeChange={setThemeId}
-            onDownloadPdf={handleModalDownloadPdf}
-            onDownloadJpg={handleModalDownloadJpg}
-            downloadingPdf={downloadingPdf}
-            downloadingJpg={downloadingJpg}
-          />
-        </>
+        <RoyalEnvelope
+          invitation={effectiveInvitation}
+          themeId={themeId}
+          onOpen={handleEnvelopeOpenComplete}
+          isOpened={isEnvelopeOpened}
+          onReplay={handleReplay}
+          isCardArriving={isCardArriving}
+        />
       ) : loading ? (
         <div
           style={{

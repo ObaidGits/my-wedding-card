@@ -10,6 +10,8 @@
     "dev:guest": "pnpm --filter @wedding/guest-web dev",
     "dev:admin": "pnpm --filter @wedding/admin-web dev",
     "dev:mobile": "pnpm --filter @wedding/mobile start",
+    "start": "pnpm --filter @wedding/api start",
+    "start:prod": "pnpm build && pnpm --filter @wedding/api start",
     "build": "pnpm -r --filter=!@wedding/mobile build",
     "build:all": "pnpm -r build",
     "test": "vitest run",

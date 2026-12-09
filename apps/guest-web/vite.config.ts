@@ -12,6 +12,11 @@ export default defineConfig({
         target: process.env.API_BASE_URL || 'http://localhost:3001',
         changeOrigin: true,
       },
+      '/admin': {
+        target: process.env.ADMIN_WEB_URL || 'http://localhost:5174',
+        changeOrigin: true,
+        ws: true,
+      },
     },
   },
   preview: {
@@ -22,6 +27,11 @@ export default defineConfig({
       '/api': {
         target: process.env.API_BASE_URL || 'http://localhost:3001',
         changeOrigin: true,
+      },
+      '/admin': {
+        target: process.env.ADMIN_WEB_URL || 'http://localhost:5174',
+        changeOrigin: true,
+        ws: true,
       },
     },
   },

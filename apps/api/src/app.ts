@@ -130,6 +130,7 @@ export function createApp() {
         rewriteRequestPath: (p) => p.replace(/^\/admin/, '') || '/',
       }),
     );
+    app.get('/admin/assets/*', (c) => c.text('Asset not found', 404));
     app.get('/admin/*', (c) => {
       c.header('Cache-Control', 'no-cache');
       const html = fs.readFileSync(path.join(adminDistDir, 'index.html'), 'utf-8');
@@ -137,6 +138,7 @@ export function createApp() {
     });
 
     app.use('/*', serveStatic({ root: guestDistRel }));
+    app.get('/assets/*', (c) => c.text('Asset not found', 404));
     app.get('/*', (c) => {
       c.header('Cache-Control', 'no-cache');
       const html = fs.readFileSync(path.join(guestDistDir, 'index.html'), 'utf-8');

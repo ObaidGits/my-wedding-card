@@ -56,7 +56,6 @@ export const WaxSeal: React.FC<WaxSealProps> = ({
       <img
         src="/assets/decorations/wax_seal_clean.webp"
         alt=""
-        fetchPriority="high"
         decoding="async"
         style={{
           width: '100%',

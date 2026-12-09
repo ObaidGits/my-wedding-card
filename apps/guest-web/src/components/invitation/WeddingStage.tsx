@@ -13,12 +13,10 @@ import { AudioControl } from '../controls/AudioControl';
 import { FullscreenControl } from '../controls/FullscreenControl';
 import { useEnvelopeAnimation } from '../../hooks/useEnvelopeAnimation';
 import { CARD_THEMES, CardThemeId } from '../../services/invitationContent';
-import { SlidersHorizontal } from 'lucide-react';
 
 interface WeddingStageProps {
   invitation: InvitationPublicView;
   themeId?: CardThemeId;
-  onOpenCustomizer?: () => void;
   onOpen: () => void;
   isOpened: boolean;
   onReplay?: () => void;
@@ -36,7 +34,6 @@ interface WeddingStageProps {
 export const WeddingStage: React.FC<WeddingStageProps> = ({
   invitation,
   themeId = 'royal-ivory',
-  onOpenCustomizer,
   onOpen,
   isOpened,
   onReplay,
@@ -110,26 +107,8 @@ export const WeddingStage: React.FC<WeddingStageProps> = ({
       <TableSetting isMobile={isMobile} />
 
       {/* ======================================================== */}
-      {/* 6. TOP-RIGHT CONTROLS & TOP-LEFT CUSTOMIZE BUTTON        */}
+      {/* 6. TOP-RIGHT CONTROLS                                     */}
       {/* ======================================================== */}
-      {onOpenCustomizer && (
-        <button
-          type="button"
-          onClick={onOpenCustomizer}
-          className="stage-customize-btn"
-          aria-label="Customize Card Name, Events & Colors"
-          title="Customize Card Name, Events & Colors"
-          style={{
-            left: isOpened
-              ? 'calc(clamp(8px, 2.5vw, 24px) + clamp(36px, 4.5vw, 42px) + 8px)'
-              : 'clamp(8px, 2.5vw, 24px)',
-          }}
-        >
-          <SlidersHorizontal size={15} color="#C6A15B" aria-hidden="true" />
-          <span className="customize-btn-label">Customize</span>
-        </button>
-      )}
-
       <div className="stage-control-group">
         <AudioControl />
         <FullscreenControl />
@@ -185,12 +164,7 @@ export const WeddingStage: React.FC<WeddingStageProps> = ({
                 zIndex: 20,
               }}
             >
-              <CardSuite3D
-                invitation={invitation}
-                themeId={themeId}
-                onOpenCustomizer={onOpenCustomizer}
-                onReplay={handleCardReplay}
-              />
+              <CardSuite3D invitation={invitation} themeId={themeId} onReplay={handleCardReplay} />
             </div>
           )}
 

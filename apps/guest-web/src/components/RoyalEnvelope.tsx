@@ -7,7 +7,6 @@ import { CardThemeId } from '../services/invitationContent';
 export interface RoyalEnvelopeProps {
   invitation: InvitationPublicView;
   themeId?: CardThemeId;
-  onOpenCustomizer?: () => void;
   onOpen: () => void;
   isOpened: boolean;
   onReplay?: () => void;
@@ -24,7 +23,6 @@ export interface RoyalEnvelopeProps {
 export const RoyalEnvelope: React.FC<RoyalEnvelopeProps> = ({
   invitation,
   themeId = 'royal-ivory',
-  onOpenCustomizer,
   onOpen,
   isOpened,
   onReplay,
@@ -34,7 +32,6 @@ export const RoyalEnvelope: React.FC<RoyalEnvelopeProps> = ({
     <WeddingStage
       invitation={invitation}
       themeId={themeId}
-      onOpenCustomizer={onOpenCustomizer}
       onOpen={onOpen}
       isOpened={isOpened}
       onReplay={onReplay}

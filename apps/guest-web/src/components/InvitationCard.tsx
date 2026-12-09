@@ -12,7 +12,6 @@ import {
   ArrowRight,
   ArrowLeft,
   RotateCcw,
-  SlidersHorizontal,
 } from 'lucide-react';
 import { InvitationPublicView } from '@wedding/contracts';
 import { recordDownload } from '../services/api';
@@ -25,7 +24,6 @@ import { BotanicalBorderFrame, LayeredArchFrame, OrnateArabesqueDivider } from '
 interface InvitationCardProps {
   invitation: InvitationPublicView;
   themeId?: CardThemeId;
-  onOpenCustomizer?: () => void;
   onReplay?: () => void;
   activeCardIndex?: number;
   onCardChange?: (index: number) => void;
@@ -47,7 +45,6 @@ export const indexToId: CardInsertId[] = ['invitation', 'programme', 'blessings'
 export const InvitationCard: React.FC<InvitationCardProps> = ({
   invitation,
   themeId = 'royal-ivory',
-  onOpenCustomizer,
   onReplay: _onReplay,
   activeCardIndex,
   onCardChange,
@@ -637,20 +634,9 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       )}
                     </div>
 
-                    {/* Bottom Card-Turn + Customize trigger */}
+                    {/* Bottom Card-Turn trigger */}
                     {!hideCardTurnControls && (
                       <div className="card-turn-control" style={{ justifyContent: 'center' }}>
-                        {onOpenCustomizer && (
-                          <button
-                            type="button"
-                            onClick={onOpenCustomizer}
-                            className="card-turn-btn"
-                            aria-label="Customize Name, Event or Colors"
-                          >
-                            <SlidersHorizontal size={13} />
-                            <span>Customize</span>
-                          </button>
-                        )}
                         <button
                           type="button"
                           onClick={() => handleSelectCard('programme')}
@@ -1459,31 +1445,6 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           <ImageIcon size={13} color={theme.goldDeep} />
                           {downloadingJpg ? 'Saving Image...' : 'Save as Image'}
                         </button>
-
-                        {onOpenCustomizer && (
-                          <button
-                            type="button"
-                            onClick={onOpenCustomizer}
-                            style={{
-                              backgroundColor: theme.paperInner,
-                              color: theme.textPrimary,
-                              border: `1.2px solid ${theme.gold}80`,
-                              padding: '6px 11px',
-                              borderRadius: '20px',
-                              fontSize: 'clamp(0.66rem, 1.85cqi, 0.78rem)',
-                              fontFamily: "var(--font-display, 'Cinzel', serif)",
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              minHeight: '34px',
-                            }}
-                          >
-                            <SlidersHorizontal size={12} color={theme.goldDeep} />
-                            Customize
-                          </button>
-                        )}
 
                         {(isBaraat
                           ? content.brideFamily.whatsapp || content.groomFamily.whatsapp

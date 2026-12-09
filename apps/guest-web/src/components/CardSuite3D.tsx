@@ -15,7 +15,6 @@ import {
   RotateCcw,
   ChevronLeft,
   ChevronRight,
-  SlidersHorizontal,
   Check,
 } from 'lucide-react';
 import { recordDownload } from '../services/api';
@@ -25,14 +24,12 @@ import { CardThemeId, resolveInvitationContent } from '../services/invitationCon
 interface CardSuite3DProps {
   invitation: InvitationPublicView;
   themeId?: CardThemeId;
-  onOpenCustomizer?: () => void;
   onReplay?: () => void;
 }
 
 export const CardSuite3D: React.FC<CardSuite3DProps> = ({
   invitation,
   themeId = 'royal-ivory',
-  onOpenCustomizer,
   onReplay: _onReplay,
 }) => {
   const [activeCardIndex, setActiveCardIndex] = useState(0);
@@ -355,7 +352,6 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({
             <InvitationCard
               invitation={invitation}
               themeId={themeId}
-              onOpenCustomizer={onOpenCustomizer}
               activeCardIndex={activeCardIndex}
               onCardChange={setActiveCardIndex}
               hideTabBar={true}
@@ -491,32 +487,6 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({
             <ImageIcon size={15} color="#E2BE70" />
             <span>{downloadingImg ? 'Saving Image...' : 'Save as Image'}</span>
           </button>
-
-          {onOpenCustomizer && (
-            <button
-              type="button"
-              onClick={onOpenCustomizer}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '8px 14px',
-                backgroundColor: 'rgba(10, 32, 22, 0.84)',
-                border: '1.2px solid rgba(198, 161, 91, 0.58)',
-                borderRadius: '26px',
-                color: '#F8F2E7',
-                fontSize: 'clamp(0.70rem, 1.8vw, 0.80rem)',
-                fontFamily: "var(--font-display, 'Cinzel', serif)",
-                fontWeight: 700,
-                letterSpacing: '0.5px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-              }}
-            >
-              <SlidersHorizontal size={14} color="#C6A15B" />
-              <span>Customize</span>
-            </button>
-          )}
         </div>
 
         {downloadSuccess && (
