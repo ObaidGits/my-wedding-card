@@ -40,12 +40,11 @@ export const HangingLantern: React.FC<HangingLanternProps> = ({ side, isMobile =
           top: '60%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          width: isMobile ? '80px' : '130px',
-          height: isMobile ? '80px' : '130px',
+          width: isMobile ? '96px' : '156px',
+          height: isMobile ? '96px' : '156px',
           borderRadius: '50%',
           background:
-            'radial-gradient(circle, rgba(255, 215, 120, 0.65) 0%, rgba(220, 140, 40, 0.25) 45%, transparent 75%)',
-          filter: 'blur(16px)',
+            'radial-gradient(circle, rgba(255, 215, 120, 0.58) 0%, rgba(220, 140, 40, 0.2) 42%, transparent 74%)',
           pointerEvents: 'none',
           animation: 'lanternGlowPulse 3.5s ease-in-out infinite alternate',
         }}
@@ -60,10 +59,9 @@ export const HangingLantern: React.FC<HangingLanternProps> = ({ side, isMobile =
           width: '100%',
           height: 'auto',
           display: 'block',
-          filter:
-            'drop-shadow(0 14px 24px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 14px rgba(255, 205, 90, 0.35))',
+          filter: 'drop-shadow(0 12px 18px rgba(0, 0, 0, 0.78))',
           pointerEvents: 'none',
-          transform: isLeft ? 'none' : 'scaleX(-1)',
+          transform: isLeft ? 'translateZ(0)' : 'scaleX(-1) translateZ(0)',
         }}
       />
     </div>

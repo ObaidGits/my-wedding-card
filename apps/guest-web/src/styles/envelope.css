@@ -29,15 +29,14 @@
 /* Ambient Radial Golden Aura behind the envelope */
 .envelope-ambient-aura {
   position: absolute;
-  inset: -15px;
-  border-radius: 22px;
+  inset: -26px;
+  border-radius: 28px;
   background: radial-gradient(
     ellipse at center,
-    rgba(198, 161, 91, 0.32) 0%,
-    rgba(16, 52, 38, 0.22) 50%,
-    transparent 72%
+    rgba(198, 161, 91, 0.28) 0%,
+    rgba(16, 52, 38, 0.16) 48%,
+    transparent 74%
   );
-  filter: blur(20px);
   pointer-events: none;
   z-index: 1;
 }

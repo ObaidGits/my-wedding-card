@@ -41,14 +41,14 @@ export const TableSetting: React.FC<TableSettingProps> = ({ className = '', isMo
           top: '54%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          width: isMobile ? '70px' : '110px',
-          height: isMobile ? '70px' : '110px',
+          width: isMobile ? '86px' : '132px',
+          height: isMobile ? '86px' : '132px',
           borderRadius: '50%',
           background:
-            'radial-gradient(circle, rgba(255, 215, 120, 0.7) 0%, rgba(230, 140, 35, 0.25) 45%, transparent 75%)',
-          filter: 'blur(16px)',
+            'radial-gradient(circle, rgba(255, 215, 120, 0.62) 0%, rgba(230, 140, 35, 0.2) 42%, transparent 74%)',
           pointerEvents: 'none',
           animation: 'lanternGlowPulse 4s ease-in-out infinite alternate',
+          willChange: 'opacity',
         }}
       />
 
@@ -61,8 +61,7 @@ export const TableSetting: React.FC<TableSettingProps> = ({ className = '', isMo
           width: '100%',
           height: 'auto',
           display: 'block',
-          filter:
-            'drop-shadow(0 12px 20px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 12px rgba(255, 200, 80, 0.25))',
+          filter: 'drop-shadow(0 12px 18px rgba(0, 0, 0, 0.78))',
           pointerEvents: 'none',
         }}
       />

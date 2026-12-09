@@ -247,17 +247,14 @@ body {
   0% {
     transform: translateY(-90px) scale(0.93);
     opacity: 0.15;
-    filter: blur(4px);
   }
   65% {
     transform: translateY(5px) scale(1.008);
     opacity: 1;
-    filter: blur(0px);
   }
   100% {
     transform: translateY(0px) scale(1);
     opacity: 1;
-    filter: blur(0px);
   }
 }
 

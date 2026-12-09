@@ -14,9 +14,6 @@ const HERO_ENVELOPE_ASSETS = [
   '/assets/decorations/ribbon_tails_clean.webp',
   '/assets/decorations/bismillah_gold.webp',
   '/assets/decorations/envelope_leatherette_texture.webp',
-];
-
-const AMBIENT_STAGE_ASSETS = [
   '/assets/decorations/lantern_hanging_clean.webp',
   '/assets/decorations/table_fanoos_silk_clean.webp',
   '/assets/decorations/floral_top_left_clean.webp',
@@ -61,7 +58,7 @@ function preloadImageAndDecode(src: string): Promise<void> {
 export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
   onLoaded,
   coupleNames = 'Zeeshan & Hafsha',
-  minDurationMs = 950,
+  minDurationMs = 420,
   isDataReady = true,
 }) => {
   const [progress, setProgress] = useState(0);
@@ -71,7 +68,7 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
   const [isFading, setIsFading] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
 
-  // Preload & decode core hero envelope assets first; warm corner ambient assets in background
+  // Preload & decode all visible envelope & stage assets before lifting preloader so scene appears unified
   useEffect(() => {
     let cancelled = false;
     const totalSteps = HERO_ENVELOPE_ASSETS.length;
@@ -85,17 +82,13 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
     };
 
     const heroPromises = HERO_ENVELOPE_ASSETS.map((src) => preloadImageAndDecode(src).then(bump));
-    // Warm ambient corner props in parallel without blocking initial envelope reveal
-    AMBIENT_STAGE_ASSETS.forEach((src) => {
-      void preloadImageAndDecode(src);
-    });
 
     const safetyTimeout = setTimeout(() => {
       if (!cancelled) {
         setAssetProgress(100);
         setAssetsReady(true);
       }
-    }, 4000);
+    }, 3500);
 
     Promise.all(heroPromises).then(() => {
       clearTimeout(safetyTimeout);
@@ -113,7 +106,7 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
 
   useEffect(() => {
     const hasSeen = sessionStorage.getItem('wedding_preloaded');
-    const targetDuration = hasSeen ? 350 : minDurationMs;
+    const targetDuration = hasSeen ? 150 : minDurationMs;
     const startTime = performance.now();
     let finishStarted = false;
     let fadeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -129,7 +122,7 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
 
       setProgress((prev) => Math.max(prev, gatedPct));
 
-      if (((allReady && timePct >= 100) || elapsed >= 4500) && !finishStarted) {
+      if (((allReady && timePct >= 100) || elapsed >= 3800) && !finishStarted) {
         finishStarted = true;
         setProgress(100);
         clearInterval(interval);
@@ -141,8 +134,8 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
           hideTimer = setTimeout(() => {
             setIsVisible(false);
             if (onLoaded) onLoaded();
-          }, 420);
-        }, 220);
+          }, 300);
+        }, 60);
       }
     }, 25);
 
@@ -236,10 +229,8 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         opacity: isFading ? 0 : 1,
-        transform: isFading ? 'scale(1.06)' : 'scale(1)',
-        filter: isFading ? 'blur(6px)' : 'none',
-        transition:
-          'opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease-out',
+        transition: 'opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
+        willChange: 'opacity',
         pointerEvents: isFading ? 'none' : 'auto',
         overflow: 'hidden',
       }}
@@ -296,8 +287,7 @@ export const RoyalPreloader: React.FC<RoyalPreloaderProps> = ({
           height: '420px',
           borderRadius: '50%',
           background:
-            'radial-gradient(circle, rgba(198, 161, 91, 0.24) 0%, rgba(6, 20, 14, 0) 70%)',
-          filter: 'blur(35px)',
+            'radial-gradient(circle, rgba(198, 161, 91, 0.22) 0%, rgba(198, 161, 91, 0.08) 42%, rgba(6, 20, 14, 0) 72%)',
           animation: 'ambientGlowPulse 4s infinite ease-in-out',
           pointerEvents: 'none',
         }}

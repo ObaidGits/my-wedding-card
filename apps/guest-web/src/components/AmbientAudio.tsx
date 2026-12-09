@@ -21,15 +21,15 @@ class RoyalAudioEngine {
   private userMuted = false;
   private listeners: Set<AudioListener> = new Set();
   private readonly backgroundVolume = 0.18; // Soft background level
+  private sourceAttached = false;
 
   constructor() {
     if (typeof window !== 'undefined') {
       try {
         const audio = new Audio();
         audio.loop = true;
-        audio.preload = 'auto';
-        // Lightweight 192kbps MP3 stream supported by all modern browsers
-        audio.src = '/audio/wedding-ambient.mp3';
+        // Defer downloading 1.3MB MP3 until user interacts so envelope & fonts load instantly
+        audio.preload = 'none';
         audio.volume = this.backgroundVolume;
         this.audio = audio;
 
@@ -127,6 +127,10 @@ class RoyalAudioEngine {
     this.userMuted = false;
 
     try {
+      if (!this.sourceAttached) {
+        this.audio.src = '/audio/wedding-ambient.mp3';
+        this.sourceAttached = true;
+      }
       this.audio.volume = 0.01;
       const playPromise = this.audio.play();
       if (playPromise !== undefined) {

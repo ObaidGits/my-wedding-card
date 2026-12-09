@@ -42,7 +42,7 @@ export const GoldDustCanvas: React.FC = () => {
     window.addEventListener('resize', handleResize, { passive: true });
 
     // Initialize lightweight floating gold embers + twinkling stars
-    const particleCount = Math.min(50, Math.max(30, Math.floor(width / 30)));
+    const particleCount = Math.min(34, Math.max(20, Math.floor(width / 42)));
     const particles: Particle[] = [];
 
     for (let i = 0; i < particleCount; i++) {
@@ -69,7 +69,7 @@ export const GoldDustCanvas: React.FC = () => {
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    // Draw 4-point delicate star
+    // Draw 4-point delicate star (compositor-only, zero CPU shadowBlur)
     const drawStar = (
       cx: number,
       cy: number,
@@ -81,10 +81,13 @@ export const GoldDustCanvas: React.FC = () => {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(angle);
-      ctx.fillStyle = color;
-      ctx.shadowColor = glow;
-      ctx.shadowBlur = size * 2.5;
 
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 1.45, 0, Math.PI * 2);
+      ctx.fillStyle = glow;
+      ctx.fill();
+
+      ctx.fillStyle = color;
       ctx.beginPath();
       // 4-point diamond star shape
       ctx.moveTo(0, -size);
@@ -131,19 +134,20 @@ export const GoldDustCanvas: React.FC = () => {
 
         const alpha = Math.max(0, p.opacity);
         const goldColor = `hsla(${p.hue}, 88%, 68%, ${alpha})`;
-        const glowColor = `hsla(${p.hue}, 95%, 62%, ${alpha * 0.9})`;
+        const glowColor = `hsla(${p.hue}, 95%, 62%, ${alpha * 0.24})`;
 
         if (p.isStar) {
           drawStar(p.x, p.y, p.size, p.rotation, goldColor, glowColor);
         } else {
-          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 2.1, 0, Math.PI * 2);
+          ctx.fillStyle = glowColor;
+          ctx.fill();
+
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fillStyle = goldColor;
-          ctx.shadowColor = glowColor;
-          ctx.shadowBlur = p.size * 3;
           ctx.fill();
-          ctx.restore();
         }
       }
 

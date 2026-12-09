@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { InvitationPublicView } from '@wedding/contracts';
 import { IslamicArch } from './IslamicArch';
 import { FloralDecorations } from './FloralDecorations';
@@ -8,11 +8,13 @@ import { WeddingHeading } from './WeddingHeading';
 import { WeddingFooter } from './WeddingFooter';
 import { Envelope } from './Envelope/Envelope';
 import { EnvelopeButton } from './Envelope/EnvelopeButton';
-import { CardSuite3D } from '../CardSuite3D';
 import { AudioControl } from '../controls/AudioControl';
 import { FullscreenControl } from '../controls/FullscreenControl';
 import { useEnvelopeAnimation } from '../../hooks/useEnvelopeAnimation';
 import { CARD_THEMES, CardThemeId } from '../../services/invitationContent';
+
+const loadCardSuite = () => import('../CardSuite3D');
+const CardSuite3D = lazy(() => loadCardSuite().then((m) => ({ default: m.CardSuite3D })));
 
 interface WeddingStageProps {
   invitation: InvitationPublicView;
@@ -50,7 +52,14 @@ export const WeddingStage: React.FC<WeddingStageProps> = ({
       setIsMobile(window.innerWidth <= 768 || window.innerWidth < window.innerHeight);
     };
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    // Warm CardSuite3D chunk quietly after initial envelope render
+    const prefetchTimer = setTimeout(() => {
+      void loadCardSuite();
+    }, 800);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(prefetchTimer);
+    };
   }, []);
 
   const { stage, startUnboxing, reset } = useEnvelopeAnimation({
@@ -164,7 +173,13 @@ export const WeddingStage: React.FC<WeddingStageProps> = ({
                 zIndex: 20,
               }}
             >
-              <CardSuite3D invitation={invitation} themeId={themeId} onReplay={handleCardReplay} />
+              <Suspense fallback={null}>
+                <CardSuite3D
+                  invitation={invitation}
+                  themeId={themeId}
+                  onReplay={handleCardReplay}
+                />
+              </Suspense>
             </div>
           )}
 

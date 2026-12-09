@@ -62,17 +62,16 @@
 /* Glossy Surface Specular Reflection of the Envelope and Lanterns */
 .wedding-stage-reflection {
   position: absolute;
-  left: 5%;
-  right: 5%;
+  left: 3%;
+  right: 3%;
   top: 0;
-  height: 90%;
+  height: 92%;
   background: radial-gradient(
     ellipse 55% 70% at 50% 0%,
-    rgba(217, 185, 110, 0.18) 0%,
-    rgba(16, 57, 43, 0.15) 45%,
+    rgba(217, 185, 110, 0.16) 0%,
+    rgba(16, 57, 43, 0.12) 45%,
     transparent 80%
   );
-  filter: blur(14px);
   pointer-events: none;
 }
 

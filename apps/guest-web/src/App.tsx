@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { InvitationPublicView, DEFAULT_WEDDING_SETTINGS } from '@wedding/contracts';
 import { fetchInvitation, fetchPublicSettings } from './services/api';
 import { CardThemeId } from './services/invitationContent';
@@ -39,13 +39,20 @@ function buildPublicPreview(
   };
 }
 
+function extractInitialToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  const match = window.location.pathname.match(/\/invite\/([A-Za-z0-9_-]+)/);
+  const queryParams = new URLSearchParams(window.location.search);
+  return match?.[1] || queryParams.get('token');
+}
+
+// Start API fetch immediately on module load (runs in parallel with asset decode)
+const initialToken = extractInitialToken();
+const initialInvitationPromise = initialToken ? fetchInvitation(initialToken) : null;
+const initialPublicSettingsPromise = !initialToken ? fetchPublicSettings() : null;
+
 export function App() {
-  const hasInviteToken = useMemo(() => {
-    if (typeof window === 'undefined') return false;
-    const match = window.location.pathname.match(/\/invite\/([A-Za-z0-9_-]+)/);
-    const queryParams = new URLSearchParams(window.location.search);
-    return Boolean(match?.[1] || queryParams.get('token'));
-  }, []);
+  const hasInviteToken = Boolean(initialToken);
 
   const [invitation, setInvitation] = useState<InvitationPublicView | null>(() =>
     hasInviteToken ? null : buildPublicPreview(DEFAULT_WEDDING_SETTINGS),
@@ -79,11 +86,6 @@ export function App() {
     }
     robotsMeta.setAttribute('content', 'noindex, nofollow');
 
-    const pathname = window.location.pathname;
-    const match = pathname.match(/\/invite\/([A-Za-z0-9_-]+)/);
-    const queryParams = new URLSearchParams(window.location.search);
-    const extractedToken = match?.[1] || queryParams.get('token');
-
     const updateSocialMeta = (title: string, desc: string) => {
       document.title = title;
       const ogTitle = document.querySelector('meta[property="og:title"]');
@@ -96,8 +98,8 @@ export function App() {
       if (twDesc) twDesc.setAttribute('content', desc);
     };
 
-    if (extractedToken) {
-      fetchInvitation(extractedToken)
+    if (initialInvitationPromise) {
+      initialInvitationPromise
         .then((data) => {
           setInvitation(data);
           updateSocialMeta(
@@ -110,9 +112,9 @@ export function App() {
           setError(err.message || 'Invitation not found');
           setLoading(false);
         });
-    } else {
+    } else if (initialPublicSettingsPromise) {
       // Render immediately with default settings and sync live settings asynchronously in background
-      fetchPublicSettings()
+      initialPublicSettingsPromise
         .then((publicSettings) => {
           const previewInvitation = buildPublicPreview(publicSettings);
           setInvitation(previewInvitation);

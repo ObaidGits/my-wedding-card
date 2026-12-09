@@ -19,6 +19,7 @@
   align-items: center;
   pointer-events: none;
   transform-origin: top center;
+  will-change: transform;
 }
 
 .hanging-lantern-left {
@@ -29,7 +30,7 @@
   animation: lanternSwayRight 8.2s ease-in-out infinite;
 }
 
-/* Ambient Radial Glow Behind Lanterns */
+/* Ambient Radial Glow Behind Lanterns (compositor-only, zero blur pass) */
 .lantern-ambient-glow {
   position: absolute;
   width: 140px;
@@ -37,13 +38,13 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255, 195, 90, 0.45) 0%,
-    rgba(225, 140, 40, 0.2) 40%,
-    transparent 70%
+    rgba(255, 195, 90, 0.4) 0%,
+    rgba(225, 140, 40, 0.16) 42%,
+    transparent 74%
   );
-  filter: blur(14px);
   pointer-events: none;
   animation: lanternGlowPulse 4s ease-in-out infinite alternate;
+  will-change: opacity;
 }
 
 /* Tabletop Fanoos Lantern (Bottom-Left) */
