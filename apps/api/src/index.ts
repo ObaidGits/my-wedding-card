@@ -1,6 +1,7 @@
 import { serve } from '@hono/node-server';
 import { createApp } from './app';
 import { runMigrations } from './db/migrate';
+import { ensureWebBundlesUpToDate } from './utils/ensure-web-bundles';
 import dotenv from 'dotenv';
 import path from 'path';
 
@@ -11,6 +12,9 @@ dotenv.config();
 
 const port = Number(process.env.SERVER_PORT || process.env.PORT) || 3001;
 const host = process.env.API_HOST || '0.0.0.0';
+
+// Ensure web bundles match synced source before mounting static routes
+ensureWebBundlesUpToDate();
 
 // Ensure database schema is migrated
 try {
