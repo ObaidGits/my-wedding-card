@@ -17,11 +17,7 @@ import {
 import { InvitationPublicView } from '@wedding/contracts';
 import { recordDownload } from '../services/api';
 import { downloadCardAsPdf, downloadCardAsJpg } from '../services/cardCanvas';
-import {
-  CARD_THEMES,
-  CardThemeId,
-  resolveInvitationContent,
-} from '../services/invitationContent';
+import { CARD_THEMES, CardThemeId, resolveInvitationContent } from '../services/invitationContent';
 import { CardTilt } from './CardTilt';
 import { CountdownTimer } from './CountdownTimer';
 import { BotanicalBorderFrame, LayeredArchFrame, OrnateArabesqueDivider } from './ornaments';
@@ -172,11 +168,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
     { id: 'blessings', num: 'III', label: 'Blessings & Keepsake', icon: <Users size={13} /> },
   ];
 
-  const badgeBg = isWalima
-    ? theme.badgeWalimaBg
-    : isBoth
-      ? theme.badgeBothBg
-      : theme.badgeBaraatBg;
+  const badgeBg = isWalima ? theme.badgeWalimaBg : isBoth ? theme.badgeBothBg : theme.badgeBaraatBg;
   const badgeColor = isWalima
     ? theme.badgeWalimaText
     : isBoth
@@ -601,8 +593,8 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                             Sat, {content.baraat.dateFormatted} &bull; {content.baraat.hallName}
                           </div>
                           <div>
-                            <strong style={{ color: theme.goldDeep }}>Tuaam-e-Walima:</strong>{' '}
-                            Mon, {content.walima.dateFormatted} &bull; {content.walima.hallName}
+                            <strong style={{ color: theme.goldDeep }}>Tuaam-e-Walima:</strong> Mon,{' '}
+                            {content.walima.dateFormatted} &bull; {content.walima.hallName}
                           </div>
                         </>
                       ) : isWalima ? (
@@ -614,7 +606,12 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                             </strong>{' '}
                             {content.walima.hallName}
                           </div>
-                          <div style={{ fontSize: 'clamp(0.64rem, 1.8cqi, 0.78rem)', color: theme.textSecondary }}>
+                          <div
+                            style={{
+                              fontSize: 'clamp(0.64rem, 1.8cqi, 0.78rem)',
+                              color: theme.textSecondary,
+                            }}
+                          >
                             {content.walima.address}, {content.walima.cityStatePin}
                           </div>
                         </>
@@ -627,7 +624,12 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                             </strong>{' '}
                             {content.baraat.hallName}
                           </div>
-                          <div style={{ fontSize: 'clamp(0.64rem, 1.8cqi, 0.78rem)', color: theme.textSecondary }}>
+                          <div
+                            style={{
+                              fontSize: 'clamp(0.64rem, 1.8cqi, 0.78rem)',
+                              color: theme.textSecondary,
+                            }}
+                          >
                             Nikaah: {content.baraat.nikahVenue} ({content.baraat.nikahTime}) &bull;{' '}
                             {content.baraat.address}
                           </div>
@@ -689,7 +691,11 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           marginBottom: '2px',
                         }}
                       >
-                        ✦ {isBoth ? 'Celebration Programme & Venues' : 'Celebration Programme & Venue'} ✦
+                        ✦{' '}
+                        {isBoth
+                          ? 'Celebration Programme & Venues'
+                          : 'Celebration Programme & Venue'}{' '}
+                        ✦
                       </div>
                       <div
                         style={{
@@ -699,7 +705,9 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           marginBottom: '4px',
                         }}
                       >
-                        For <strong style={{ color: theme.textPrimary }}>{content.guestDisplay}</strong> &bull; Host:{' '}
+                        For{' '}
+                        <strong style={{ color: theme.textPrimary }}>{content.guestDisplay}</strong>{' '}
+                        &bull; Host:{' '}
                         <strong style={{ color: theme.goldDeep }}>{content.hostingHeader}</strong>
                       </div>
 
@@ -789,9 +797,14 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                                 gap: '8px',
                               }}
                             >
-                              <div style={{ fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)', color: theme.textPrimary }}>
-                                <strong>{content.baraat.hallName}</strong> &bull; {content.baraat.address},{' '}
-                                {content.baraat.cityStatePin}
+                              <div
+                                style={{
+                                  fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)',
+                                  color: theme.textPrimary,
+                                }}
+                              >
+                                <strong>{content.baraat.hallName}</strong> &bull;{' '}
+                                {content.baraat.address}, {content.baraat.cityStatePin}
                               </div>
                               <a
                                 href={content.baraat.googleMapsUrl}
@@ -881,9 +894,14 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                                 gap: '8px',
                               }}
                             >
-                              <div style={{ fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)', color: theme.textPrimary }}>
-                                <strong>{content.walima.hallName}</strong> &bull; {content.walima.address},{' '}
-                                {content.walima.cityStatePin}
+                              <div
+                                style={{
+                                  fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)',
+                                  color: theme.textPrimary,
+                                }}
+                              >
+                                <strong>{content.walima.hallName}</strong> &bull;{' '}
+                                {content.walima.address}, {content.walima.cityStatePin}
                               </div>
                               <a
                                 href={content.walima.googleMapsUrl}
@@ -1069,7 +1087,9 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                                   }}
                                 >
                                   {ev.address},{' '}
-                                  <strong style={{ color: theme.textPrimary }}>{ev.cityStatePin}</strong>
+                                  <strong style={{ color: theme.textPrimary }}>
+                                    {ev.cityStatePin}
+                                  </strong>
                                 </p>
 
                                 <a
@@ -1212,7 +1232,9 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                               textTransform: 'uppercase',
                             }}
                           >
-                            {isBaraat ? 'Hosted With Love • Bride’s Father' : 'Bride Side • Nikaah & Baraat Host'}
+                            {isBaraat
+                              ? 'Hosted With Love • Bride’s Father'
+                              : 'Bride Side • Nikaah & Baraat Host'}
                           </div>
                           <div
                             style={{
@@ -1272,7 +1294,9 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                               textTransform: 'uppercase',
                             }}
                           >
-                            {isWalima ? 'Hosted With Warmth • Groom’s Father' : 'Groom Side • Tuaam-e-Walima Host'}
+                            {isWalima
+                              ? 'Hosted With Warmth • Groom’s Father'
+                              : 'Groom Side • Tuaam-e-Walima Host'}
                           </div>
                           <div
                             style={{
@@ -1528,7 +1552,9 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       )}
 
                       {downloadCount > 0 && (
-                        <div style={{ marginTop: '3px', fontSize: '0.68rem', color: theme.textMuted }}>
+                        <div
+                          style={{ marginTop: '3px', fontSize: '0.68rem', color: theme.textMuted }}
+                        >
                           Downloaded {downloadCount} {downloadCount === 1 ? 'time' : 'times'}
                         </div>
                       )}

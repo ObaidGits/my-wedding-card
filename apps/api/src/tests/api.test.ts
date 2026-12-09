@@ -265,6 +265,25 @@ describe('API Integration & Architecture Tests', () => {
       expect(json.success).toBe(true);
       expect(json.data.status).toBe('share_opened');
     });
+
+    it('Lists device invitations with enriched canonical guest URLs', async () => {
+      const res = await app.request('/api/mobile/invitations', {
+        headers: {
+          Authorization: `Bearer ${deviceToken}`,
+        },
+      });
+      expect(res.status).toBe(200);
+
+      const json = (await res.json()) as {
+        success: boolean;
+        data: Array<{ token: string; url: string; status: string }>;
+      };
+      expect(json.success).toBe(true);
+      expect(json.data.length).toBeGreaterThanOrEqual(1);
+      expect(json.data[0]?.token).toBe(testInvitationToken);
+      expect(json.data[0]?.url).toContain(`/invite/${testInvitationToken}`);
+      expect(json.data[0]?.status).toBe('share_opened');
+    });
   });
 
   describe('WhatsApp Link Preview Bot Crawler vs Human Guest View', () => {
@@ -377,11 +396,16 @@ describe('API Integration & Architecture Tests', () => {
         data: Array<{ guestName: string; eventType: string }>;
       };
       expect(bothJson.data.length).toBeGreaterThanOrEqual(1);
-      expect(bothJson.data.every((i) => i.eventType === 'both' && /honored/i.test(i.guestName))).toBe(true);
+      expect(
+        bothJson.data.every((i) => i.eventType === 'both' && /honored/i.test(i.guestName)),
+      ).toBe(true);
 
-      const resBaraat = await app.request('/api/admin/invitations?search=Honored&eventType=baraat', {
-        headers: { 'x-admin-token': adminSecret },
-      });
+      const resBaraat = await app.request(
+        '/api/admin/invitations?search=Honored&eventType=baraat',
+        {
+          headers: { 'x-admin-token': adminSecret },
+        },
+      );
       expect(resBaraat.status).toBe(200);
       const baraatJson = (await resBaraat.json()) as {
         success: boolean;

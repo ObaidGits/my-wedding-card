@@ -188,11 +188,7 @@ export const rsvpSettingsSchema = z.object({
   brideContactName: z.string().trim().default('Mr. Md. Imtiaz'),
   brideContactPhone: z.string().trim().default('+91 9748867099'),
   brideContactWhatsapp: z.string().trim().default('+91 9748867099'),
-  brideRsvpNames: z
-    .string()
-    .trim()
-    .optional()
-    .default('Rizwan Sadiq, Md Safwan, Md Musaib'),
+  brideRsvpNames: z.string().trim().optional().default('Rizwan Sadiq, Md Safwan, Md Musaib'),
   visibility: z.enum(['public', 'hidden']).default('public'),
   greetingStyle: z.enum(['formal_family', 'formal_individual', 'cordial']).default('formal_family'),
 });
@@ -278,8 +274,7 @@ export const DEFAULT_WEDDING_SETTINGS: WeddingSettings = {
     guardianNames: 'Mr. & Mrs. Meraj Khalid',
     familyIntroduction:
       'Request the pleasure of your company on the auspicious occasion of the Marriage ceremony of their beloved son',
-    familyAddress:
-      '130/1, Dr. Lal Mohan Bhattacharjee Road, Kolkata-700 014 (Pahari Apartment)',
+    familyAddress: '130/1, Dr. Lal Mohan Bhattacharjee Road, Kolkata-700 014 (Pahari Apartment)',
     contactDetails: '+91 9748867099',
   },
   brideFamily: {
@@ -288,8 +283,7 @@ export const DEFAULT_WEDDING_SETTINGS: WeddingSettings = {
     guardianNames: 'Mrs. & Mr. Md. Imtiaz',
     familyIntroduction:
       'Request the pleasure of your company at the Wedding Ceremony of their beloved daughter',
-    familyAddress:
-      '120/1, Dr. Lal Mohan Bhattacharjee Road, Kolkata-700 014',
+    familyAddress: '120/1, Dr. Lal Mohan Bhattacharjee Road, Kolkata-700 014',
     contactDetails: '+91 9748867099',
   },
   wording: {
@@ -320,7 +314,8 @@ export const DEFAULT_WEDDING_SETTINGS: WeddingSettings = {
     hallName: 'ALISHA ASHIYANA',
     address: '24, Sir Syed Ahmed Road',
     cityStatePin: 'Kolkata-700 014',
-    googleMapsUrl: 'https://maps.google.com/?q=Alisha+Ashiyana+24+Sir+Syed+Ahmed+Road+Kolkata+700014',
+    googleMapsUrl:
+      'https://maps.google.com/?q=Alisha+Ashiyana+24+Sir+Syed+Ahmed+Road+Kolkata+700014',
     rsvpContact: '+91 9748867099',
   },
   walima: {
@@ -336,7 +331,8 @@ export const DEFAULT_WEDDING_SETTINGS: WeddingSettings = {
     hallName: 'GULSHAN HALL',
     address: '81/1, Tiljala Road, E M Bypass 1st Crossing, Topsia',
     cityStatePin: 'Kolkata-700 046',
-    googleMapsUrl: 'https://maps.google.com/?q=Gulshan+Hall+81/1+Tiljala+Road+Topsia+Kolkata+700046',
+    googleMapsUrl:
+      'https://maps.google.com/?q=Gulshan+Hall+81/1+Tiljala+Road+Topsia+Kolkata+700046',
     rsvpContact: '+91 9748867099',
   },
   rsvp: {

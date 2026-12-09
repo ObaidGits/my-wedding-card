@@ -16,9 +16,7 @@ export const WeddingFooter: React.FC<WeddingFooterProps> = ({
   className = '',
 }) => {
   const displayNames =
-    coupleNames && coupleNames !== 'Groom & Bride'
-      ? coupleNames
-      : 'Zeeshan & Hafsha';
+    coupleNames && coupleNames !== 'Groom & Bride' ? coupleNames : 'Zeeshan & Hafsha';
 
   return (
     <footer
@@ -48,11 +46,23 @@ export const WeddingFooter: React.FC<WeddingFooterProps> = ({
           opacity: 0.8,
         }}
       >
-        <div style={{ flex: 1, height: '1px', background: 'linear-gradient(90deg, transparent, #C6A15B)' }} />
+        <div
+          style={{
+            flex: 1,
+            height: '1px',
+            background: 'linear-gradient(90deg, transparent, #C6A15B)',
+          }}
+        />
         <svg width="12" height="6" viewBox="0 0 12 6" fill="none">
           <circle cx="6" cy="3" r="1.5" fill="#DFC373" />
         </svg>
-        <div style={{ flex: 1, height: '1px', background: 'linear-gradient(270deg, transparent, #C6A15B)' }} />
+        <div
+          style={{
+            flex: 1,
+            height: '1px',
+            background: 'linear-gradient(270deg, transparent, #C6A15B)',
+          }}
+        />
       </div>
 
       {/* Responsive Inscription: 3-line layout on mobile, 1-line on desktop */}
@@ -72,7 +82,13 @@ export const WeddingFooter: React.FC<WeddingFooterProps> = ({
           Wedding Celebration of {displayNames} &bull; With Blessings, Love &amp; Prayers
         </span>
         <span className="footer-lines-mobile">
-          <span style={{ display: 'block', fontSize: 'clamp(0.5rem, 2vw, 0.62rem)', letterSpacing: '2px' }}>
+          <span
+            style={{
+              display: 'block',
+              fontSize: 'clamp(0.5rem, 2vw, 0.62rem)',
+              letterSpacing: '2px',
+            }}
+          >
             Wedding Celebration of
           </span>
           <span
@@ -86,7 +102,14 @@ export const WeddingFooter: React.FC<WeddingFooterProps> = ({
           >
             {displayNames}
           </span>
-          <span style={{ display: 'block', fontSize: 'clamp(0.48rem, 1.8vw, 0.58rem)', letterSpacing: '1.5px', opacity: 0.9 }}>
+          <span
+            style={{
+              display: 'block',
+              fontSize: 'clamp(0.48rem, 1.8vw, 0.58rem)',
+              letterSpacing: '1.5px',
+              opacity: 0.9,
+            }}
+          >
             With Blessings, Love &amp; Prayers
           </span>
         </span>

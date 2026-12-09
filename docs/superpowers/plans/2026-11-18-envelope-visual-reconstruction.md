@@ -7,6 +7,7 @@
 Completely redesign and reconstruct the Royal Wedding Invitation Envelope page (`apps/guest-web`) to achieve an authentic, luxurious, museum-grade Islamic wedding experience matching the target desktop (`media_1794829929921_ed06d6a8.jpg`) and mobile (`media_1794829929906_7d4e2e08.jpg`) references.
 
 ## Key Principles & Invariants
+
 1. **Never flatten the entire page into one image**: The page remains a responsive, interactive React application with dynamic text (guest names, couple names), 3D envelope fold, interactive wax seal & button, audio toggle, and fullscreen control.
 2. **Hybrid Asset Architecture**: Use high-resolution, isolated, transparent decorative assets (photographic jasmine blossoms, antique brass lanterns with glowing flames, draped silk dupatta, embossed flap relief, satin ribbon tails, molten wax seal) rather than primitive 5-circle CSS/SVG shapes.
 3. **No Visual Seams or Glaring Vectors**: Eliminate arbitrary overlapping wireframe lines, fake white diagonal gradient polygon "sunbeams", and harsh horizontal floor borders.

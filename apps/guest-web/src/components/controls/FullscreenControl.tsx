@@ -68,7 +68,8 @@ export const FullscreenControl: React.FC<FullscreenControlProps> = ({ className 
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = 'scale(1)';
         e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.6)';
-        e.currentTarget.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.7), inset 0 0 8px rgba(212, 175, 55, 0.15)';
+        e.currentTarget.style.boxShadow =
+          '0 4px 15px rgba(0, 0, 0, 0.7), inset 0 0 8px rgba(212, 175, 55, 0.15)';
       }}
     >
       {isFullscreen ? (

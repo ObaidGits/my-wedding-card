@@ -58,7 +58,10 @@ authRouter.post('/pair', async (c) => {
         if (new Date(codeRecord.expiresAt).getTime() < Date.now()) {
           throw new Error('PAIRING_CODE_EXPIRED');
         }
-        db.update(pairingCodes).set({ usedAt: now }).where(eq(pairingCodes.id, codeRecord.id)).run();
+        db.update(pairingCodes)
+          .set({ usedAt: now })
+          .where(eq(pairingCodes.id, codeRecord.id))
+          .run();
       } else {
         // 2. Dynamic / Reusable App Password check (Admin-configured, env, or open simple mode '*')
         let dbAppPassword: string | null = null;

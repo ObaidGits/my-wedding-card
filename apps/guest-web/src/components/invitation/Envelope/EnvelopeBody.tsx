@@ -35,11 +35,7 @@ const CornerFiligree: React.FC<{ className?: string }> = ({ className = '' }) =>
       fill="none"
     />
     <circle cx="6" cy="6" r="1.5" fill="#DFC373" />
-    <path
-      d="M 2 2 L 40 2 M 2 2 L 2 40"
-      stroke="url(#cornerGoldGrad)"
-      strokeWidth="1.6"
-    />
+    <path d="M 2 2 L 40 2 M 2 2 L 2 40" stroke="url(#cornerGoldGrad)" strokeWidth="1.6" />
   </svg>
 );
 

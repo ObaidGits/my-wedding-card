@@ -22,15 +22,7 @@ import { InvitationTable } from './components/InvitationTable';
 import { CreateModal } from './components/CreateModal';
 import { DeviceManagerModal } from './components/DeviceManagerModal';
 import { WeddingSettingsModal } from './components/WeddingSettingsModal';
-import {
-  Plus,
-  Download,
-  Search,
-  RefreshCw,
-  Smartphone,
-  Settings,
-  Lock,
-} from 'lucide-react';
+import { Plus, Download, Search, RefreshCw, Smartphone, Settings, Lock } from 'lucide-react';
 
 export function App() {
   const [stats, setStats] = useState<InvitationStats | null>(null);
@@ -126,7 +118,9 @@ export function App() {
             boxShadow: '0 10px 25px rgba(15, 23, 42, 0.08)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.5rem' }}>
+          <div
+            style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.5rem' }}
+          >
             <Lock size={20} color="#0F172A" />
             <h1 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#0F172A', margin: 0 }}>
               {coupleTitle} &bull; Admin Sign In
@@ -186,7 +180,13 @@ export function App() {
   }
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: 'clamp(1rem, 3vw, 2rem) clamp(0.85rem, 3vw, 1.5rem)' }}>
+    <div
+      style={{
+        maxWidth: '1200px',
+        margin: '0 auto',
+        padding: 'clamp(1rem, 3vw, 2rem) clamp(0.85rem, 3vw, 1.5rem)',
+      }}
+    >
       {/* Top Header */}
       <div
         style={{

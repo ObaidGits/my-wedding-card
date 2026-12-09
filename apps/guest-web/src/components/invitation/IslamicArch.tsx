@@ -94,16 +94,62 @@ export const IslamicArch: React.FC<IslamicArchProps> = ({ className = '', isMobi
               strokeWidth="0.5"
               strokeOpacity="0.08"
             />
-            <circle cx="18" cy="18" r="5" fill="none" stroke="#D9B96E" strokeWidth="0.4" strokeOpacity="0.06" />
-            <circle cx="0" cy="0" r="4" fill="none" stroke="#D9B96E" strokeWidth="0.4" strokeOpacity="0.06" />
-            <circle cx="36" cy="0" r="4" fill="none" stroke="#D9B96E" strokeWidth="0.4" strokeOpacity="0.06" />
-            <circle cx="0" cy="36" r="4" fill="none" stroke="#D9B96E" strokeWidth="0.4" strokeOpacity="0.06" />
-            <circle cx="36" cy="36" r="4" fill="none" stroke="#D9B96E" strokeWidth="0.4" strokeOpacity="0.06" />
+            <circle
+              cx="18"
+              cy="18"
+              r="5"
+              fill="none"
+              stroke="#D9B96E"
+              strokeWidth="0.4"
+              strokeOpacity="0.06"
+            />
+            <circle
+              cx="0"
+              cy="0"
+              r="4"
+              fill="none"
+              stroke="#D9B96E"
+              strokeWidth="0.4"
+              strokeOpacity="0.06"
+            />
+            <circle
+              cx="36"
+              cy="0"
+              r="4"
+              fill="none"
+              stroke="#D9B96E"
+              strokeWidth="0.4"
+              strokeOpacity="0.06"
+            />
+            <circle
+              cx="0"
+              cy="36"
+              r="4"
+              fill="none"
+              stroke="#D9B96E"
+              strokeWidth="0.4"
+              strokeOpacity="0.06"
+            />
+            <circle
+              cx="36"
+              cy="36"
+              r="4"
+              fill="none"
+              stroke="#D9B96E"
+              strokeWidth="0.4"
+              strokeOpacity="0.06"
+            />
           </pattern>
 
           {/* Arch Ambient Drop Shadow */}
           <filter id="archDepthShadow" x="-10%" y="-5%" width="120%" height="110%">
-            <feDropShadow dx="0" dy="12" stdDeviation="16" floodColor="#000000" floodOpacity="0.85" />
+            <feDropShadow
+              dx="0"
+              dy="12"
+              stdDeviation="16"
+              floodColor="#000000"
+              floodOpacity="0.85"
+            />
           </filter>
         </defs>
 

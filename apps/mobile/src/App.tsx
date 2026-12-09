@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   StyleSheet,
   Text,
@@ -11,10 +11,11 @@ import {
   SafeAreaView,
   StatusBar,
   ActivityIndicator,
+  Linking,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { EventType } from '@wedding/contracts';
-import { buildShareMessage } from '@wedding/shared';
+import { buildShareMessage, buildInvitationUrl } from '@wedding/shared';
 import {
   getDeviceCredentials,
   saveDeviceCredentials,
@@ -25,11 +26,22 @@ import {
 } from './services/storage';
 import {
   pairDevice,
+  verifyDeviceStatus,
   recordShareSheetOpened,
   MobileApiError,
   fetchPublicWeddingSettings,
+  fetchMobileInvitations,
+  MobileInvitationListItem,
 } from './services/api';
 import { createLocalDraft, syncOutboxItem, OutboxItem, getOutboxItems } from './services/outbox';
+
+const SEAT_OPTIONS = [
+  { value: 1, label: '1' },
+  { value: 2, label: '2' },
+  { value: 3, label: '3' },
+  { value: 4, label: '4' },
+  { value: 5, label: '5+' },
+];
 
 export default function App() {
   const [credentials, setCredentials] = useState<DeviceCredentials | null>(null);
@@ -39,6 +51,12 @@ export default function App() {
   const [initialLoading, setInitialLoading] = useState(true);
   const [weddingTitle, setWeddingTitle] = useState('Zeeshan & Hafsha');
   const [walimaDisplayLabel, setWalimaDisplayLabel] = useState('Walima');
+  const [hostInfo, setHostInfo] = useState({
+    brideFather: 'Mr. Md. Imtiaz',
+    groomFather: 'Mr. Meraj Khalid',
+    baraatHall: 'Alisha Ashiyana',
+    walimaHall: 'Gulshan Hall',
+  });
 
   // Pairing State
   const [pairingCode, setPairingCode] = useState('');
@@ -51,9 +69,12 @@ export default function App() {
   // Invitation Form State
   const [guestName, setGuestName] = useState('');
   const [eventType, setEventType] = useState<EventType>('baraat');
+  const [maxGuests, setMaxGuests] = useState<number>(2);
   const [actionLoading, setActionLoading] = useState(false);
   const [activeItem, setActiveItem] = useState<OutboxItem | null>(null);
   const [copied, setCopied] = useState(false);
+  const [recentInvites, setRecentInvites] = useState<MobileInvitationListItem[]>([]);
+  const [recentLoading, setRecentLoading] = useState(false);
   const [duplicateWarning, setDuplicateWarning] = useState<{
     id?: string;
     token?: string;
@@ -62,12 +83,26 @@ export default function App() {
     message?: string;
   } | null>(null);
 
-  // Initialize storage & dynamic settings
+  const loadRecentInvites = useCallback(async (url: string, token: string) => {
+    setRecentLoading(true);
+    try {
+      const items = await fetchMobileInvitations(url, token);
+      setRecentInvites(items);
+    } catch (err: unknown) {
+      if (err instanceof MobileApiError && (err.status === 401 || err.status === 403)) {
+        await clearDeviceCredentials();
+        setCredentials(null);
+      }
+    } finally {
+      setRecentLoading(false);
+    }
+  }, []);
+
+  // Initialize storage, verify active device credentials & fetch live wedding metadata
   useEffect(() => {
     async function init() {
       try {
         const [creds, url] = await Promise.all([getDeviceCredentials(), getServerUrl()]);
-        setCredentials(creds);
         setServerUrlState(url);
         setCustomServerUrl(url);
 
@@ -75,14 +110,33 @@ export default function App() {
           if (s) {
             if (s.couple?.coupleDisplayName) setWeddingTitle(s.couple.coupleDisplayName);
             if (s.walima?.displayLabel) setWalimaDisplayLabel(s.walima.displayLabel);
+            setHostInfo((prev) => ({
+              brideFather: s.brideFamily?.fatherName || prev.brideFather,
+              groomFather: s.groomFamily?.fatherName || prev.groomFather,
+              baraatHall: s.baraat?.hallName || prev.baraatHall,
+              walimaHall: s.walima?.hallName || prev.walimaHall,
+            }));
           }
         });
+
+        if (creds) {
+          const status = await verifyDeviceStatus(url, creds.deviceToken);
+          if (status === 'revoked') {
+            await clearDeviceCredentials();
+            setCredentials(null);
+          } else {
+            setCredentials(creds);
+            if (status === 'valid') {
+              void loadRecentInvites(url, creds.deviceToken);
+            }
+          }
+        }
       } finally {
         setInitialLoading(false);
       }
     }
-    init();
-  }, []);
+    void init();
+  }, [loadRecentInvites]);
 
   // Handle Pairing
   const handlePairDevice = async () => {
@@ -112,6 +166,7 @@ export default function App() {
       await Promise.all([saveDeviceCredentials(newCreds), saveServerUrl(targetUrl)]);
       setCredentials(newCreds);
       setServerUrlState(targetUrl);
+      void loadRecentInvites(targetUrl, newCreds.deviceToken);
       Alert.alert('Device Paired!', `Phone is now registered as "${res.deviceName}".`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Pairing failed';
@@ -123,28 +178,47 @@ export default function App() {
 
   const handleUnpair = () => {
     Alert.alert(
-      'Unpair Device',
-      'Are you sure you want to remove this phone registration? You will need a new pairing code to reconnect.',
+      'Disconnect Device',
+      'Are you sure you want to disconnect this phone? You can reconnect anytime using the app password.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Unpair',
+          text: 'Disconnect',
           style: 'destructive',
           onPress: async () => {
             await clearDeviceCredentials();
             setCredentials(null);
             setActiveItem(null);
+            setRecentInvites([]);
           },
         },
       ],
     );
   };
 
+  const handleRevokedError = async (err: unknown): Promise<boolean> => {
+    if (err instanceof MobileApiError && (err.status === 401 || err.status === 403)) {
+      await clearDeviceCredentials();
+      setCredentials(null);
+      setActiveItem(null);
+      setRecentInvites([]);
+      Alert.alert(
+        'Device Disconnected',
+        'This phone session expired or was revoked in Admin. Please reconnect using the app password.',
+      );
+      return true;
+    }
+    return false;
+  };
+
   // Create & Sync Invitation
   const handleCreateInvitation = async (forceAllowDuplicate = false) => {
     const trimmed = guestName.trim();
     if (trimmed.length === 1) {
-      Alert.alert('Enter Guest Name', 'Guest name must be at least 2 characters, or leave blank for Honored Guest.');
+      Alert.alert(
+        'Enter Guest Name',
+        'Guest name must be at least 2 characters, or leave blank for Honored Guest.',
+      );
       return;
     }
     const effectiveGuestName = trimmed || 'Honored Guest';
@@ -159,7 +233,7 @@ export default function App() {
     setDuplicateWarning(null);
 
     // 1. Create offline draft first (Outbox strategy)
-    const draft = createLocalDraft(effectiveGuestName, eventType, 1);
+    const draft = createLocalDraft(effectiveGuestName, eventType, maxGuests);
     setActiveItem(draft);
 
     // 2. Attempt immediate synchronization with server
@@ -171,7 +245,9 @@ export default function App() {
         forceAllowDuplicate,
       );
       setActiveItem({ ...synced });
+      void loadRecentInvites(serverUrl, credentials.deviceToken);
     } catch (err: unknown) {
+      if (await handleRevokedError(err)) return;
       if (err instanceof MobileApiError && err.code === 'DUPLICATE_INVITATION') {
         setDuplicateWarning(
           err.details as {
@@ -206,7 +282,9 @@ export default function App() {
       );
       setActiveItem({ ...synced });
       setDuplicateWarning(null);
+      void loadRecentInvites(serverUrl, credentials.deviceToken);
     } catch (err: unknown) {
+      if (await handleRevokedError(err)) return;
       const updated = getOutboxItems().find((i) => i.localId === activeItem.localId);
       if (updated) setActiveItem({ ...updated });
     } finally {
@@ -214,35 +292,30 @@ export default function App() {
     }
   };
 
-  // Open Native Android Share Sheet
-  const handleShare = async () => {
-    if (!activeItem?.syncedUrl || !credentials) return;
-
+  // Open Native Android Share Sheet for any synced invitation
+  const shareInvitationUrl = async (
+    targetGuest: string,
+    targetEvent: EventType,
+    targetUrl: string,
+    targetId?: string,
+  ) => {
+    if (!credentials) return;
     try {
-      const message = buildShareMessage(
-        activeItem.guestName,
-        activeItem.eventType,
-        activeItem.syncedUrl,
-      );
+      const message = buildShareMessage(targetGuest, targetEvent, targetUrl, weddingTitle);
 
-      // Log share sheet invocation to server audit trail in background
-      if (activeItem.syncedInvitation) {
-        recordShareSheetOpened(
-          serverUrl,
-          credentials.deviceToken,
-          activeItem.syncedInvitation.id,
-        ).catch(() => {});
+      if (targetId) {
+        recordShareSheetOpened(serverUrl, credentials.deviceToken, targetId).catch(() => {});
       }
 
       const eventLabel =
-        activeItem.eventType === 'baraat'
+        targetEvent === 'baraat'
           ? 'Baraat'
-          : activeItem.eventType === 'walima'
-            ? 'Walima'
+          : targetEvent === 'walima'
+            ? walimaDisplayLabel
             : 'Baraat & Walima';
       await Share.share({
         message,
-        title: `Wedding Invitation - ${eventLabel}`,
+        title: `${weddingTitle} Invitation - ${eventLabel}`,
       });
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Could not open share sheet';
@@ -250,12 +323,28 @@ export default function App() {
     }
   };
 
-  // Copy Link Only
-  const handleCopy = async () => {
+  const handleShare = async () => {
     if (!activeItem?.syncedUrl) return;
-    await Clipboard.setStringAsync(activeItem.syncedUrl);
+    await shareInvitationUrl(
+      activeItem.guestName,
+      activeItem.eventType,
+      activeItem.syncedUrl,
+      activeItem.syncedInvitation?.id,
+    );
+  };
+
+  const handleCopyUrl = async (targetUrl: string) => {
+    await Clipboard.setStringAsync(targetUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
+  };
+
+  const handleOpenPreview = async (targetUrl: string) => {
+    try {
+      await Linking.openURL(targetUrl);
+    } catch {
+      Alert.alert('Preview Unavailable', 'Could not open browser for this link.');
+    }
   };
 
   const handleReset = () => {
@@ -483,11 +572,33 @@ export default function App() {
           </View>
           <Text style={styles.hint}>
             {eventType === 'baraat'
-              ? 'Card Host: Bride’s Father (Mr. Md. Imtiaz) • Alisha Ashiyana'
+              ? `Card Host: Bride’s Father (${hostInfo.brideFather}) • ${hostInfo.baraatHall}`
               : eventType === 'walima'
-                ? 'Card Host: Groom’s Father (Mr. Meraj Khalid) • Gulshan Hall'
-                : 'Card Hosts: Both (Mr. Md. Imtiaz & Mr. Meraj Khalid)'}
+                ? `Card Host: Groom’s Father (${hostInfo.groomFather}) • ${hostInfo.walimaHall}`
+                : `Card Hosts: Both (${hostInfo.brideFather} & ${hostInfo.groomFather})`}
           </Text>
+
+          {/* Guest Seat Count */}
+          <Text style={[styles.label, { marginTop: 18 }]}>3. Invited Seats / Guests</Text>
+          <View style={styles.seatRow}>
+            {SEAT_OPTIONS.map((opt) => (
+              <TouchableOpacity
+                key={opt.value}
+                style={[styles.seatButton, maxGuests === opt.value && styles.seatButtonActive]}
+                onPress={() => setMaxGuests(opt.value)}
+                activeOpacity={0.8}
+              >
+                <Text
+                  style={[
+                    styles.seatButtonText,
+                    maxGuests === opt.value && styles.seatButtonTextActive,
+                  ]}
+                >
+                  {opt.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
 
           {/* Generate Button */}
           <TouchableOpacity
@@ -550,16 +661,23 @@ export default function App() {
                   </Text>
                 </TouchableOpacity>
 
-                {/* Copy Button */}
-                <TouchableOpacity
-                  style={styles.copyButton}
-                  onPress={handleCopy}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.copyButtonText}>
-                    {copied ? 'Link Copied to Clipboard!' : 'Copy Link Only'}
-                  </Text>
-                </TouchableOpacity>
+                <View style={styles.secondaryActionRow}>
+                  <TouchableOpacity
+                    style={[styles.copyButton, { flex: 1, marginBottom: 0 }]}
+                    onPress={() => activeItem.syncedUrl && handleCopyUrl(activeItem.syncedUrl)}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={styles.copyButtonText}>{copied ? 'Copied!' : 'Copy Link'}</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.previewButton, { flex: 1 }]}
+                    onPress={() => activeItem.syncedUrl && handleOpenPreview(activeItem.syncedUrl)}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={styles.previewButtonText}>Preview Card</Text>
+                  </TouchableOpacity>
+                </View>
 
                 <Text style={styles.shareDisclaimer}>
                   Note: Share Sheet Invocation opens your phone's sharing menu. WhatsApp delivery
@@ -606,6 +724,76 @@ export default function App() {
             </TouchableOpacity>
           </View>
         )}
+
+        {/* Recent Invitations Created by This Phone */}
+        <View style={styles.card}>
+          <View style={styles.recentHeader}>
+            <Text style={styles.recentTitle}>Recent Invites ({recentInvites.length})</Text>
+            <TouchableOpacity
+              onPress={() => credentials && loadRecentInvites(serverUrl, credentials.deviceToken)}
+              disabled={recentLoading}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.refreshText}>{recentLoading ? 'Refreshing...' : 'Refresh'}</Text>
+            </TouchableOpacity>
+          </View>
+
+          {recentInvites.length === 0 ? (
+            <Text style={styles.recentEmptyText}>
+              {recentLoading
+                ? 'Loading invitations...'
+                : 'No invitations created from this phone yet.'}
+            </Text>
+          ) : (
+            recentInvites.slice(0, 8).map((inv) => {
+              const targetUrl = inv.url || buildInvitationUrl(serverUrl, inv.token);
+              const eventTag =
+                inv.eventType === 'baraat'
+                  ? 'Baraat'
+                  : inv.eventType === 'walima'
+                    ? walimaDisplayLabel
+                    : 'Both';
+              return (
+                <View key={inv.id} style={styles.recentItem}>
+                  <View style={styles.recentMeta}>
+                    <Text style={styles.recentGuest} numberOfLines={1}>
+                      {inv.guestName}
+                    </Text>
+                    <Text style={styles.recentSub}>
+                      {eventTag} • {inv.maxGuests} seat{inv.maxGuests === 1 ? '' : 's'} •{' '}
+                      {inv.status.replace('_', ' ')} ({inv.viewCount} views)
+                    </Text>
+                  </View>
+                  <View style={styles.recentActions}>
+                    <TouchableOpacity
+                      style={styles.recentActionChip}
+                      onPress={() =>
+                        shareInvitationUrl(inv.guestName, inv.eventType, targetUrl, inv.id)
+                      }
+                      activeOpacity={0.8}
+                    >
+                      <Text style={styles.recentActionText}>Share</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.recentActionChipMuted}
+                      onPress={() => handleCopyUrl(targetUrl)}
+                      activeOpacity={0.8}
+                    >
+                      <Text style={styles.recentActionTextMuted}>Copy</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.recentActionChipMuted}
+                      onPress={() => handleOpenPreview(targetUrl)}
+                      activeOpacity={0.8}
+                    >
+                      <Text style={styles.recentActionTextMuted}>View</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              );
+            })
+          )}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -955,9 +1143,124 @@ const styles = StyleSheet.create({
   resetButton: {
     alignItems: 'center',
     paddingVertical: 8,
+    marginTop: 6,
   },
   resetButtonText: {
     color: '#777',
     fontSize: 14,
+  },
+  seatRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  seatButton: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: '#E2D7C5',
+    backgroundColor: '#FAF8F5',
+    alignItems: 'center',
+  },
+  seatButtonActive: {
+    borderColor: '#C5A059',
+    backgroundColor: '#FEF9EC',
+  },
+  seatButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#666',
+  },
+  seatButtonTextActive: {
+    color: '#5C441A',
+    fontWeight: '700',
+  },
+  secondaryActionRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 8,
+  },
+  previewButton: {
+    backgroundColor: '#F5EFE6',
+    borderWidth: 1.5,
+    borderColor: '#D8CEBF',
+    paddingVertical: 12,
+    borderRadius: 30,
+    alignItems: 'center',
+  },
+  previewButtonText: {
+    color: '#5C441A',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  recentHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  recentTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#2A2A2A',
+  },
+  refreshText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#8C6823',
+  },
+  recentEmptyText: {
+    fontSize: 13,
+    color: '#888',
+    fontStyle: 'italic',
+  },
+  recentItem: {
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#F3ECE2',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  recentMeta: {
+    flex: 1,
+  },
+  recentGuest: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1E293B',
+  },
+  recentSub: {
+    fontSize: 11,
+    color: '#64748B',
+    marginTop: 2,
+    textTransform: 'capitalize',
+  },
+  recentActions: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  recentActionChip: {
+    backgroundColor: '#25D366',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 14,
+  },
+  recentActionText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  recentActionChipMuted: {
+    backgroundColor: '#F3ECE2',
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 14,
+  },
+  recentActionTextMuted: {
+    color: '#5C441A',
+    fontSize: 11,
+    fontWeight: '600',
   },
 });

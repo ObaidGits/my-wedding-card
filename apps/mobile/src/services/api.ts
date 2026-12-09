@@ -44,15 +44,51 @@ export async function pairDevice(
   return data.data;
 }
 
-export async function verifyDevice(serverUrl: string, deviceToken: string): Promise<boolean> {
+export type DeviceVerificationState = 'valid' | 'revoked' | 'offline';
+
+export interface MobileInvitationListItem extends Invitation {
+  url?: string;
+}
+
+export async function verifyDeviceStatus(
+  serverUrl: string,
+  deviceToken: string,
+): Promise<DeviceVerificationState> {
   try {
     const res = await fetch(`${serverUrl}/api/auth/verify`, {
       headers: { Authorization: `Bearer ${deviceToken}` },
     });
-    return res.status === 200;
+    if (res.status === 200) return 'valid';
+    if (res.status === 401 || res.status === 403) return 'revoked';
+    return 'offline';
   } catch {
-    return false;
+    return 'offline';
   }
+}
+
+export async function verifyDevice(serverUrl: string, deviceToken: string): Promise<boolean> {
+  return (await verifyDeviceStatus(serverUrl, deviceToken)) === 'valid';
+}
+
+export async function fetchMobileInvitations(
+  serverUrl: string,
+  deviceToken: string,
+): Promise<MobileInvitationListItem[]> {
+  const res = await fetch(`${serverUrl}/api/mobile/invitations`, {
+    headers: { Authorization: `Bearer ${deviceToken}` },
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.success || !Array.isArray(data.data)) {
+    if (res.status === 401 || res.status === 403) {
+      throw new MobileApiError(
+        data?.error?.code || 'DEVICE_REVOKED',
+        data?.error?.message || 'Device authorization expired or revoked.',
+        res.status,
+      );
+    }
+    return [];
+  }
+  return data.data as MobileInvitationListItem[];
 }
 
 export async function fetchPublicWeddingSettings(

@@ -191,10 +191,17 @@ mobileRouter.get('/invitations', async (c) => {
     .from(invitations)
     .where(eq(invitations.deviceId, device.id))
     .orderBy(desc(invitations.createdAt))
+    .limit(30)
     .all();
+
+  const baseUrl = process.env.GUEST_WEB_URL || 'http://localhost:5173';
+  const enriched = results.map((row) => ({
+    ...row,
+    url: buildInvitationUrl(baseUrl, row.token),
+  }));
 
   return c.json({
     success: true,
-    data: results,
+    data: enriched,
   });
 });

@@ -111,7 +111,9 @@ export function createMultiPagePdfFromJpegs(pages: PdfPageInput[]): Blob {
       ),
     );
     parts.push(makeImageObj(imgObjNum, page));
-    parts.push(makeObj(cntObjNum, `<< /Length ${contentBytes.length} >>\nstream\n${contentStream}endstream`));
+    parts.push(
+      makeObj(cntObjNum, `<< /Length ${contentBytes.length} >>\nstream\n${contentStream}endstream`),
+    );
   });
 
   const totalObjects = 2 + pages.length * 3;
@@ -166,7 +168,10 @@ function wrapTextLines(
   const lines: string[] = [];
 
   for (const para of paragraphs) {
-    const words = para.trim().split(/[ \t]+/).filter(Boolean);
+    const words = para
+      .trim()
+      .split(/[ \t]+/)
+      .filter(Boolean);
     if (words.length === 0) continue;
     let current = words[0]!;
     for (let i = 1; i < words.length; i++) {
@@ -249,7 +254,12 @@ function drawGoldFoilCalligraphy(
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 3;
 
-  const grad = ctx.createLinearGradient(x - 320, y - fittedSize * 0.6, x + 320, y + fittedSize * 0.3);
+  const grad = ctx.createLinearGradient(
+    x - 320,
+    y - fittedSize * 0.6,
+    x + 320,
+    y + fittedSize * 0.3,
+  );
   grad.addColorStop(0, theme.goldDeep);
   grad.addColorStop(0.28, theme.gold);
   grad.addColorStop(0.5, theme.goldBright);
@@ -421,7 +431,12 @@ function drawRoyalCardFrame(ctx: CanvasRenderingContext2D, theme: CardThemePalet
   ctx.lineWidth = 1.1;
   for (let gx = 20; gx < CARD_W; gx += 42) {
     for (let gy = 20; gy < CARD_H; gy += 42) {
-      if (gx > ARCH_X + 20 && gx < ARCH_X + ARCH_W - 20 && gy > ARCH_Y + 120 && gy < ARCH_Y + ARCH_H - 20) {
+      if (
+        gx > ARCH_X + 20 &&
+        gx < ARCH_X + ARCH_W - 20 &&
+        gy > ARCH_Y + 120 &&
+        gy < ARCH_Y + ARCH_H - 20
+      ) {
         continue;
       }
       ctx.beginPath();
@@ -625,15 +640,7 @@ export function renderPage1InvitationCanvas(
 
   ctx.font = "italic 600 22px 'Playfair Display', 'Noto Serif', serif";
   ctx.fillStyle = theme.textMuted;
-  drawCenteredWrappedText(
-    ctx,
-    `✦  ${data.wording.bismillahEnglish}  ✦`,
-    cx,
-    242,
-    SAFE_W,
-    28,
-    2,
-  );
+  drawCenteredWrappedText(ctx, `✦  ${data.wording.bismillahEnglish}  ✦`, cx, 242, SAFE_W, 28, 2);
   ctx.restore();
 
   drawArabesqueDivider(ctx, cx, 276, 250, theme);
@@ -880,9 +887,7 @@ export function renderPage1InvitationCanvas(
   ctx.fillStyle = theme.textSecondary;
   ctx.font = "italic 500 23.5px 'Playfair Display', 'Noto Serif', serif";
   const verseText =
-    data.mode === 'baraat'
-      ? data.wording.brideQuote.replace('\n', ' ')
-      : data.wording.quranicVerse;
+    data.mode === 'baraat' ? data.wording.brideQuote.replace('\n', ' ') : data.wording.quranicVerse;
   const afterVerseY = drawCenteredWrappedText(
     ctx,
     verseText,
@@ -1314,11 +1319,7 @@ export function renderPage2ProgrammeCanvas(
   ctx.save();
   ctx.fillStyle = theme.goldDeep;
   ctx.font = "italic 600 21px 'Playfair Display', serif";
-  ctx.fillText(
-    'Insha Allah to be as per programme • Awaiting your gracious presence',
-    cx,
-    1575,
-  );
+  ctx.fillText('Insha Allah to be as per programme • Awaiting your gracious presence', cx, 1575);
   ctx.restore();
 
   return canvas;
@@ -1545,7 +1546,11 @@ export function renderPage3BlessingsCanvas(
 
     ctx.fillStyle = theme.textPrimary;
     ctx.font = "700 28px 'Playfair Display', serif";
-    ctx.fillText(`${data.baraat.day}, ${data.baraat.dateFormatted} • ${data.baraat.hallName}`, cx, summaryY + 88);
+    ctx.fillText(
+      `${data.baraat.day}, ${data.baraat.dateFormatted} • ${data.baraat.hallName}`,
+      cx,
+      summaryY + 88,
+    );
 
     ctx.fillStyle = theme.textSecondary;
     ctx.font = "500 20px 'Noto Serif', serif";
@@ -1590,7 +1595,11 @@ export function renderPage3BlessingsCanvas(
 
     ctx.fillStyle = theme.textPrimary;
     ctx.font = "700 28px 'Playfair Display', serif";
-    ctx.fillText(`${data.walima.day}, ${data.walima.dateFormatted} • ${data.walima.hallName}`, cx, summaryY + 88);
+    ctx.fillText(
+      `${data.walima.day}, ${data.walima.dateFormatted} • ${data.walima.hallName}`,
+      cx,
+      summaryY + 88,
+    );
 
     ctx.fillStyle = theme.textSecondary;
     ctx.font = "500 20px 'Noto Serif', serif";

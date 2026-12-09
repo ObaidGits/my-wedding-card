@@ -12,10 +12,7 @@ interface GuestGreetingProps {
  * Completely code-based with dynamic live text support, gilded cartouche corners,
  * and delicate gold flourish accents.
  */
-export const GuestGreeting: React.FC<GuestGreetingProps> = ({
-  guestName,
-  className = '',
-}) => {
+export const GuestGreeting: React.FC<GuestGreetingProps> = ({ guestName, className = '' }) => {
   const displayName = guestName || 'Dear Honored Guest';
 
   return (

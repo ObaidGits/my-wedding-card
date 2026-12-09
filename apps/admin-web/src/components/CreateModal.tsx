@@ -163,7 +163,14 @@ export const CreateModal: React.FC<CreateModalProps> = ({ isOpen, onClose, onSub
                 />
                 <span>
                   Baraat
-                  <span style={{ display: 'block', fontSize: '0.7rem', color: '#64748b', fontWeight: 400 }}>
+                  <span
+                    style={{
+                      display: 'block',
+                      fontSize: '0.7rem',
+                      color: '#64748b',
+                      fontWeight: 400,
+                    }}
+                  >
                     Mr. Md. Imtiaz
                   </span>
                 </span>
@@ -193,7 +200,14 @@ export const CreateModal: React.FC<CreateModalProps> = ({ isOpen, onClose, onSub
                 />
                 <span>
                   Walima
-                  <span style={{ display: 'block', fontSize: '0.7rem', color: '#64748b', fontWeight: 400 }}>
+                  <span
+                    style={{
+                      display: 'block',
+                      fontSize: '0.7rem',
+                      color: '#64748b',
+                      fontWeight: 400,
+                    }}
+                  >
                     Mr. Meraj Khalid
                   </span>
                 </span>
@@ -223,7 +237,14 @@ export const CreateModal: React.FC<CreateModalProps> = ({ isOpen, onClose, onSub
                 />
                 <span>
                   Both
-                  <span style={{ display: 'block', fontSize: '0.7rem', color: '#64748b', fontWeight: 400 }}>
+                  <span
+                    style={{
+                      display: 'block',
+                      fontSize: '0.7rem',
+                      color: '#64748b',
+                      fontWeight: 400,
+                    }}
+                  >
                     Both Fathers
                   </span>
                 </span>

@@ -103,7 +103,9 @@ export const BotanicalBorderFrame: React.FC<BotanicalBorderFrameProps> = ({
       </div>
 
       {/* Main Card Content */}
-      <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%' }}>{children}</div>
+      <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%' }}>
+        {children}
+      </div>
     </div>
   );
 };

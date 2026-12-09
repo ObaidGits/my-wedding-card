@@ -66,8 +66,7 @@ export async function getCurrentSettings(): Promise<{
     ) {
       validated.brideFamily.familyIntroduction =
         DEFAULT_WEDDING_SETTINGS.brideFamily.familyIntroduction;
-      validated.brideFamily.guardianNames =
-        DEFAULT_WEDDING_SETTINGS.brideFamily.guardianNames;
+      validated.brideFamily.guardianNames = DEFAULT_WEDDING_SETTINGS.brideFamily.guardianNames;
     }
     if (validated.brideFamily.fatherName === 'Mr. Md Imtiaz') {
       validated.brideFamily.fatherName = 'Mr. Md. Imtiaz';

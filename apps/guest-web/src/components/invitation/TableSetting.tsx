@@ -15,10 +15,7 @@ interface TableSettingProps {
  * - Resting naturally on the polished green marble floor with ambient cast shadow
  * - Proportioned cleanly to never obscure the guest plaque or footer inscription
  */
-export const TableSetting: React.FC<TableSettingProps> = ({
-  className = '',
-  isMobile = false,
-}) => {
+export const TableSetting: React.FC<TableSettingProps> = ({ className = '', isMobile = false }) => {
   const width = isMobile ? 'clamp(52px, 14vw, 82px)' : 'clamp(115px, 11vw, 165px)';
   const left = isMobile ? '4px' : 'clamp(20px, 3vw, 55px)';
   const bottom = isMobile ? '4px' : '14px';

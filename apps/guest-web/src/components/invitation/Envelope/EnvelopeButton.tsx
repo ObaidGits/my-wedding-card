@@ -12,10 +12,7 @@ interface EnvelopeButtonProps {
  * Provides clear interactive call-to-action directly beneath the royal envelope,
  * matching the visual reference with tapping hand icon, golden aura glow, and Lucide ChevronRight.
  */
-export const EnvelopeButton: React.FC<EnvelopeButtonProps> = ({
-  onClick,
-  className = '',
-}) => {
+export const EnvelopeButton: React.FC<EnvelopeButtonProps> = ({ onClick, className = '' }) => {
   return (
     <button
       onClick={onClick}

@@ -207,12 +207,19 @@ export const DeviceManagerModal: React.FC<DeviceManagerModalProps> = ({ isOpen, 
               borderRadius: '8px',
             }}
           >
-            <h3 style={{ fontSize: '0.95rem', fontWeight: 600, color: '#1e293b', margin: '0 0 0.4rem' }}>
+            <h3
+              style={{
+                fontSize: '0.95rem',
+                fontWeight: 600,
+                color: '#1e293b',
+                margin: '0 0 0.4rem',
+              }}
+            >
               Simple Mobile App Password (Recommended)
             </h3>
             <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '0 0 0.85rem 0' }}>
-              No one-time codes needed! Set any simple reusable password for family phones, or
-              leave blank to use your main Admin Password directly.
+              No one-time codes needed! Set any simple reusable password for family phones, or leave
+              blank to use your main Admin Password directly.
             </p>
 
             <label

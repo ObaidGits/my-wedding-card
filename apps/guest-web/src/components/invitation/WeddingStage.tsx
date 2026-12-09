@@ -170,9 +170,7 @@ export const WeddingStage: React.FC<WeddingStageProps> = ({
               />
 
               {/* Primary Illuminated Call-To-Action Button */}
-              {stage === 'idle' && (
-                <EnvelopeButton onClick={startUnboxing} />
-              )}
+              {stage === 'idle' && <EnvelopeButton onClick={startUnboxing} />}
             </div>
           ) : (
             <div

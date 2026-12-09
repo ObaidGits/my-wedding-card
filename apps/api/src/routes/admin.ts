@@ -26,12 +26,11 @@ function constantTimeEquals(a: string, b: string): boolean {
 // Authorization middleware for admin endpoints
 adminRouter.use('*', async (c, next) => {
   const secret = process.env.ADMIN_TOKEN_SECRET?.trim() || '';
-  const token =
-    (
-      c.req.header('x-admin-token') ||
-      c.req.header('authorization')?.replace(/^Bearer\s+/i, '') ||
-      ''
-    ).trim();
+  const token = (
+    c.req.header('x-admin-token') ||
+    c.req.header('authorization')?.replace(/^Bearer\s+/i, '') ||
+    ''
+  ).trim();
 
   // Fail closed in production when secret is missing; verify with constant-time compare when configured
   const requiresAuth = Boolean(secret) || process.env.NODE_ENV === 'production';

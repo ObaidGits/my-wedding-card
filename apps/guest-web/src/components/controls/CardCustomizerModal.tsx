@@ -133,7 +133,14 @@ export const CardCustomizerModal: React.FC<CardCustomizerModalProps> = ({
       </div>
 
       {/* Body */}
-      <div style={{ padding: '1.15rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+      <div
+        style={{
+          padding: '1.15rem 1.25rem',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '1.1rem',
+        }}
+      >
         {/* 1. Guest Name */}
         <div>
           <label
@@ -175,9 +182,7 @@ export const CardCustomizerModal: React.FC<CardCustomizerModalProps> = ({
           />
           <p style={{ fontSize: '0.72rem', color: '#78685B', marginTop: '4px' }}>
             Currently displayed as:{' '}
-            <strong style={{ color: '#2C221E' }}>
-              {guestNameInput.trim() || 'Honored Guest'}
-            </strong>
+            <strong style={{ color: '#2C221E' }}>{guestNameInput.trim() || 'Honored Guest'}</strong>
           </p>
         </div>
 

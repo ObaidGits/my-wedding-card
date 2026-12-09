@@ -64,7 +64,8 @@ export const AudioControl: React.FC<AudioControlProps> = ({ className = '' }) =>
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = 'scale(1)';
         e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.6)';
-        e.currentTarget.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.7), inset 0 0 8px rgba(212, 175, 55, 0.15)';
+        e.currentTarget.style.boxShadow =
+          '0 4px 15px rgba(0, 0, 0, 0.7), inset 0 0 8px rgba(212, 175, 55, 0.15)';
       }}
     >
       {isPlaying ? (
@@ -78,13 +79,7 @@ export const AudioControl: React.FC<AudioControlProps> = ({ className = '' }) =>
           aria-hidden="true"
         />
       ) : (
-        <VolumeX
-          size={18}
-          strokeWidth={2}
-          color="#DFC373"
-          opacity={0.75}
-          aria-hidden="true"
-        />
+        <VolumeX size={18} strokeWidth={2} color="#DFC373" opacity={0.75} aria-hidden="true" />
       )}
     </button>
   );

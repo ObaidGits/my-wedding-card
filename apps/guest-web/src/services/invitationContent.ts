@@ -262,16 +262,21 @@ export function resolveInvitationContent(
   const showAndFamily = !isDefaultHonored && !/family/i.test(guestDisplay);
 
   const rawGroomFullName = settings?.couple?.groomFullName || defaults.couple.groomFullName;
-  const groomFullName =
-    rawGroomFullName === 'Zeeshan' ? 'Obaidullah Zeeshan' : rawGroomFullName;
+  const groomFullName = rawGroomFullName === 'Zeeshan' ? 'Obaidullah Zeeshan' : rawGroomFullName;
   const brideFullName = settings?.couple?.brideFullName || defaults.couple.brideFullName;
   const coupleDisplayName =
     settings?.couple?.coupleDisplayName && settings.couple.coupleDisplayName !== 'Groom & Bride'
       ? settings.couple.coupleDisplayName
       : defaults.couple.coupleDisplayName;
 
-  const groomFather = settings?.groomFamily?.fatherName?.trim() || defaults.groomFamily.fatherName || 'Mr. Meraj Khalid';
-  const rawBrideFather = settings?.brideFamily?.fatherName?.trim() || defaults.brideFamily.fatherName || 'Mr. Md. Imtiaz';
+  const groomFather =
+    settings?.groomFamily?.fatherName?.trim() ||
+    defaults.groomFamily.fatherName ||
+    'Mr. Meraj Khalid';
+  const rawBrideFather =
+    settings?.brideFamily?.fatherName?.trim() ||
+    defaults.brideFamily.fatherName ||
+    'Mr. Md. Imtiaz';
   const brideFather = rawBrideFather === 'Mr. Md Imtiaz' ? 'Mr. Md. Imtiaz' : rawBrideFather;
 
   const rawGroomParents =

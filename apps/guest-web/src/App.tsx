@@ -8,7 +8,9 @@ import { RoyalPreloader } from './components/RoyalPreloader';
 import { CardCustomizerModal } from './components/controls/CardCustomizerModal';
 import { AlertCircle, Loader2 } from 'lucide-react';
 
-function buildPublicPreview(publicSettings: InvitationPublicView['settings']): InvitationPublicView {
+function buildPublicPreview(
+  publicSettings: InvitationPublicView['settings'],
+): InvitationPublicView {
   const coupleNames = publicSettings.couple.coupleDisplayName || 'Zeeshan & Hafsha';
   return {
     token: 'PUBLIC-INVITE',

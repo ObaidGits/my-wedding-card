@@ -14,9 +14,7 @@ interface HangingLanternProps {
 export const HangingLantern: React.FC<HangingLanternProps> = ({ side, isMobile = false }) => {
   const isLeft = side === 'left';
   const width = isMobile ? 'clamp(24px, 6.8vw, 40px)' : 'clamp(50px, 4.6vw, 72px)';
-  const horizontalOffset = isMobile
-    ? 'clamp(4px, 1.5vw, 16px)'
-    : 'clamp(90px, 12vw, 175px)';
+  const horizontalOffset = isMobile ? 'clamp(4px, 1.5vw, 16px)' : 'clamp(90px, 12vw, 175px)';
 
   return (
     <div

@@ -111,7 +111,9 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({
         createPortal(
           <button
             onClick={() => setViewMode(viewMode === '3d' ? 'classic' : '3d')}
-            aria-label={viewMode === '3d' ? 'Switch to 2D Classic Reader' : 'Switch to 3D Card Studio'}
+            aria-label={
+              viewMode === '3d' ? 'Switch to 2D Classic Reader' : 'Switch to 3D Card Studio'
+            }
             title={viewMode === '3d' ? 'Switch to 2D Classic Reader' : 'Switch to 3D Card Studio'}
             style={{
               position: 'fixed',
@@ -415,9 +417,7 @@ export const CardSuite3D: React.FC<CardSuite3DProps> = ({
                   fontWeight: 700,
                   letterSpacing: '0.5px',
                   cursor: 'pointer',
-                  border: isActive
-                    ? '1.4px solid #F7E8AA'
-                    : '1px solid rgba(198, 161, 91, 0.38)',
+                  border: isActive ? '1.4px solid #F7E8AA' : '1px solid rgba(198, 161, 91, 0.38)',
                   backgroundColor: isActive ? '#C6A15B' : 'rgba(8, 25, 18, 0.78)',
                   color: isActive ? '#122219' : '#DFC373',
                   boxShadow: isActive ? '0 0 14px rgba(198, 161, 91, 0.45)' : 'none',

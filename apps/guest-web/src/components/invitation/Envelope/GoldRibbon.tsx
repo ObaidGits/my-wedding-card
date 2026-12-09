@@ -25,9 +25,7 @@ export const GoldRibbon: React.FC<GoldRibbonProps> = ({ isParted = false, classN
         zIndex: 28,
         overflow: 'visible',
         opacity: isParted ? 0 : 1,
-        transform: isParted
-          ? 'translateZ(6px) scaleY(0.75)'
-          : 'translateZ(6px) scaleY(1)',
+        transform: isParted ? 'translateZ(6px) scaleY(0.75)' : 'translateZ(6px) scaleY(1)',
         transition: 'opacity 0.4s ease, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1)',
       }}
       aria-hidden="true"

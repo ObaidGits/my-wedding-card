@@ -24,14 +24,11 @@ export function buildShareMessage(
   coupleNames: string = 'Zeeshan & Hafsha',
 ): string {
   const eventName =
-    eventType === 'baraat'
-      ? 'Baraat'
-      : eventType === 'walima'
-        ? 'Walima'
-        : 'Baraat & Walima';
-  const greetingName = !guestName.trim() || /^honou?red guest$/i.test(guestName.trim())
-    ? 'Honored Guest'
-    : guestName.trim();
+    eventType === 'baraat' ? 'Baraat' : eventType === 'walima' ? 'Walima' : 'Baraat & Walima';
+  const greetingName =
+    !guestName.trim() || /^honou?red guest$/i.test(guestName.trim())
+      ? 'Honored Guest'
+      : guestName.trim();
   return (
     `Assalam-o-Alaikum ${greetingName},\n\n` +
     `You are cordially invited to celebrate the auspicious wedding ceremony of ${coupleNames} (${eventName}).\n\n` +

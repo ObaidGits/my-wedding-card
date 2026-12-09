@@ -35,11 +35,7 @@ const CornerFiligree: React.FC<{ className?: string }> = ({ className = '' }) =>
       fill="none"
     />
     <circle cx="6" cy="6" r="1.5" fill="#DFC373" />
-    <path
-      d="M 2 2 L 40 2 M 2 2 L 2 40"
-      stroke="url(#frontCornerGoldGrad)"
-      strokeWidth="1.6"
-    />
+    <path d="M 2 2 L 40 2 M 2 2 L 2 40" stroke="url(#frontCornerGoldGrad)" strokeWidth="1.6" />
   </svg>
 );
 
@@ -50,9 +46,7 @@ const CornerFiligree: React.FC<{ className?: string }> = ({ className = '' }) =>
  * Uses matching emerald botanical embossed leatherette across side folds and lower V-pocket
  * so the entire envelope presents one cohesive handcrafted floral design.
  */
-export const EnvelopeFrontPocket: React.FC<EnvelopeFrontPocketProps> = ({
-  className = '',
-}) => {
+export const EnvelopeFrontPocket: React.FC<EnvelopeFrontPocketProps> = ({ className = '' }) => {
   return (
     <div
       className={`envelope-front-pocket ${className}`}
@@ -167,7 +161,13 @@ export const EnvelopeFrontPocket: React.FC<EnvelopeFrontPocketProps> = ({
             <stop offset="100%" stopColor="#8C6718" />
           </linearGradient>
           <filter id="pocketRimGlow">
-            <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" floodColor="#000000" floodOpacity="0.8" />
+            <feDropShadow
+              dx="0"
+              dy="1.5"
+              stdDeviation="1.5"
+              floodColor="#000000"
+              floodOpacity="0.8"
+            />
           </filter>
         </defs>
         <polyline

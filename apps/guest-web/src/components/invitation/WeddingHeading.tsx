@@ -19,12 +19,10 @@ export const WeddingHeading: React.FC<WeddingHeadingProps> = ({
 }) => {
   // Ensure the couple name matches the verified physical card details
   const displayNames =
-    coupleNames && coupleNames !== 'Groom & Bride'
-      ? coupleNames
-      : 'Zeeshan & Hafsha';
+    coupleNames && coupleNames !== 'Groom & Bride' ? coupleNames : 'Zeeshan & Hafsha';
 
   return (
-      <header
+    <header
       className={`wedding-heading-container ${compact ? 'wedding-heading-compact' : ''} ${className}`}
       style={{
         display: 'flex',
@@ -51,7 +49,8 @@ export const WeddingHeading: React.FC<WeddingHeadingProps> = ({
           alignItems: 'center',
           justifyContent: 'center',
           marginBottom: compact ? '2px' : 'clamp(2px, 0.5dvh, 5px)',
-          filter: 'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(212, 175, 55, 0.45))',
+          filter:
+            'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(212, 175, 55, 0.45))',
         }}
         aria-label="Bismillah ar-Rahman ar-Rahim"
       >
@@ -142,7 +141,8 @@ export const WeddingHeading: React.FC<WeddingHeadingProps> = ({
           background: 'linear-gradient(135deg, #FFF4CE 0%, #DFC373 35%, #B3862D 65%, #FBF0CA 100%)',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
-          filter: 'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 14px rgba(212, 175, 55, 0.35))',
+          filter:
+            'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 14px rgba(212, 175, 55, 0.35))',
         }}
       >
         {displayNames}

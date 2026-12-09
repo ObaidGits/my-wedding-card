@@ -1,10 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import {
-  createLocalDraft,
-  getOutboxItems,
-  removeOutboxItem,
-  syncOutboxItem,
-} from './outbox';
+import { createLocalDraft, getOutboxItems, removeOutboxItem, syncOutboxItem } from './outbox';
 import * as mobileApi from './api';
 
 describe('Mobile Outbox & Offline Invariant', () => {
@@ -71,5 +66,17 @@ describe('Mobile Outbox & Offline Invariant', () => {
     expect(stored?.status).toBe('failed');
     expect(stored?.syncedUrl).toBeUndefined();
     expect(stored?.errorMessage).toBe('Duplicate exists');
+  });
+
+  it('verifies device token status cleanly across valid, revoked, and offline responses', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response(null, { status: 200 })));
+    expect(await mobileApi.verifyDeviceStatus('https://example.com', 'dt_ok')).toBe('valid');
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response(null, { status: 401 })));
+    expect(await mobileApi.verifyDeviceStatus('https://example.com', 'dt_bad')).toBe('revoked');
+
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new Error('Network offline')));
+    expect(await mobileApi.verifyDeviceStatus('https://example.com', 'dt_off')).toBe('offline');
+    vi.unstubAllGlobals();
   });
 });

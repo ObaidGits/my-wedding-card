@@ -1,10 +1,6 @@
 import React from 'react';
 import { InvitationPublicView } from '@wedding/contracts';
-import {
-  BotanicalBorderFrame,
-  LayeredArchFrame,
-  OrnateArabesqueDivider,
-} from '../../ornaments';
+import { BotanicalBorderFrame, LayeredArchFrame, OrnateArabesqueDivider } from '../../ornaments';
 import { EnvelopeTransitionStage } from '../../../hooks/useEnvelopeAnimation';
 
 import {
