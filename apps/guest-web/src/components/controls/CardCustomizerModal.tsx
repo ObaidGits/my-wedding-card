@@ -224,8 +224,8 @@ export const CardCustomizerModal: React.FC<CardCustomizerModalProps> = ({
                 <div style={{ fontWeight: 700, fontSize: '0.84rem', color: '#2C221E' }}>
                   Nikaah &amp; Baraat
                 </div>
-                <div style={{ fontSize: '0.70rem', color: '#6E6155' }}>
-                  Sat, 2 Jan • Bride-side &amp; Alisha Ashiyana
+                <div style={{ fontSize: '0.70rem', color: '#6E6155', lineHeight: 1.3 }}>
+                  Sat, 2 Jan • Bride&apos;s Father: <strong>Mr. Md. Imtiaz</strong>
                 </div>
               </div>
             </label>
@@ -252,8 +252,8 @@ export const CardCustomizerModal: React.FC<CardCustomizerModalProps> = ({
                 <div style={{ fontWeight: 700, fontSize: '0.84rem', color: '#2C221E' }}>
                   Tuaam-e-Walima
                 </div>
-                <div style={{ fontSize: '0.70rem', color: '#6E6155' }}>
-                  Mon, 4 Jan • Groom-side &amp; Gulshan Hall
+                <div style={{ fontSize: '0.70rem', color: '#6E6155', lineHeight: 1.3 }}>
+                  Mon, 4 Jan • Groom&apos;s Father: <strong>Mr. Meraj Khalid</strong>
                 </div>
               </div>
             </label>
@@ -281,16 +281,16 @@ export const CardCustomizerModal: React.FC<CardCustomizerModalProps> = ({
             }}
           >
             {eventType === 'both' && <Check size={13} />}
-            Include Both Events &amp; Full Groom + Bride Family Details
+            Include Both Ceremonies (Mr. Md. Imtiaz &amp; Mr. Meraj Khalid)
           </button>
-          <p style={{ fontSize: '0.68rem', color: '#78685B', marginTop: '4px' }}>
+          <p style={{ fontSize: '0.70rem', color: '#5E5146', marginTop: '4px', fontWeight: 500 }}>
             {isNeitherSelected
-              ? 'Neither selected — showing full details of both Baraat & Walima.'
+              ? 'Default: Both ceremonies shown (Mr. Md. Imtiaz & Mr. Meraj Khalid).'
               : eventType === 'baraat'
-                ? 'Showing full Bride-side & Nikaah/Baraat details + concise Groom-side details.'
+                ? 'Card & PDF show Nikaah & Baraat only • Bride’s Father: Mr. Md. Imtiaz.'
                 : eventType === 'walima'
-                  ? 'Showing full Groom-side & Tuaam-e-Walima details + concise Bride-side details.'
-                  : 'Showing full Groom-side & Bride-side details for both ceremonies.'}
+                  ? 'Card & PDF show Tuaam-e-Walima Reception only • Groom’s Father: Mr. Meraj Khalid.'
+                  : 'Card & PDF show both ceremonies • Hosts: Mr. Md. Imtiaz & Mr. Meraj Khalid.'}
           </p>
         </div>
 

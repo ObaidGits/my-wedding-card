@@ -88,17 +88,17 @@
   flex-direction: column;
   align-items: center;
   justify-content: safe center;
-  gap: clamp(6px, 1.4dvh, 18px);
+  gap: clamp(4px, 0.9dvh, 10px);
   box-sizing: border-box;
-  padding: clamp(0.4rem, 1.2dvh, 0.9rem) clamp(0.65rem, 2.5vw, 2rem);
+  padding: clamp(0.25rem, 0.7dvh, 0.65rem) clamp(0.65rem, 2.5vw, 2rem);
   z-index: 10;
 }
 
 /* Desktop layout: Wide proportional distribution */
 @media (min-width: 769px) {
   .wedding-stage-canvas {
-    padding-top: clamp(0.45rem, 1.2dvh, 0.85rem);
-    padding-bottom: clamp(0.45rem, 1.2dvh, 0.85rem);
+    padding-top: clamp(0.25rem, 0.6dvh, 0.55rem);
+    padding-bottom: clamp(0.25rem, 0.6dvh, 0.55rem);
   }
 }
 

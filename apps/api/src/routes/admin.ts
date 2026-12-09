@@ -16,14 +16,26 @@ import crypto from 'crypto';
 
 export const adminRouter = new Hono();
 
+function constantTimeEquals(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 // Authorization middleware for admin endpoints
 adminRouter.use('*', async (c, next) => {
-  const secret = process.env.ADMIN_TOKEN_SECRET;
+  const secret = process.env.ADMIN_TOKEN_SECRET?.trim() || '';
   const token =
-    c.req.header('x-admin-token') || c.req.header('authorization')?.replace(/^Bearer\s+/i, '');
+    (
+      c.req.header('x-admin-token') ||
+      c.req.header('authorization')?.replace(/^Bearer\s+/i, '') ||
+      ''
+    ).trim();
 
-  // In development, allow default if not set, but enforce strictly when configured
-  if (secret && token !== secret) {
+  // Fail closed in production when secret is missing; verify with constant-time compare when configured
+  const requiresAuth = Boolean(secret) || process.env.NODE_ENV === 'production';
+  if (requiresAuth && (!secret || !token || !constantTimeEquals(token, secret))) {
     return c.json(
       {
         success: false,

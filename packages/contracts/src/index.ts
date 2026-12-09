@@ -174,7 +174,7 @@ export const eventDetailSchema = z.object({
 });
 
 export const rsvpSettingsSchema = z.object({
-  groomContactName: z.string().trim().default('Mr. & Mrs. Meraj Khalid'),
+  groomContactName: z.string().trim().default('Mr. Meraj Khalid'),
   groomContactPhone: z.string().trim().default('+91 9748867099'),
   groomContactWhatsapp: z.string().trim().default('+91 9748867099'),
   groomRsvpNames: z
@@ -185,7 +185,7 @@ export const rsvpSettingsSchema = z.object({
       'Md Jalal, Md. Mumtaz Alam, Md. Ekram, Md. Maqsud, Mahfooz Alam, Md. Rafique, Saifullah Faizan, Khalilullah Rehan',
     ),
   groomRsvpFooter: z.string().trim().optional().default('All Relatives & Friends'),
-  brideContactName: z.string().trim().default('Mrs. & Mr. Md Imtiaz'),
+  brideContactName: z.string().trim().default('Mr. Md. Imtiaz'),
   brideContactPhone: z.string().trim().default('+91 9748867099'),
   brideContactWhatsapp: z.string().trim().default('+91 9748867099'),
   brideRsvpNames: z
@@ -264,7 +264,7 @@ export interface ResolvedEventDetails {
 export const DEFAULT_WEDDING_SETTINGS: WeddingSettings = {
   isDemo: false,
   couple: {
-    groomFullName: 'Zeeshan',
+    groomFullName: 'Obaidullah Zeeshan',
     groomDisplayName: 'Zeeshan',
     brideFullName: 'Hafsha Imtiaz',
     brideDisplayName: 'Hafsha',
@@ -283,9 +283,9 @@ export const DEFAULT_WEDDING_SETTINGS: WeddingSettings = {
     contactDetails: '+91 9748867099',
   },
   brideFamily: {
-    fatherName: 'Mr. Md Imtiaz',
-    motherName: 'Mrs. Md Imtiaz',
-    guardianNames: 'Mrs. & Mr. Md Imtiaz',
+    fatherName: 'Mr. Md. Imtiaz',
+    motherName: 'Mrs. Md. Imtiaz',
+    guardianNames: 'Mrs. & Mr. Md. Imtiaz',
     familyIntroduction:
       'Request the pleasure of your company at the Wedding Ceremony of their beloved daughter',
     familyAddress:

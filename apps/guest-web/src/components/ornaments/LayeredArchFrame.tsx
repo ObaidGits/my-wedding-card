@@ -33,11 +33,11 @@ export const LayeredArchFrame: React.FC<LayeredArchFrameProps> = ({
         position: 'relative',
         width: '100%',
         height: '100%',
-        borderRadius: 'clamp(48px, 11vw, 75px) clamp(48px, 11vw, 75px) 14px 14px',
+        borderRadius: 'clamp(38px, 10cqi, 62px) clamp(38px, 10cqi, 62px) 14px 14px',
         border: `2px solid ${goldColor}`,
         boxShadow: '0 18px 45px -8px rgba(0, 0, 0, 0.2), inset 0 0 50px rgba(220, 205, 175, 0.18)',
         padding:
-          'clamp(1.35rem, 3.8cqh, 2.30rem) clamp(0.64rem, 2.4cqi, 1.25rem) clamp(0.35rem, 1.1cqh, 0.85rem)',
+          'clamp(1.1rem, 3.1cqh, 1.75rem) clamp(0.85rem, 3.2cqi, 1.55rem) clamp(0.5rem, 1.3cqh, 0.9rem)',
         textAlign: 'center',
         display: 'flex',
         flexDirection: 'column',
@@ -58,7 +58,7 @@ export const LayeredArchFrame: React.FC<LayeredArchFrameProps> = ({
         style={{
           position: 'absolute',
           inset: '6px',
-          borderRadius: 'clamp(42px, 10vw, 69px) clamp(42px, 10vw, 69px) 10px 10px',
+          borderRadius: 'clamp(34px, 9cqi, 57px) clamp(34px, 9cqi, 57px) 10px 10px',
           border: `1.2px solid ${goldColor}B3`,
           pointerEvents: 'none',
           zIndex: 1,
@@ -70,7 +70,7 @@ export const LayeredArchFrame: React.FC<LayeredArchFrameProps> = ({
         style={{
           position: 'absolute',
           inset: '10px',
-          borderRadius: 'clamp(38px, 9.5vw, 65px) clamp(38px, 9.5vw, 65px) 7px 7px',
+          borderRadius: 'clamp(30px, 8.4cqi, 53px) clamp(30px, 8.4cqi, 53px) 7px 7px',
           border: `0.8px dashed ${goldColor}73`,
           pointerEvents: 'none',
           zIndex: 1,

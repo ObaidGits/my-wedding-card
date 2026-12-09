@@ -242,7 +242,7 @@ export const DeviceManagerModal: React.FC<DeviceManagerModalProps> = ({ isOpen, 
                 placeholder={
                   allowAnyPassword
                     ? 'Open mode enabled (any password works)'
-                    : 'e.g. zeeshan123 (leave empty for Admin Password)'
+                    : 'Enter a shared pass (leave empty for Admin Password)'
                 }
                 value={allowAnyPassword ? '' : appPasswordInput}
                 onChange={(e) => setAppPasswordInput(e.target.value)}

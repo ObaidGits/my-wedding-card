@@ -157,6 +157,7 @@ export interface ResolvedInvitationContent {
   hostingHeader: string;
   hostingIntro: string;
   groomFamily: {
+    fatherName: string;
     parents: string;
     address: string;
     shortAddress: string;
@@ -166,6 +167,7 @@ export interface ResolvedInvitationContent {
     rsvpFooter: string;
   };
   brideFamily: {
+    fatherName: string;
     parents: string;
     address: string;
     shortAddress: string;
@@ -259,12 +261,18 @@ export function resolveInvitationContent(
   const guestDisplay = isDefaultHonored ? 'Honored Guest' : rawName;
   const showAndFamily = !isDefaultHonored && !/family/i.test(guestDisplay);
 
-  const groomFullName = settings?.couple?.groomFullName || defaults.couple.groomFullName;
+  const rawGroomFullName = settings?.couple?.groomFullName || defaults.couple.groomFullName;
+  const groomFullName =
+    rawGroomFullName === 'Zeeshan' ? 'Obaidullah Zeeshan' : rawGroomFullName;
   const brideFullName = settings?.couple?.brideFullName || defaults.couple.brideFullName;
   const coupleDisplayName =
     settings?.couple?.coupleDisplayName && settings.couple.coupleDisplayName !== 'Groom & Bride'
       ? settings.couple.coupleDisplayName
       : defaults.couple.coupleDisplayName;
+
+  const groomFather = settings?.groomFamily?.fatherName?.trim() || defaults.groomFamily.fatherName || 'Mr. Meraj Khalid';
+  const rawBrideFather = settings?.brideFamily?.fatherName?.trim() || defaults.brideFamily.fatherName || 'Mr. Md. Imtiaz';
+  const brideFather = rawBrideFather === 'Mr. Md Imtiaz' ? 'Mr. Md. Imtiaz' : rawBrideFather;
 
   const rawGroomParents =
     settings?.groomFamily?.guardianNames ||
@@ -272,7 +280,7 @@ export function resolveInvitationContent(
       ? `${settings.groomFamily.fatherName} & ${settings.groomFamily.motherName}`
       : '') ||
     defaults.groomFamily.guardianNames ||
-    'Mr. & Mrs. Meraj Khalid';
+    groomFather;
 
   const rawBrideParents =
     settings?.brideFamily?.guardianNames ||
@@ -280,17 +288,21 @@ export function resolveInvitationContent(
       ? `${settings.brideFamily.motherName} & ${settings.brideFamily.fatherName}`
       : '') ||
     defaults.brideFamily.guardianNames ||
-    'Mrs. & Mr. Md Imtiaz';
+    brideFather;
 
-  const groomAddress =
+  const groomAddress = (
     settings?.groomFamily?.familyAddress ||
     defaults.groomFamily.familyAddress ||
-    '130/1, Dr. Lal Mohan Bhattacharjee Road, Kolkata-700 014 (Pahari Apartment)';
+    '130/1, Dr. Lal Mohan Bhattacharjee Road, Kolkata-700 014 (Pahari Apartment)'
+  )
+    .replace(/Kolkata-700\s+0(\d{2})/g, 'Kolkata-700\u00A00$1')
+    .replace(/\(Pahari\s+Apartment\)/g, '(Pahari\u00A0Apartment)');
 
-  const brideAddress =
+  const brideAddress = (
     settings?.brideFamily?.familyAddress ||
     defaults.brideFamily.familyAddress ||
-    '120/1, Dr. Lal Mohan Bhattacharjee Road, Kolkata-700 014';
+    '120/1, Dr. Lal Mohan Bhattacharjee Road, Kolkata-700 014'
+  ).replace(/Kolkata-700\s+0(\d{2})/g, 'Kolkata-700\u00A00$1');
 
   const isRsvpHidden = settings?.rsvp?.visibility === 'hidden';
   const groomPhone = isRsvpHidden
@@ -321,23 +333,20 @@ export function resolveInvitationContent(
   const walimaCfg = settings?.walima || defaults.walima;
 
   let eventBadgeTitle = 'Nikaah, Baraat & Tuaam-e-Walima';
-  let hostingHeader = `${rawGroomParents} & ${rawBrideParents}`;
+  let hostingHeader = `${brideFather} & ${groomFather}`;
   let hostingIntro =
     'Together with their families, request the pleasure of your company on the auspicious occasion of the Marriage Ceremony & Walima of';
 
   if (mode === 'baraat') {
     eventBadgeTitle = baraatCfg.eventTitle || 'Nikaah & Baraat Ceremony';
-    hostingHeader = rawBrideParents;
+    hostingHeader = brideFather;
     hostingIntro =
-      settings?.brideFamily?.familyIntroduction &&
-      settings.brideFamily.familyIntroduction !== 'Request the pleasure of your company'
-        ? settings.brideFamily.familyIntroduction
-        : 'Request the pleasure of your company at the Wedding Ceremony of their beloved daughter';
+      'Requests the pleasure of your company on the auspicious occasion of the Nikaah & Baraat Ceremony of his beloved daughter';
   } else if (mode === 'walima') {
-    eventBadgeTitle = walimaCfg.displayLabel || walimaCfg.eventTitle || 'Tuaam-e-Walima';
-    hostingHeader = rawGroomParents;
+    eventBadgeTitle = walimaCfg.displayLabel || walimaCfg.eventTitle || 'Tuaam-e-Walima Reception';
+    hostingHeader = groomFather;
     hostingIntro =
-      'Request the pleasure of your company on the auspicious occasion of the Tuaam-e-Walima of their beloved son';
+      'Requests the pleasure of your company on the auspicious occasion of the Tuaam-e-Walima Reception of his beloved son';
   }
 
   const cleanVerse = (settings?.wording?.quranicVerse || defaults.wording.quranicVerse || '')
@@ -363,6 +372,7 @@ export function resolveInvitationContent(
     hostingHeader,
     hostingIntro,
     groomFamily: {
+      fatherName: groomFather,
       parents: rawGroomParents,
       address: groomAddress,
       shortAddress: '130/1, Dr. Lal Mohan Bhattacharjee Rd, Kol-14 (Pahari Apt)',
@@ -372,9 +382,10 @@ export function resolveInvitationContent(
       rsvpFooter: groomRsvpFooter,
     },
     brideFamily: {
+      fatherName: brideFather,
       parents: rawBrideParents,
       address: brideAddress,
-      shortAddress: '120/1, Dr. Lal Mohan Bhattacharjee Rd, Kolkata-700 014',
+      shortAddress: '120/1, Dr. Lal Mohan Bhattacharjee Rd, Kolkata-700\u00A0014',
       phone: bridePhone,
       whatsapp: brideWhatsapp,
       rsvpNames: brideRsvpNames,

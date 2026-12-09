@@ -41,7 +41,10 @@ describe('Wedding Settings & Single Source of Truth Tests', () => {
     const body = (await res.json()) as any;
     expect(body.success).toBe(true);
     expect(body.data.version).toBe(1);
-    expect(body.data.settings.couple.groomFullName).toBe('Zeeshan');
+    expect(body.data.settings.couple.groomFullName).toBe('Obaidullah Zeeshan');
+    expect(body.data.settings.couple.brideFullName).toBe('Hafsha Imtiaz');
+    expect(body.data.settings.couple.groomDisplayName).toBe('Zeeshan');
+    expect(body.data.settings.couple.brideDisplayName).toBe('Hafsha');
   });
 
   it('PUT /api/admin/settings updates settings, increments version, and stores audit history', async () => {

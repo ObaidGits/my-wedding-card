@@ -42,6 +42,7 @@ export default function App() {
 
   // Pairing State
   const [pairingCode, setPairingCode] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [deviceName, setDeviceName] = useState("Parent's Phone");
   const [pairingLoading, setPairingLoading] = useState(false);
   const [customServerUrl, setCustomServerUrl] = useState('');
@@ -297,16 +298,25 @@ export default function App() {
             </Text>
 
             <Text style={styles.label}>1. App Password</Text>
-            <TextInput
-              style={[styles.input, styles.codeInput]}
-              placeholder="Enter password (min 4 characters)"
-              placeholderTextColor="#999"
-              autoCapitalize="none"
-              autoCorrect={false}
-              secureTextEntry
-              value={pairingCode}
-              onChangeText={setPairingCode}
-            />
+            <View style={styles.passwordRow}>
+              <TextInput
+                style={[styles.input, styles.codeInput, { flex: 1, borderWidth: 0 }]}
+                placeholder="Enter password (min 4 characters)"
+                placeholderTextColor="#999"
+                autoCapitalize="none"
+                autoCorrect={false}
+                secureTextEntry={!showPassword}
+                value={pairingCode}
+                onChangeText={setPairingCode}
+              />
+              <TouchableOpacity
+                onPress={() => setShowPassword((prev) => !prev)}
+                activeOpacity={0.7}
+                style={styles.showPassBtn}
+              >
+                <Text style={styles.showPassText}>{showPassword ? 'Hide' : 'Show'}</Text>
+              </TouchableOpacity>
+            </View>
 
             <Text style={[styles.label, { marginTop: 14 }]}>2. Your Name / Phone</Text>
             <TextInput
@@ -426,6 +436,9 @@ export default function App() {
               >
                 Baraat
               </Text>
+              <Text style={styles.eventSubText} numberOfLines={1}>
+                Bride Side
+              </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -442,6 +455,9 @@ export default function App() {
                 ]}
               >
                 {walimaDisplayLabel}
+              </Text>
+              <Text style={styles.eventSubText} numberOfLines={1}>
+                Groom Side
               </Text>
             </TouchableOpacity>
 
@@ -460,8 +476,18 @@ export default function App() {
               >
                 Both
               </Text>
+              <Text style={styles.eventSubText} numberOfLines={1}>
+                All Events
+              </Text>
             </TouchableOpacity>
           </View>
+          <Text style={styles.hint}>
+            {eventType === 'baraat'
+              ? 'Card Host: Bride’s Father (Mr. Md. Imtiaz) • Alisha Ashiyana'
+              : eventType === 'walima'
+                ? 'Card Host: Groom’s Father (Mr. Meraj Khalid) • Gulshan Hall'
+                : 'Card Hosts: Both (Mr. Md. Imtiaz & Mr. Meraj Khalid)'}
+          </Text>
 
           {/* Generate Button */}
           <TouchableOpacity
@@ -695,11 +721,35 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
   },
   codeInput: {
-    fontSize: 20,
-    letterSpacing: 2,
-    fontWeight: '700',
-    textAlign: 'center',
+    fontSize: 17,
+    letterSpacing: 1,
+    fontWeight: '600',
     color: '#1E293B',
+  },
+  passwordRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FAF8F5',
+    borderWidth: 1,
+    borderColor: '#D8CEBF',
+    borderRadius: 10,
+    paddingRight: 8,
+  },
+  showPassBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: '#EFE8DC',
+  },
+  showPassText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#5C441A',
+  },
+  eventSubText: {
+    fontSize: 11,
+    color: '#78685B',
+    marginTop: 2,
   },
   hint: {
     fontSize: 12,

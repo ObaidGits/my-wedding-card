@@ -82,11 +82,11 @@
   --font-display: 'Cinzel', 'Playfair Display', serif;
   --font-sans: 'Noto Sans', system-ui, -apple-system, sans-serif;
 
-  /* Fluid Card & Envelope Geometry Tokens (Scales seamlessly from 1024x640 laptops to 4K monitors & mobile with zero scroll) */
-  --card-height: clamp(380px, calc(100dvh - 196px), 760px);
-  --card-width: min(86vw, calc(var(--card-height) / 1.38));
-  --card-3d-height: clamp(360px, calc(100dvh - 216px), 710px);
-  --card-3d-width: min(86vw, calc(var(--card-3d-height) / 1.40));
+  /* Fluid Card & Envelope Geometry Tokens (Zero-scroll above-the-fold fit with highlighted Keepsake bar) */
+  --card-height: clamp(425px, calc(100dvh - 234px), 638px);
+  --card-width: min(88vw, calc(var(--card-height) * 0.85), 600px);
+  --card-3d-height: clamp(415px, calc(100dvh - 242px), 625px);
+  --card-3d-width: min(88vw, calc(var(--card-3d-height) * 0.84), 580px);
 
   /* Horizontal Royal Wedding Envelope Geometry Tokens */
   --envelope-width: min(88vw, 720px);
@@ -95,12 +95,17 @@
 
 @media (max-width: 768px) {
   :root {
-    --card-width: min(92vw, 420px);
-    --card-height: min(650px, max(440px, calc(100dvh - 155px)), calc(var(--card-width) * 1.62));
+    --card-width: min(94vw, 440px);
+    --card-height: min(635px, max(455px, calc(100dvh - 205px)), calc(var(--card-width) * 1.48));
     --card-3d-width: var(--card-width);
-    --card-3d-height: min(560px, max(380px, calc(100dvh - 225px)), calc(var(--card-width) * 1.54));
+    --card-3d-height: min(585px, max(420px, calc(100dvh - 235px)), calc(var(--card-width) * 1.42));
     --envelope-width: min(92vw, 440px);
     --envelope-height: min(calc(100dvh - 160px), 340px);
+  }
+
+  .wedding-heading-container.wedding-heading-compact {
+    padding-top: 44px !important;
+    max-width: 94% !important;
   }
 }
 

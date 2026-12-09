@@ -186,26 +186,26 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
   const firstSpouse = isBaraat
     ? {
         name: content.couple.brideFullName,
-        sub: `D/o ${content.brideFamily.parents} • ${content.brideFamily.address}`,
+        sub: `D/o ${content.brideFamily.fatherName} • ${content.brideFamily.address}`,
       }
     : {
         name: content.couple.groomFullName,
-        sub: `S/o ${content.groomFamily.parents} • ${content.groomFamily.address}`,
+        sub: `S/o ${content.groomFamily.fatherName} • ${content.groomFamily.address}`,
       };
 
   const secondSpouse = isBaraat
     ? {
         name: content.couple.groomFullName,
-        sub: `S/o ${content.groomFamily.parents} • ${content.groomFamily.shortAddress}`,
+        sub: `S/o ${content.groomFamily.fatherName} • ${content.groomFamily.shortAddress}`,
       }
     : isWalima
       ? {
           name: content.couple.brideFullName,
-          sub: `D/o ${content.brideFamily.parents}`,
+          sub: `D/o ${content.brideFamily.fatherName} • ${content.brideFamily.shortAddress}`,
         }
       : {
           name: content.couple.brideFullName,
-          sub: `D/o ${content.brideFamily.parents} • ${content.brideFamily.address}`,
+          sub: `D/o ${content.brideFamily.fatherName} • ${content.brideFamily.address}`,
         };
 
   return (
@@ -280,9 +280,9 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       height: '100%',
                       display: 'flex',
                       flexDirection: 'column',
-                      justifyContent: 'space-between',
+                      justifyContent: 'space-evenly',
                       textAlign: 'center',
-                      gap: 'clamp(2px, 0.5cqh, 5px)',
+                      gap: 'clamp(4px, 0.9cqh, 9px)',
                     }}
                   >
                     {/* Bismillah Invocation */}
@@ -291,15 +291,15 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
-                        gap: '1px',
+                        gap: '2px',
                         margin: '0 auto',
-                        maxWidth: '94%',
+                        maxWidth: '96%',
                       }}
                     >
                       <div
                         style={{
                           fontFamily: "var(--font-arabic, 'Noto Naskh Arabic', serif)",
-                          fontSize: 'clamp(0.78rem, 2.5cqmin, 1.08rem)',
+                          fontSize: 'clamp(1.18rem, 4.2cqi, 1.62rem)',
                           color: theme.goldDeep,
                           fontWeight: 700,
                           lineHeight: 1.18,
@@ -309,17 +309,17 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       </div>
                       <div
                         style={{
-                          fontSize: 'clamp(0.52rem, 1.75cqmin, 0.72rem)',
+                          fontSize: 'clamp(0.58rem, 1.85cqi, 0.82rem)',
                           color: theme.textMuted,
                           fontStyle: 'italic',
                           fontFamily: "var(--font-serif, 'Noto Serif', serif)",
-                          lineHeight: 1.2,
+                          lineHeight: 1.22,
                         }}
                       >
                         ✦ {content.wording.bismillahEnglish} ✦
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'center' }}>
-                        <OrnateArabesqueDivider width="120px" color={theme.gold} />
+                      <div style={{ display: 'flex', justifyContent: 'center', marginTop: '2px' }}>
+                        <OrnateArabesqueDivider width="145px" color={theme.gold} />
                       </div>
                     </div>
 
@@ -329,33 +329,33 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                         display: 'inline-block',
                         backgroundColor: badgeBg,
                         color: badgeColor,
-                        padding: 'clamp(2px, 0.5cqh, 3px) clamp(10px, 3cqi, 14px)',
-                        borderRadius: '20px',
-                        fontSize: 'clamp(0.52rem, 1.85cqmin, 0.74rem)',
+                        padding: 'clamp(4px, 0.75cqh, 6px) clamp(14px, 3.6cqi, 20px)',
+                        borderRadius: '22px',
+                        fontSize: 'clamp(0.68rem, 2.05cqi, 0.86rem)',
                         fontFamily: "var(--font-display, 'Cinzel', serif)",
                         fontWeight: 700,
-                        letterSpacing: 'clamp(0.4px, 0.25cqi, 1px)',
+                        letterSpacing: 'clamp(0.6px, 0.25cqi, 1.3px)',
                         textTransform: 'uppercase',
                         margin: '0 auto',
-                        border: `1.2px solid ${theme.gold}75`,
-                        maxWidth: '95%',
+                        border: `1.3px solid ${theme.gold}85`,
+                        maxWidth: '96%',
                       }}
                     >
                       {content.eventBadgeTitle}
                     </div>
 
-                    {/* Hosting Parents Announcement */}
+                    {/* Hosting Father(s) Announcement */}
                     <div>
                       <p
                         style={{
                           fontFamily: "var(--font-display, 'Cinzel', serif)",
                           fontSize: isBoth
-                            ? 'clamp(0.58rem, 1.98cqmin, 0.84rem)'
-                            : 'clamp(0.68rem, 2.3cqmin, 0.96rem)',
+                            ? 'clamp(0.86rem, 2.7cqi, 1.14rem)'
+                            : 'clamp(0.96rem, 3.0cqi, 1.26rem)',
                           fontWeight: 700,
                           color: theme.textPrimary,
                           marginBottom: '2px',
-                          letterSpacing: '0.3px',
+                          letterSpacing: '0.4px',
                           lineHeight: 1.2,
                         }}
                       >
@@ -363,13 +363,13 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       </p>
                       <p
                         style={{
-                          fontSize: 'clamp(0.55rem, 1.8cqmin, 0.76rem)',
+                          fontSize: 'clamp(0.72rem, 2.1cqi, 0.88rem)',
                           fontStyle: 'italic',
                           fontFamily: "var(--font-serif, 'Noto Serif', serif)",
                           color: theme.textSecondary,
                           maxWidth: '95%',
                           margin: '0 auto',
-                          lineHeight: 1.22,
+                          lineHeight: 1.25,
                         }}
                       >
                         {content.hostingIntro}
@@ -380,18 +380,20 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                     <div
                       style={{
                         margin: '0 auto',
-                        padding: 'clamp(3px, 0.85cqh, 8px) clamp(10px, 2.8cqi, 16px)',
-                        background: `${theme.gold}10`,
-                        borderRadius: '10px',
-                        border: `1px dashed ${theme.gold}75`,
+                        padding: 'clamp(5px, 1cqh, 9px) clamp(14px, 3.6cqi, 22px)',
+                        background: `${theme.gold}12`,
+                        borderRadius: '12px',
+                        border: `1.2px dashed ${theme.gold}88`,
                         maxWidth: '94%',
+                        width: 'fit-content',
+                        minWidth: '72%',
                       }}
                     >
                       <div
                         style={{
-                          fontSize: 'clamp(0.49rem, 1.6cqmin, 0.66rem)',
+                          fontSize: 'clamp(0.62rem, 1.75cqi, 0.74rem)',
                           textTransform: 'uppercase',
-                          letterSpacing: '1.3px',
+                          letterSpacing: '1.4px',
                           color: theme.goldDeep,
                           marginBottom: '1px',
                           fontFamily: "var(--font-display, 'Cinzel', serif)",
@@ -403,10 +405,10 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       <h2
                         style={{
                           fontFamily: "var(--font-serif, 'Playfair Display', serif)",
-                          fontSize: 'clamp(0.88rem, 3.2cqmin, 1.42rem)',
+                          fontSize: 'clamp(1.18rem, 4.0cqi, 1.72rem)',
                           fontWeight: 700,
                           color: theme.textPrimary,
-                          letterSpacing: '0.25px',
+                          letterSpacing: '0.3px',
                           wordBreak: 'break-word',
                           lineHeight: 1.14,
                         }}
@@ -419,13 +421,13 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            gap: '6px',
-                            marginTop: '1px',
+                            gap: '8px',
+                            marginTop: '2px',
                           }}
                         >
                           <div
                             style={{
-                              width: '20px',
+                              width: '24px',
                               height: '1px',
                               background: `linear-gradient(90deg, transparent, ${theme.gold})`,
                             }}
@@ -433,7 +435,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           <span
                             style={{
                               color: theme.goldDeep,
-                              fontSize: 'clamp(0.58rem, 1.85cqmin, 0.78rem)',
+                              fontSize: 'clamp(0.76rem, 2.2cqi, 0.94rem)',
                               fontStyle: 'italic',
                               fontFamily: "var(--font-serif, 'Playfair Display', serif)",
                               fontWeight: 600,
@@ -443,7 +445,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           </span>
                           <div
                             style={{
-                              width: '20px',
+                              width: '24px',
                               height: '1px',
                               background: `linear-gradient(90deg, ${theme.gold}, transparent)`,
                             }}
@@ -457,9 +459,9 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       <h1
                         style={{
                           fontFamily: "'Great Vibes', 'Playfair Display', cursive",
-                          fontSize: 'clamp(1.26rem, 4.9cqmin, 2.20rem)',
+                          fontSize: 'clamp(1.75rem, 6.0cqi, 2.55rem)',
                           fontWeight: 400,
-                          lineHeight: 1.06,
+                          lineHeight: 1.05,
                           color: theme.goldDeep,
                           wordBreak: 'break-word',
                         }}
@@ -468,12 +470,12 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       </h1>
                       <p
                         style={{
-                          fontSize: 'clamp(0.49rem, 1.55cqmin, 0.67rem)',
-                          color: theme.textMuted,
+                          fontSize: 'clamp(0.68rem, 1.95cqi, 0.84rem)',
+                          color: theme.textSecondary,
                           fontFamily: "var(--font-serif, 'Noto Serif', serif)",
-                          margin: '1px auto',
-                          lineHeight: 1.18,
-                          maxWidth: '95%',
+                          margin: '2px auto',
+                          lineHeight: 1.22,
+                          maxWidth: '96%',
                         }}
                       >
                         {firstSpouse.sub}
@@ -484,13 +486,13 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          gap: '8px',
-                          margin: '1px 0',
+                          gap: '10px',
+                          margin: '2px 0',
                         }}
                       >
                         <div
                           style={{
-                            width: '24px',
+                            width: '32px',
                             height: '1px',
                             background: `linear-gradient(90deg, transparent, ${theme.gold})`,
                           }}
@@ -499,7 +501,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           style={{
                             fontStyle: 'italic',
                             fontFamily: "var(--font-serif, 'Playfair Display', serif)",
-                            fontSize: 'clamp(0.66rem, 2.1cqmin, 0.92rem)',
+                            fontSize: 'clamp(0.88rem, 2.5cqi, 1.12rem)',
                             color: theme.goldDeep,
                             fontWeight: 600,
                           }}
@@ -508,7 +510,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                         </span>
                         <div
                           style={{
-                            width: '24px',
+                            width: '32px',
                             height: '1px',
                             background: `linear-gradient(90deg, ${theme.gold}, transparent)`,
                           }}
@@ -518,9 +520,9 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       <h1
                         style={{
                           fontFamily: "'Great Vibes', 'Playfair Display', cursive",
-                          fontSize: 'clamp(1.26rem, 4.9cqmin, 2.20rem)',
+                          fontSize: 'clamp(1.75rem, 6.0cqi, 2.55rem)',
                           fontWeight: 400,
-                          lineHeight: 1.06,
+                          lineHeight: 1.05,
                           color: theme.goldDeep,
                           wordBreak: 'break-word',
                         }}
@@ -529,12 +531,12 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       </h1>
                       <p
                         style={{
-                          fontSize: 'clamp(0.49rem, 1.55cqmin, 0.67rem)',
-                          color: theme.textMuted,
+                          fontSize: 'clamp(0.68rem, 1.95cqi, 0.84rem)',
+                          color: theme.textSecondary,
                           fontFamily: "var(--font-serif, 'Noto Serif', serif)",
-                          margin: '1px auto',
-                          lineHeight: 1.18,
-                          maxWidth: '95%',
+                          margin: '2px auto',
+                          lineHeight: 1.22,
+                          maxWidth: '96%',
                         }}
                       >
                         {secondSpouse.sub}
@@ -551,11 +553,11 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                     >
                       <p
                         style={{
-                          fontSize: 'clamp(0.51rem, 1.65cqmin, 0.70rem)',
+                          fontSize: 'clamp(0.70rem, 2.0cqi, 0.85rem)',
                           fontStyle: 'italic',
                           fontFamily: "var(--font-serif, 'Noto Serif', serif)",
                           color: theme.textSecondary,
-                          lineHeight: 1.18,
+                          lineHeight: 1.24,
                           textAlign: 'center',
                         }}
                       >
@@ -565,12 +567,12 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       </p>
                       <div
                         style={{
-                          fontSize: 'clamp(0.46rem, 1.45cqmin, 0.62rem)',
+                          fontSize: 'clamp(0.60rem, 1.65cqi, 0.74rem)',
                           color: theme.goldDeep,
                           fontFamily: "var(--font-display, 'Cinzel', serif)",
-                          fontWeight: 600,
-                          letterSpacing: '0.6px',
-                          marginTop: '1px',
+                          fontWeight: 700,
+                          letterSpacing: '0.8px',
+                          marginTop: '2px',
                           textAlign: 'center',
                         }}
                       >
@@ -582,14 +584,14 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                     <div
                       style={{
                         margin: '0 auto',
-                        width: '95%',
+                        width: '96%',
                         backgroundColor: theme.surfaceTint,
-                        border: `1px solid ${theme.gold}65`,
-                        borderRadius: '10px',
-                        padding: 'clamp(3px, 0.7cqh, 6px) clamp(6px, 1.8cqi, 12px)',
-                        fontSize: 'clamp(0.47rem, 1.5cqmin, 0.65rem)',
+                        border: `1.2px solid ${theme.gold}75`,
+                        borderRadius: '11px',
+                        padding: 'clamp(5px, 0.9cqh, 8px) clamp(8px, 2cqi, 14px)',
+                        fontSize: 'clamp(0.68rem, 1.95cqi, 0.83rem)',
                         color: theme.textPrimary,
-                        lineHeight: 1.24,
+                        lineHeight: 1.3,
                       }}
                     >
                       {isBoth ? (
@@ -604,19 +606,32 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           </div>
                         </>
                       ) : isWalima ? (
-                        <div>
-                          <strong style={{ color: theme.goldDeep }}>
-                            {content.walima.day}, {content.walima.dateFormatted} • {content.walima.time}:
-                          </strong>{' '}
-                          {content.walima.hallName} ({content.walima.cityStatePin})
-                        </div>
+                        <>
+                          <div>
+                            <strong style={{ color: theme.goldDeep }}>
+                              {content.walima.day}, {content.walima.dateFormatted} &bull;{' '}
+                              {content.walima.time}:
+                            </strong>{' '}
+                            {content.walima.hallName}
+                          </div>
+                          <div style={{ fontSize: 'clamp(0.64rem, 1.8cqi, 0.78rem)', color: theme.textSecondary }}>
+                            {content.walima.address}, {content.walima.cityStatePin}
+                          </div>
+                        </>
                       ) : (
-                        <div>
-                          <strong style={{ color: theme.goldDeep }}>
-                            {content.baraat.day}, {content.baraat.dateFormatted} • {content.baraat.time}:
-                          </strong>{' '}
-                          {content.baraat.hallName} &bull; Nikaah: {content.baraat.nikahVenue}
-                        </div>
+                        <>
+                          <div>
+                            <strong style={{ color: theme.goldDeep }}>
+                              {content.baraat.day}, {content.baraat.dateFormatted} &bull;{' '}
+                              {content.baraat.time}:
+                            </strong>{' '}
+                            {content.baraat.hallName}
+                          </div>
+                          <div style={{ fontSize: 'clamp(0.64rem, 1.8cqi, 0.78rem)', color: theme.textSecondary }}>
+                            Nikaah: {content.baraat.nikahVenue} ({content.baraat.nikahTime}) &bull;{' '}
+                            {content.baraat.address}
+                          </div>
+                        </>
                       )}
                     </div>
 
@@ -657,24 +672,35 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       height: '100%',
                       display: 'flex',
                       flexDirection: 'column',
-                      justifyContent: 'space-evenly',
+                      justifyContent: 'space-between',
                       textAlign: 'center',
-                      gap: 'clamp(3px, 0.7cqh, 6px)',
+                      gap: 'clamp(4px, 0.8cqh, 7px)',
                     }}
                   >
                     <div>
                       <div
                         style={{
-                          fontSize: 'clamp(0.66rem, 2.0cqmin, 0.80rem)',
+                          fontSize: 'clamp(0.78rem, 2.35cqi, 1.00rem)',
                           fontFamily: "var(--font-display, 'Cinzel', serif)",
                           textTransform: 'uppercase',
-                          letterSpacing: '1.4px',
+                          letterSpacing: '1.3px',
                           color: theme.goldDeep,
                           fontWeight: 700,
                           marginBottom: '2px',
                         }}
                       >
                         ✦ {isBoth ? 'Celebration Programme & Venues' : 'Celebration Programme & Venue'} ✦
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 'clamp(0.68rem, 1.9cqi, 0.82rem)',
+                          color: theme.textSecondary,
+                          fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                          marginBottom: '4px',
+                        }}
+                      >
+                        For <strong style={{ color: theme.textPrimary }}>{content.guestDisplay}</strong> &bull; Host:{' '}
+                        <strong style={{ color: theme.goldDeep }}>{content.hostingHeader}</strong>
                       </div>
 
                       <CountdownTimer
@@ -685,203 +711,220 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
 
                     {isBoth ? (
                       /* BOTH EVENTS VIEW */
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 'clamp(5px, 1cqh, 9px)',
-                          width: '100%',
-                          maxWidth: '97%',
-                          margin: '0 auto',
-                        }}
-                      >
+                      <>
                         <div style={{ display: 'flex', justifyContent: 'center', margin: '1px 0' }}>
-                          <OrnateArabesqueDivider width="130px" color={theme.gold} />
+                          <OrnateArabesqueDivider width="140px" color={theme.gold} />
                         </div>
-                        {/* Event I: Nikah & Baraat */}
                         <div
                           style={{
-                            backgroundColor: theme.surfaceTint,
-                            borderRadius: '11px',
-                            border: `1.2px solid ${theme.gold}70`,
-                            padding: 'clamp(5px, 0.9cqh, 8px) clamp(8px, 2cqi, 12px)',
-                            textAlign: 'left',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 'clamp(7px, 1.3cqh, 13px)',
+                            width: '100%',
+                            maxWidth: '98%',
+                            margin: '0 auto',
                           }}
                         >
+                          {/* Event I: Nikah & Baraat */}
                           <div
                             style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              flexWrap: 'wrap',
-                              gap: '4px',
-                              marginBottom: '3px',
+                              backgroundColor: theme.surfaceTint,
+                              borderRadius: '12px',
+                              border: `1.2px solid ${theme.gold}75`,
+                              padding: 'clamp(8px, 1.4cqh, 13px) clamp(11px, 2.5cqi, 16px)',
+                              textAlign: 'left',
                             }}
                           >
-                            <span
+                            <div
                               style={{
-                                fontFamily: "var(--font-display, 'Cinzel', serif)",
-                                fontSize: 'clamp(0.60rem, 1.8cqmin, 0.72rem)',
-                                fontWeight: 700,
-                                color: theme.badgeBaraatText,
-                              }}
-                            >
-                              ✦ NIKAAH &amp; BARAAT
-                            </span>
-                            <span
-                              style={{
-                                fontSize: 'clamp(0.56rem, 1.65cqmin, 0.66rem)',
-                                fontWeight: 700,
-                                color: theme.goldDeep,
-                              }}
-                            >
-                              Sat, {content.baraat.dateFormatted}
-                            </span>
-                          </div>
-                          <div
-                            style={{
-                              fontSize: 'clamp(0.57rem, 1.65cqmin, 0.68rem)',
-                              color: theme.textSecondary,
-                              lineHeight: 1.32,
-                            }}
-                          >
-                            {content.baraat.programme.map((item, idx) => (
-                              <div key={idx}>
-                                <strong>{item.time}:</strong> {item.title}
-                              </div>
-                            ))}
-                          </div>
-                          <div
-                            style={{
-                              marginTop: '4px',
-                              paddingTop: '4px',
-                              borderTop: `1px dashed ${theme.gold}50`,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: '6px',
-                            }}
-                          >
-                            <div style={{ fontSize: 'clamp(0.56rem, 1.65cqmin, 0.67rem)', color: theme.textPrimary }}>
-                              <strong>{content.baraat.hallName}</strong> &bull; {content.baraat.address},{' '}
-                              {content.baraat.cityStatePin}
-                            </div>
-                            <a
-                              href={content.baraat.googleMapsUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              style={{
-                                flexShrink: 0,
-                                padding: '3px 9px',
-                                backgroundColor: theme.gold,
-                                color: '#FFFDF9',
-                                borderRadius: '14px',
-                                fontSize: 'clamp(0.54rem, 1.55cqmin, 0.64rem)',
-                                fontWeight: 700,
-                                fontFamily: "var(--font-display, 'Cinzel', serif)",
-                                textDecoration: 'none',
-                                display: 'inline-flex',
+                                display: 'flex',
+                                justifyContent: 'space-between',
                                 alignItems: 'center',
-                                gap: '3px',
+                                flexWrap: 'wrap',
+                                gap: '4px',
+                                marginBottom: '5px',
                               }}
                             >
-                              <Navigation size={10} /> Maps
-                            </a>
+                              <span
+                                style={{
+                                  fontFamily: "var(--font-display, 'Cinzel', serif)",
+                                  fontSize: 'clamp(0.72rem, 2.15cqi, 0.88rem)',
+                                  fontWeight: 700,
+                                  color: theme.badgeBaraatText,
+                                }}
+                              >
+                                ✦ NIKAAH &amp; BARAAT ({content.brideFamily.fatherName})
+                              </span>
+                              <span
+                                style={{
+                                  fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)',
+                                  fontWeight: 700,
+                                  color: theme.goldDeep,
+                                }}
+                              >
+                                Sat, {content.baraat.dateFormatted}
+                              </span>
+                            </div>
+                            <div
+                              style={{
+                                fontSize: 'clamp(0.69rem, 1.98cqi, 0.84rem)',
+                                color: theme.textSecondary,
+                                lineHeight: 1.44,
+                              }}
+                            >
+                              {content.baraat.programme.map((item, idx) => (
+                                <div key={idx}>
+                                  <strong>{item.time}:</strong> {item.title}
+                                </div>
+                              ))}
+                            </div>
+                            <div
+                              style={{
+                                marginTop: '6px',
+                                paddingTop: '6px',
+                                borderTop: `1px dashed ${theme.gold}55`,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '8px',
+                              }}
+                            >
+                              <div style={{ fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)', color: theme.textPrimary }}>
+                                <strong>{content.baraat.hallName}</strong> &bull; {content.baraat.address},{' '}
+                                {content.baraat.cityStatePin}
+                              </div>
+                              <a
+                                href={content.baraat.googleMapsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{
+                                  flexShrink: 0,
+                                  padding: '4px 11px',
+                                  backgroundColor: theme.gold,
+                                  color: '#FFFDF9',
+                                  borderRadius: '16px',
+                                  fontSize: 'clamp(0.64rem, 1.8cqi, 0.76rem)',
+                                  fontWeight: 700,
+                                  fontFamily: "var(--font-display, 'Cinzel', serif)",
+                                  textDecoration: 'none',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                }}
+                              >
+                                <Navigation size={11} /> Maps
+                              </a>
+                            </div>
                           </div>
-                        </div>
 
-                        {/* Event II: Tuaam-e-Walima */}
-                        <div
-                          style={{
-                            backgroundColor: theme.surfaceTint,
-                            borderRadius: '11px',
-                            border: `1.2px solid ${theme.gold}70`,
-                            padding: 'clamp(5px, 0.9cqh, 8px) clamp(8px, 2cqi, 12px)',
-                            textAlign: 'left',
-                          }}
-                        >
+                          {/* Event II: Tuaam-e-Walima */}
                           <div
                             style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              flexWrap: 'wrap',
-                              gap: '4px',
-                              marginBottom: '3px',
+                              backgroundColor: theme.surfaceTint,
+                              borderRadius: '12px',
+                              border: `1.2px solid ${theme.gold}75`,
+                              padding: 'clamp(8px, 1.4cqh, 13px) clamp(11px, 2.5cqi, 16px)',
+                              textAlign: 'left',
                             }}
                           >
-                            <span
+                            <div
                               style={{
-                                fontFamily: "var(--font-display, 'Cinzel', serif)",
-                                fontSize: 'clamp(0.60rem, 1.8cqmin, 0.72rem)',
-                                fontWeight: 700,
-                                color: theme.badgeWalimaText,
-                              }}
-                            >
-                              ✦ TUAAM-E-WALIMA
-                            </span>
-                            <span
-                              style={{
-                                fontSize: 'clamp(0.56rem, 1.65cqmin, 0.66rem)',
-                                fontWeight: 700,
-                                color: theme.goldDeep,
-                              }}
-                            >
-                              Mon, {content.walima.dateFormatted}
-                            </span>
-                          </div>
-                          <div
-                            style={{
-                              fontSize: 'clamp(0.57rem, 1.65cqmin, 0.68rem)',
-                              color: theme.textSecondary,
-                              lineHeight: 1.32,
-                            }}
-                          >
-                            {content.walima.programme.map((item, idx) => (
-                              <div key={idx}>
-                                <strong>{item.time}:</strong> {item.title}
-                              </div>
-                            ))}
-                          </div>
-                          <div
-                            style={{
-                              marginTop: '4px',
-                              paddingTop: '4px',
-                              borderTop: `1px dashed ${theme.gold}50`,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: '6px',
-                            }}
-                          >
-                            <div style={{ fontSize: 'clamp(0.58rem, 1.7cqmin, 0.69rem)', color: theme.textPrimary }}>
-                              <strong>{content.walima.hallName}</strong> &bull; {content.walima.address},{' '}
-                              {content.walima.cityStatePin}
-                            </div>
-                            <a
-                              href={content.walima.googleMapsUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              style={{
-                                flexShrink: 0,
-                                padding: '3px 9px',
-                                backgroundColor: theme.gold,
-                                color: '#FFFDF9',
-                                borderRadius: '14px',
-                                fontSize: 'clamp(0.54rem, 1.55cqmin, 0.64rem)',
-                                fontWeight: 700,
-                                fontFamily: "var(--font-display, 'Cinzel', serif)",
-                                textDecoration: 'none',
-                                display: 'inline-flex',
+                                display: 'flex',
+                                justifyContent: 'space-between',
                                 alignItems: 'center',
-                                gap: '3px',
+                                flexWrap: 'wrap',
+                                gap: '4px',
+                                marginBottom: '5px',
                               }}
                             >
-                              <Navigation size={10} /> Maps
-                            </a>
+                              <span
+                                style={{
+                                  fontFamily: "var(--font-display, 'Cinzel', serif)",
+                                  fontSize: 'clamp(0.72rem, 2.15cqi, 0.88rem)',
+                                  fontWeight: 700,
+                                  color: theme.badgeWalimaText,
+                                }}
+                              >
+                                ✦ TUAAM-E-WALIMA ({content.groomFamily.fatherName})
+                              </span>
+                              <span
+                                style={{
+                                  fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)',
+                                  fontWeight: 700,
+                                  color: theme.goldDeep,
+                                }}
+                              >
+                                Mon, {content.walima.dateFormatted}
+                              </span>
+                            </div>
+                            <div
+                              style={{
+                                fontSize: 'clamp(0.69rem, 1.98cqi, 0.84rem)',
+                                color: theme.textSecondary,
+                                lineHeight: 1.44,
+                              }}
+                            >
+                              {content.walima.programme.map((item, idx) => (
+                                <div key={idx}>
+                                  <strong>{item.time}:</strong> {item.title}
+                                </div>
+                              ))}
+                            </div>
+                            <div
+                              style={{
+                                marginTop: '6px',
+                                paddingTop: '6px',
+                                borderTop: `1px dashed ${theme.gold}55`,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '8px',
+                              }}
+                            >
+                              <div style={{ fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)', color: theme.textPrimary }}>
+                                <strong>{content.walima.hallName}</strong> &bull; {content.walima.address},{' '}
+                                {content.walima.cityStatePin}
+                              </div>
+                              <a
+                                href={content.walima.googleMapsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{
+                                  flexShrink: 0,
+                                  padding: '4px 11px',
+                                  backgroundColor: theme.gold,
+                                  color: '#FFFDF9',
+                                  borderRadius: '16px',
+                                  fontSize: 'clamp(0.64rem, 1.8cqi, 0.76rem)',
+                                  fontWeight: 700,
+                                  fontFamily: "var(--font-display, 'Cinzel', serif)",
+                                  textDecoration: 'none',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                }}
+                              >
+                                <Navigation size={11} /> Maps
+                              </a>
+                            </div>
+                          </div>
+
+                          <div
+                            style={{
+                              fontSize: 'clamp(0.66rem, 1.88cqi, 0.80rem)',
+                              color: theme.goldDeep,
+                              fontStyle: 'italic',
+                              fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                              padding: '4px 10px',
+                              backgroundColor: `${theme.gold}10`,
+                              borderRadius: '8px',
+                              border: `1px solid ${theme.gold}40`,
+                            }}
+                          >
+                            Insha Allah to be as per programme • Tap Maps above for live directions
                           </div>
                         </div>
-                      </div>
+                      </>
                     ) : (
                       /* SINGLE EVENT VIEW (Baraat OR Walima) */
                       <>
@@ -889,10 +932,10 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           const ev = isWalima ? content.walima : content.baraat;
                           return (
                             <>
-                              <div style={{ margin: '1px auto', textAlign: 'center' }}>
+                              <div style={{ margin: '2px auto', textAlign: 'center' }}>
                                 <div
                                   style={{
-                                    fontSize: 'clamp(0.64rem, 1.9cqmin, 0.76rem)',
+                                    fontSize: 'clamp(0.72rem, 2.15cqi, 0.90rem)',
                                     color: theme.textMuted,
                                     textTransform: 'uppercase',
                                     fontFamily: "var(--font-display, 'Cinzel', serif)",
@@ -904,20 +947,20 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                                 </div>
                                 <div
                                   style={{
-                                    fontSize: 'clamp(0.88rem, 2.65cqmin, 1.10rem)',
+                                    fontSize: 'clamp(1.04rem, 3.2cqi, 1.36rem)',
                                     fontWeight: 700,
                                     color: theme.textPrimary,
-                                    letterSpacing: '0.7px',
+                                    letterSpacing: '0.8px',
                                     textTransform: 'uppercase',
                                     fontFamily: "var(--font-display, 'Cinzel', serif)",
-                                    margin: '1px 0',
+                                    margin: '2px 0',
                                   }}
                                 >
                                   {ev.dateFormatted}
                                 </div>
                                 <div
                                   style={{
-                                    fontSize: 'clamp(0.68rem, 1.95cqmin, 0.80rem)',
+                                    fontSize: 'clamp(0.76rem, 2.2cqi, 0.94rem)',
                                     color: theme.textSecondary,
                                   }}
                                 >
@@ -926,19 +969,19 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                               </div>
 
                               <div style={{ display: 'flex', justifyContent: 'center' }}>
-                                <OrnateArabesqueDivider width="120px" color={theme.gold} />
+                                <OrnateArabesqueDivider width="140px" color={theme.gold} />
                               </div>
 
                               <div
                                 style={{
                                   textAlign: 'left',
-                                  maxWidth: '96%',
+                                  maxWidth: '98%',
                                   margin: '0 auto',
                                   width: '100%',
                                   backgroundColor: theme.surfaceTint,
-                                  borderRadius: '10px',
-                                  border: `1px solid ${theme.gold}70`,
-                                  padding: 'clamp(5px, 1cqh, 8px) clamp(9px, 2.2cqi, 13px)',
+                                  borderRadius: '12px',
+                                  border: `1.2px solid ${theme.gold}75`,
+                                  padding: 'clamp(7px, 1.3cqh, 11px) clamp(11px, 2.5cqi, 16px)',
                                 }}
                               >
                                 {ev.programme.map((item, idx) => (
@@ -948,13 +991,13 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                                       display: 'flex',
                                       alignItems: 'center',
                                       justifyContent: 'space-between',
-                                      gap: '6px',
-                                      padding: 'clamp(3px, 0.6cqh, 5px) 2px',
+                                      gap: '8px',
+                                      padding: 'clamp(4px, 0.75cqh, 7px) 2px',
                                       borderBottom:
                                         idx === ev.programme.length - 1
                                           ? 'none'
                                           : `1px dashed ${theme.gold}45`,
-                                      fontSize: 'clamp(0.66rem, 1.95cqmin, 0.80rem)',
+                                      fontSize: 'clamp(0.74rem, 2.15cqi, 0.90rem)',
                                     }}
                                   >
                                     <span
@@ -963,7 +1006,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                                         color: theme.goldDeep,
                                         fontFamily: "var(--font-display, 'Cinzel', serif)",
                                         flexShrink: 0,
-                                        fontSize: 'clamp(0.62rem, 1.8cqmin, 0.74rem)',
+                                        fontSize: 'clamp(0.70rem, 2.0cqi, 0.84rem)',
                                       }}
                                     >
                                       {item.time}
@@ -984,10 +1027,10 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                               <div
                                 style={{
                                   backgroundColor: theme.surfaceTint,
-                                  borderRadius: '10px',
-                                  border: `1.2px solid ${theme.gold}70`,
-                                  padding: 'clamp(6px, 1.2cqh, 11px) clamp(9px, 2.2cqi, 13px)',
-                                  maxWidth: '96%',
+                                  borderRadius: '12px',
+                                  border: `1.3px solid ${theme.gold}75`,
+                                  padding: 'clamp(8px, 1.4cqh, 13px) clamp(11px, 2.5cqi, 16px)',
+                                  maxWidth: '98%',
                                   margin: '0 auto',
                                   textAlign: 'center',
                                   width: '100%',
@@ -995,10 +1038,10 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                               >
                                 <div
                                   style={{
-                                    fontSize: 'clamp(0.60rem, 1.75cqmin, 0.70rem)',
+                                    fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)',
                                     color: theme.goldDeep,
                                     fontFamily: "var(--font-display, 'Cinzel', serif)",
-                                    letterSpacing: '1.2px',
+                                    letterSpacing: '1.3px',
                                     textTransform: 'uppercase',
                                     fontWeight: 700,
                                   }}
@@ -1008,21 +1051,21 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                                 <h3
                                   style={{
                                     fontFamily: "var(--font-serif, 'Playfair Display', serif)",
-                                    fontSize: 'clamp(0.96rem, 3.0cqmin, 1.26rem)',
+                                    fontSize: 'clamp(1.12rem, 3.4cqi, 1.44rem)',
                                     color: theme.textPrimary,
                                     fontWeight: 700,
-                                    lineHeight: 1.16,
-                                    margin: '2px 0',
+                                    lineHeight: 1.18,
+                                    margin: '3px 0',
                                   }}
                                 >
                                   {ev.hallName}
                                 </h3>
                                 <p
                                   style={{
-                                    fontSize: 'clamp(0.64rem, 1.85cqmin, 0.76rem)',
+                                    fontSize: 'clamp(0.72rem, 2.05cqi, 0.86rem)',
                                     color: theme.textSecondary,
-                                    margin: '1px 0 6px',
-                                    lineHeight: 1.28,
+                                    margin: '2px 0 8px',
+                                    lineHeight: 1.3,
                                   }}
                                 >
                                   {ev.address},{' '}
@@ -1034,22 +1077,22 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   style={{
-                                    padding: '5px 15px',
+                                    padding: '6px 18px',
                                     backgroundColor: theme.gold,
                                     color: '#FFFDF9',
-                                    borderRadius: '20px',
-                                    fontSize: 'clamp(0.62rem, 1.85cqmin, 0.76rem)',
+                                    borderRadius: '22px',
+                                    fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)',
                                     fontWeight: 700,
                                     fontFamily: "var(--font-display, 'Cinzel', serif)",
-                                    letterSpacing: '0.5px',
+                                    letterSpacing: '0.6px',
                                     display: 'inline-flex',
                                     alignItems: 'center',
-                                    gap: '5px',
+                                    gap: '6px',
                                     textDecoration: 'none',
-                                    minHeight: '30px',
+                                    minHeight: '32px',
                                   }}
                                 >
-                                  <Navigation size={12} />
+                                  <Navigation size={13} />
                                   Get Directions in Google Maps
                                 </a>
                               </div>
@@ -1094,74 +1137,74 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       height: '100%',
                       display: 'flex',
                       flexDirection: 'column',
-                      justifyContent: 'space-evenly',
+                      justifyContent: 'space-between',
                       textAlign: 'center',
-                      gap: 'clamp(3px, 0.6cqh, 6px)',
+                      gap: 'clamp(4px, 0.8cqh, 7px)',
                     }}
                   >
                     <div>
                       <div
                         style={{
-                          fontSize: 'clamp(0.66rem, 1.95cqmin, 0.80rem)',
+                          fontSize: 'clamp(0.78rem, 2.3cqi, 0.98rem)',
                           fontFamily: "var(--font-display, 'Cinzel', serif)",
                           textTransform: 'uppercase',
-                          letterSpacing: '1.4px',
+                          letterSpacing: '1.3px',
                           color: theme.goldDeep,
                           fontWeight: 700,
-                          marginBottom: '2px',
+                          marginBottom: '3px',
                         }}
                       >
                         ✦ Family Compliments &amp; R.S.V.P. ✦
                       </div>
                       <p
                         style={{
-                          fontSize: 'clamp(0.56rem, 1.65cqmin, 0.68rem)',
+                          fontSize: 'clamp(0.70rem, 2.0cqi, 0.86rem)',
                           fontStyle: 'italic',
                           fontFamily: "var(--font-serif, 'Playfair Display', serif)",
                           color: theme.textPrimary,
                           margin: '0 auto',
-                          lineHeight: 1.25,
+                          lineHeight: 1.28,
                         }}
                       >
                         “Barakallahu laka wa baraka ‘alaika wa jama‘a bainakuma fee khair.”
                       </p>
                       <p
                         style={{
-                          fontSize: 'clamp(0.50rem, 1.45cqmin, 0.60rem)',
+                          fontSize: 'clamp(0.64rem, 1.8cqi, 0.76rem)',
                           fontStyle: 'italic',
                           fontFamily: "var(--font-serif, 'Noto Serif', serif)",
                           color: theme.textSecondary,
-                          margin: '1px auto 0',
+                          margin: '2px auto 0',
                         }}
                       >
                         May Allah bless you and unite you both in goodness.
                       </p>
                     </div>
 
-                    {/* Family Host & RSVP Cards (Mode-Aware: Baraat / Walima / Both) */}
+                    {/* Family Host & RSVP Cards (Strict Event Mode: Baraat = Bride's Father, Walima = Groom's Father, Both = Both) */}
                     <div
                       style={{
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 'clamp(4px, 0.7cqh, 7px)',
+                        gap: 'clamp(6px, 1cqh, 10px)',
                         width: '100%',
-                        maxWidth: '97%',
+                        maxWidth: '98%',
                         margin: '0 auto',
                       }}
                     >
-                      {/* GROOM-SIDE FULL (when Walima or Both — top position matching PDF Page 3) */}
-                      {(isWalima || isBoth) && (
+                      {/* BRIDE-SIDE (when Baraat or Both) */}
+                      {(isBaraat || isBoth) && (
                         <div
                           style={{
                             backgroundColor: theme.surfaceTint,
-                            borderRadius: '10px',
-                            border: `1px solid ${theme.gold}70`,
-                            padding: 'clamp(5px, 0.85cqh, 7px) clamp(8px, 2cqi, 12px)',
+                            borderRadius: '12px',
+                            border: `1.2px solid ${theme.gold}75`,
+                            padding: 'clamp(7px, 1.1cqh, 11px) clamp(10px, 2.4cqi, 15px)',
                           }}
                         >
                           <div
                             style={{
-                              fontSize: 'clamp(0.52rem, 1.5cqmin, 0.62rem)',
+                              fontSize: 'clamp(0.62rem, 1.75cqi, 0.76rem)',
                               fontFamily: "var(--font-display, 'Cinzel', serif)",
                               color: theme.goldDeep,
                               fontWeight: 700,
@@ -1169,31 +1212,93 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                               textTransform: 'uppercase',
                             }}
                           >
-                            With Best Compliments • Groom Side
+                            {isBaraat ? 'Hosted With Love • Bride’s Father' : 'Bride Side • Nikaah & Baraat Host'}
                           </div>
                           <div
                             style={{
-                              fontSize: 'clamp(0.74rem, 2.2cqmin, 0.90rem)',
+                              fontSize: 'clamp(0.92rem, 2.7cqi, 1.16rem)',
                               fontFamily: "var(--font-serif, 'Playfair Display', serif)",
                               fontWeight: 700,
                               color: theme.textPrimary,
+                              marginTop: '1px',
                             }}
                           >
-                            {content.groomFamily.parents}
+                            {content.brideFamily.fatherName}
                           </div>
                           <div
                             style={{
-                              fontSize: 'clamp(0.52rem, 1.5cqmin, 0.64rem)',
+                              fontSize: 'clamp(0.66rem, 1.85cqi, 0.78rem)',
                               color: theme.textSecondary,
-                              lineHeight: 1.25,
+                              lineHeight: 1.28,
+                            }}
+                          >
+                            {content.brideFamily.address}
+                          </div>
+                          <div
+                            style={{
+                              marginTop: '4px',
+                              padding: '4px 8px',
+                              backgroundColor: `${theme.gold}14`,
+                              borderRadius: '8px',
+                              border: `1px dashed ${theme.gold}65`,
+                              fontSize: 'clamp(0.66rem, 1.85cqi, 0.80rem)',
+                              color: theme.textPrimary,
+                              lineHeight: 1.3,
+                            }}
+                          >
+                            <strong style={{ color: theme.goldDeep }}>R.S.V.P. (Bride):</strong>{' '}
+                            {content.brideFamily.rsvpNames}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* GROOM-SIDE (when Walima or Both) */}
+                      {(isWalima || isBoth) && (
+                        <div
+                          style={{
+                            backgroundColor: theme.surfaceTint,
+                            borderRadius: '12px',
+                            border: `1.2px solid ${theme.gold}75`,
+                            padding: 'clamp(7px, 1.1cqh, 11px) clamp(10px, 2.4cqi, 15px)',
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontSize: 'clamp(0.62rem, 1.75cqi, 0.76rem)',
+                              fontFamily: "var(--font-display, 'Cinzel', serif)",
+                              color: theme.goldDeep,
+                              fontWeight: 700,
+                              letterSpacing: '0.9px',
+                              textTransform: 'uppercase',
+                            }}
+                          >
+                            {isWalima ? 'Hosted With Warmth • Groom’s Father' : 'Groom Side • Tuaam-e-Walima Host'}
+                          </div>
+                          <div
+                            style={{
+                              fontSize: 'clamp(0.92rem, 2.7cqi, 1.16rem)',
+                              fontFamily: "var(--font-serif, 'Playfair Display', serif)",
+                              fontWeight: 700,
+                              color: theme.textPrimary,
+                              marginTop: '1px',
+                            }}
+                          >
+                            {content.groomFamily.fatherName}
+                          </div>
+                          <div
+                            style={{
+                              fontSize: 'clamp(0.66rem, 1.85cqi, 0.78rem)',
+                              color: theme.textSecondary,
+                              lineHeight: 1.28,
                             }}
                           >
                             {content.groomFamily.address}
                           </div>
                           <div
                             style={{
-                              fontSize: 'clamp(0.52rem, 1.5cqmin, 0.64rem)',
-                              lineHeight: 1.25,
+                              fontSize: 'clamp(0.66rem, 1.85cqi, 0.80rem)',
+                              lineHeight: 1.3,
+                              marginTop: '2px',
                             }}
                           >
                             <strong style={{ color: theme.goldDeep, whiteSpace: 'nowrap' }}>
@@ -1202,14 +1307,14 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           </div>
                           <div
                             style={{
-                              marginTop: '3px',
-                              padding: '3px 6px',
-                              backgroundColor: `${theme.gold}12`,
-                              borderRadius: '6px',
-                              border: `1px dashed ${theme.gold}55`,
-                              fontSize: 'clamp(0.52rem, 1.5cqmin, 0.64rem)',
+                              marginTop: '4px',
+                              padding: '4px 8px',
+                              backgroundColor: `${theme.gold}14`,
+                              borderRadius: '8px',
+                              border: `1px dashed ${theme.gold}65`,
+                              fontSize: 'clamp(0.66rem, 1.85cqi, 0.80rem)',
                               color: theme.textPrimary,
-                              lineHeight: 1.26,
+                              lineHeight: 1.3,
                             }}
                           >
                             <strong style={{ color: theme.goldDeep }}>R.S.V.P. (Groom):</strong>{' '}
@@ -1219,113 +1324,41 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                         </div>
                       )}
 
-                      {/* BRIDE-SIDE FULL (when Baraat or Both) */}
-                      {(isBaraat || isBoth) && (
+                      {/* Single-event Summary Highlight so Page 3 stays rich with zero empty void */}
+                      {!isBoth && (
                         <div
                           style={{
+                            fontSize: 'clamp(0.68rem, 1.9cqi, 0.82rem)',
+                            color: theme.textSecondary,
                             backgroundColor: theme.surfaceTint,
                             borderRadius: '10px',
-                            border: `1px solid ${theme.gold}70`,
-                            padding: 'clamp(5px, 0.85cqh, 7px) clamp(8px, 2cqi, 12px)',
+                            border: `1px solid ${theme.gold}55`,
+                            padding: '6px 12px',
+                            lineHeight: 1.32,
                           }}
                         >
-                          <div
-                            style={{
-                              fontSize: 'clamp(0.52rem, 1.5cqmin, 0.62rem)',
-                              fontFamily: "var(--font-display, 'Cinzel', serif)",
-                              color: theme.goldDeep,
-                              fontWeight: 700,
-                              letterSpacing: '0.9px',
-                              textTransform: 'uppercase',
-                            }}
-                          >
-                            {isBaraat ? 'Hosted With Love • Bride Side' : 'With Warm Regards • Bride Side'}
-                          </div>
-                          <div
-                            style={{
-                              fontSize: 'clamp(0.74rem, 2.2cqmin, 0.90rem)',
-                              fontFamily: "var(--font-serif, 'Playfair Display', serif)",
-                              fontWeight: 700,
-                              color: theme.textPrimary,
-                            }}
-                          >
-                            {content.brideFamily.parents}
-                          </div>
-                          <div
-                            style={{
-                              fontSize: 'clamp(0.52rem, 1.5cqmin, 0.64rem)',
-                              color: theme.textSecondary,
-                              lineHeight: 1.25,
-                            }}
-                          >
-                            {content.brideFamily.address}
-                          </div>
-                          <div
-                            style={{
-                              marginTop: '3px',
-                              padding: '3px 6px',
-                              backgroundColor: `${theme.gold}12`,
-                              borderRadius: '6px',
-                              border: `1px dashed ${theme.gold}55`,
-                              fontSize: 'clamp(0.54rem, 1.55cqmin, 0.66rem)',
-                              color: theme.textPrimary,
-                              lineHeight: 1.26,
-                            }}
-                          >
-                            <strong style={{ color: theme.goldDeep }}>R.S.V.P. (Bride):</strong>{' '}
-                            {content.brideFamily.rsvpNames}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* CONCISE SECONDARY FAMILY LINE (for single-event Baraat or Walima) */}
-                      {isBaraat && (
-                        <div
-                          style={{
-                            fontSize: 'clamp(0.55rem, 1.6cqmin, 0.67rem)',
-                            color: theme.textSecondary,
-                            backgroundColor: theme.surfaceTint,
-                            borderRadius: '8px',
-                            border: `1px solid ${theme.gold}45`,
-                            padding: '4px 8px',
-                          }}
-                        >
-                          <strong style={{ color: theme.goldDeep }}>Best Compliments:</strong>{' '}
-                          {content.groomFamily.parents} &bull;{' '}
-                          <span style={{ whiteSpace: 'nowrap' }}>
-                            Mob: {content.groomFamily.phone.replace(/\s+/g, '\u00A0')}
-                          </span>
-                        </div>
-                      )}
-
-                      {isWalima && (
-                        <div
-                          style={{
-                            fontSize: 'clamp(0.55rem, 1.6cqmin, 0.67rem)',
-                            color: theme.textSecondary,
-                            backgroundColor: theme.surfaceTint,
-                            borderRadius: '8px',
-                            border: `1px solid ${theme.gold}45`,
-                            padding: '4px 8px',
-                          }}
-                        >
-                          <strong style={{ color: theme.goldDeep }}>Warm Regards:</strong>{' '}
-                          {content.brideFamily.parents} &amp; Family
+                          <strong style={{ color: theme.goldDeep }}>
+                            {isBaraat ? 'Nikaah & Baraat:' : 'Tuaam-e-Walima:'}
+                          </strong>{' '}
+                          {isBaraat
+                            ? `${content.baraat.day}, ${content.baraat.dateFormatted} • ${content.baraat.hallName} (${content.baraat.nikahVenue} after Asr)`
+                            : `${content.walima.day}, ${content.walima.dateFormatted} at ${content.walima.time} • ${content.walima.hallName}`}
                         </div>
                       )}
                     </div>
 
-                    {/* Keepsake Card Customization & Download Box */}
+                    {/* Keepsake Card Customization & Highlighted Download Box */}
                     <div
                       style={{
                         backgroundColor: theme.surfaceTint,
-                        borderRadius: '11px',
-                        border: `1.2px solid ${theme.gold}70`,
-                        padding: 'clamp(5px, 1.1cqh, 10px) clamp(8px, 2cqi, 13px)',
-                        maxWidth: '97%',
+                        borderRadius: '12px',
+                        border: `1.5px solid ${theme.gold}90`,
+                        padding: 'clamp(7px, 1.2cqh, 12px) clamp(10px, 2.2cqi, 15px)',
+                        maxWidth: '98%',
                         margin: '0 auto',
                         textAlign: 'center',
                         width: '100%',
+                        boxShadow: `0 6px 18px ${theme.gold}1F`,
                       }}
                     >
                       <div
@@ -1333,73 +1366,49 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '5px',
-                          fontSize: 'clamp(0.60rem, 1.75cqmin, 0.72rem)',
+                          fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)',
                           fontWeight: 700,
                           textTransform: 'uppercase',
-                          letterSpacing: '1px',
+                          letterSpacing: '0.9px',
                           color: theme.goldDeep,
                           fontFamily: "var(--font-display, 'Cinzel', serif)",
-                          marginBottom: '3px',
+                          marginBottom: '5px',
                         }}
                       >
-                        <Sparkles size={11} color={theme.gold} />
+                        <Sparkles size={13} color={theme.gold} />
                         Keepsake for {content.guestDisplay}
                       </div>
 
                       <div
                         style={{
                           display: 'flex',
-                          gap: '6px',
+                          gap: '7px',
                           justifyContent: 'center',
                           flexWrap: 'wrap',
                         }}
                       >
-                        {onOpenCustomizer && (
-                          <button
-                            type="button"
-                            onClick={onOpenCustomizer}
-                            style={{
-                              backgroundColor: theme.paperInner,
-                              color: theme.textPrimary,
-                              border: `1.2px solid ${theme.gold}80`,
-                              padding: '5px 10px',
-                              borderRadius: '18px',
-                              fontSize: 'clamp(0.58rem, 1.7cqmin, 0.70rem)',
-                              fontFamily: "var(--font-display, 'Cinzel', serif)",
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              minHeight: '30px',
-                            }}
-                          >
-                            <SlidersHorizontal size={11} color={theme.goldDeep} />
-                            Customize
-                          </button>
-                        )}
-
                         <button
                           type="button"
                           onClick={handleDownloadPdf}
                           disabled={downloadingPdf}
                           style={{
-                            backgroundColor: theme.gold,
+                            background: 'linear-gradient(135deg, #C6A15B 0%, #98732D 100%)',
                             color: '#FFFDF9',
                             border: 'none',
-                            padding: '5px 12px',
-                            borderRadius: '18px',
-                            fontSize: 'clamp(0.58rem, 1.7cqmin, 0.70rem)',
+                            padding: '6px 14px',
+                            borderRadius: '20px',
+                            fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)',
                             fontFamily: "var(--font-display, 'Cinzel', serif)",
                             fontWeight: 700,
                             cursor: downloadingPdf ? 'wait' : 'pointer',
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '4px',
-                            minHeight: '30px',
+                            gap: '5px',
+                            minHeight: '34px',
+                            boxShadow: '0 3px 10px rgba(152, 115, 45, 0.35)',
                           }}
                         >
-                          <FileText size={11} />
+                          <FileText size={13} />
                           {downloadingPdf ? 'Preparing PDF...' : 'Download PDF'}
                         </button>
 
@@ -1410,22 +1419,47 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                           style={{
                             backgroundColor: theme.paperInner,
                             color: theme.textPrimary,
-                            border: `1.2px solid ${theme.gold}70`,
-                            padding: '5px 10px',
-                            borderRadius: '18px',
-                            fontSize: 'clamp(0.58rem, 1.7cqmin, 0.70rem)',
+                            border: `1.4px solid ${theme.gold}`,
+                            padding: '6px 12px',
+                            borderRadius: '20px',
+                            fontSize: 'clamp(0.68rem, 1.95cqi, 0.82rem)',
                             fontFamily: "var(--font-display, 'Cinzel', serif)",
                             fontWeight: 700,
                             cursor: downloadingJpg ? 'wait' : 'pointer',
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '4px',
-                            minHeight: '30px',
+                            gap: '5px',
+                            minHeight: '34px',
                           }}
                         >
-                          <ImageIcon size={11} color={theme.goldDeep} />
+                          <ImageIcon size={13} color={theme.goldDeep} />
                           {downloadingJpg ? 'Saving Image...' : 'Save as Image'}
                         </button>
+
+                        {onOpenCustomizer && (
+                          <button
+                            type="button"
+                            onClick={onOpenCustomizer}
+                            style={{
+                              backgroundColor: theme.paperInner,
+                              color: theme.textPrimary,
+                              border: `1.2px solid ${theme.gold}80`,
+                              padding: '6px 11px',
+                              borderRadius: '20px',
+                              fontSize: 'clamp(0.66rem, 1.85cqi, 0.78rem)',
+                              fontFamily: "var(--font-display, 'Cinzel', serif)",
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              minHeight: '34px',
+                            }}
+                          >
+                            <SlidersHorizontal size={12} color={theme.goldDeep} />
+                            Customize
+                          </button>
+                        )}
 
                         {(isBaraat
                           ? content.brideFamily.whatsapp || content.groomFamily.whatsapp
@@ -1443,19 +1477,19 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                               backgroundColor: 'rgba(25, 57, 43, 0.12)',
                               color: '#19392B',
                               border: '1px solid #19392B',
-                              borderRadius: '18px',
-                              padding: '5px 10px',
-                              fontSize: 'clamp(0.58rem, 1.7cqmin, 0.70rem)',
+                              borderRadius: '20px',
+                              padding: '6px 11px',
+                              fontSize: 'clamp(0.66rem, 1.85cqi, 0.78rem)',
                               fontWeight: 700,
                               fontFamily: "var(--font-display, 'Cinzel', serif)",
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '4px',
                               cursor: 'pointer',
-                              minHeight: '30px',
+                              minHeight: '34px',
                             }}
                           >
-                            <MessageCircle size={11} />
+                            <MessageCircle size={12} />
                             Blessings
                           </button>
                         )}
@@ -1465,9 +1499,9 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                         <div
                           role="status"
                           style={{
-                            marginTop: '3px',
+                            marginTop: '4px',
                             color: '#19392B',
-                            fontSize: '0.70rem',
+                            fontSize: '0.74rem',
                             fontWeight: 600,
                             display: 'flex',
                             alignItems: 'center',
@@ -1475,7 +1509,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                             gap: '4px',
                           }}
                         >
-                          <Check size={12} /> {downloadSuccess}
+                          <Check size={13} /> {downloadSuccess}
                         </div>
                       )}
 
@@ -1483,9 +1517,9 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                         <div
                           role="alert"
                           style={{
-                            marginTop: '3px',
+                            marginTop: '4px',
                             color: '#7A1C28',
-                            fontSize: '0.68rem',
+                            fontSize: '0.72rem',
                             fontWeight: 600,
                           }}
                         >
@@ -1494,7 +1528,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
                       )}
 
                       {downloadCount > 0 && (
-                        <div style={{ marginTop: '2px', fontSize: '0.64rem', color: theme.textMuted }}>
+                        <div style={{ marginTop: '3px', fontSize: '0.68rem', color: theme.textMuted }}>
                           Downloaded {downloadCount} {downloadCount === 1 ? 'time' : 'times'}
                         </div>
                       )}

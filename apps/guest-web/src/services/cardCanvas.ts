@@ -133,7 +133,7 @@ const ARCH_X = 76;
 const ARCH_Y = 74;
 const ARCH_W = CARD_W - ARCH_X * 2; // 1088
 const ARCH_H = CARD_H - ARCH_Y * 2; // 1606
-const SAFE_W = 900; // Strictly inset inside the inner arch hairlines (no border touch ever!)
+const SAFE_W = 940; // Strictly inset inside the inner arch hairlines while maximizing printable area
 
 async function ensureFontsLoaded(): Promise<void> {
   if (typeof document === 'undefined' || !document.fonts) return;
@@ -580,17 +580,17 @@ function drawPillBadge(
   borderColor: string,
 ): void {
   ctx.save();
-  ctx.font = "700 19px 'Cinzel', serif";
+  ctx.font = "700 21px 'Cinzel', serif";
   ctx.letterSpacing = '2.2px';
   const textW = ctx.measureText(text.toUpperCase()).width;
-  const pillW = Math.min(SAFE_W, textW + 84);
-  const pillH = 44;
+  const pillW = Math.min(SAFE_W, textW + 88);
+  const pillH = 48;
 
   ctx.fillStyle = bgColor;
   ctx.strokeStyle = borderColor;
-  ctx.lineWidth = 1.7;
+  ctx.lineWidth = 1.9;
   ctx.beginPath();
-  ctx.roundRect(cx - pillW / 2, cy - pillH / 2, pillW, pillH, 22);
+  ctx.roundRect(cx - pillW / 2, cy - pillH / 2, pillW, pillH, 24);
   ctx.fill();
   ctx.stroke();
 
@@ -620,23 +620,23 @@ export function renderPage1InvitationCanvas(
   // 1. Arabic & English Bismillah
   ctx.save();
   ctx.fillStyle = theme.goldDeep;
-  ctx.font = "700 34px 'Noto Naskh Arabic', serif";
-  ctx.fillText(data.wording.bismillahArabic, cx, 200);
+  ctx.font = "700 42px 'Noto Naskh Arabic', serif";
+  ctx.fillText(data.wording.bismillahArabic, cx, 198);
 
-  ctx.font = "italic 600 19px 'Playfair Display', 'Noto Serif', serif";
+  ctx.font = "italic 600 22px 'Playfair Display', 'Noto Serif', serif";
   ctx.fillStyle = theme.textMuted;
   drawCenteredWrappedText(
     ctx,
     `✦  ${data.wording.bismillahEnglish}  ✦`,
     cx,
-    240,
+    242,
     SAFE_W,
-    26,
+    28,
     2,
   );
   ctx.restore();
 
-  drawArabesqueDivider(ctx, cx, 272, 230, theme);
+  drawArabesqueDivider(ctx, cx, 276, 250, theme);
 
   // 2. Event Badge
   const badgeBg =
@@ -651,82 +651,83 @@ export function renderPage1InvitationCanvas(
       : data.mode === 'both'
         ? theme.badgeBothText
         : theme.badgeBaraatText;
-  drawPillBadge(ctx, cx, 322, data.eventBadgeTitle, badgeBg, badgeTxt, `${theme.gold}AA`);
+  drawPillBadge(ctx, cx, 328, data.eventBadgeTitle, badgeBg, badgeTxt, `${theme.gold}AA`);
 
-  // 3. Hosting Parents & Invitation Paragraph
+  // 3. Hosting Father(s) & Invitation Paragraph
   ctx.save();
   ctx.fillStyle = theme.textPrimary;
-  ctx.letterSpacing = '0.8px';
+  ctx.letterSpacing = '0.9px';
   const hostUpper = data.hostingHeader.toUpperCase();
+  const hostMaxStart = data.mode === 'both' ? 29 : 34;
   const hostSize = fitFontToWidth(
     ctx,
     hostUpper,
     (s) => `700 ${s}px 'Cinzel', serif`,
     SAFE_W,
-    27,
-    18,
+    hostMaxStart,
+    20,
   );
   ctx.font = `700 ${hostSize}px 'Cinzel', serif`;
-  let introStartY = 430;
+  let introStartY = 442;
   if (ctx.measureText(hostUpper).width <= SAFE_W) {
-    ctx.fillText(hostUpper, cx, 392);
+    ctx.fillText(hostUpper, cx, 400);
   } else {
-    ctx.font = "700 21px 'Cinzel', serif";
-    const afterHostY = drawCenteredWrappedText(ctx, hostUpper, cx, 386, SAFE_W, 28, 2);
-    introStartY = Math.max(430, afterHostY + 6);
+    ctx.font = "700 24px 'Cinzel', serif";
+    const afterHostY = drawCenteredWrappedText(ctx, hostUpper, cx, 392, SAFE_W, 30, 2);
+    introStartY = Math.max(442, afterHostY + 6);
   }
   ctx.letterSpacing = '0px';
 
   ctx.fillStyle = theme.textSecondary;
-  ctx.font = "italic 500 22px 'Playfair Display', 'Noto Serif', serif";
+  ctx.font = "italic 500 24.5px 'Playfair Display', 'Noto Serif', serif";
   const afterIntroY = drawCenteredWrappedText(
     ctx,
     data.hostingIntro,
     cx,
     introStartY,
-    SAFE_W - 40,
-    31,
+    SAFE_W - 30,
+    33,
     3,
   );
   ctx.restore();
 
   // 4. Personalized Guest Plaque (Exclusively Presented To — scales & wraps cleanly for 80+ char names)
-  const plaqueY = Math.max(506, afterIntroY + 18);
-  const plaqueW = 840;
+  const plaqueY = Math.max(516, afterIntroY + 14);
+  const plaqueW = 880;
 
   ctx.save();
-  ctx.font = "700 44px 'Playfair Display', 'Noto Serif', serif";
+  ctx.font = "700 50px 'Playfair Display', 'Noto Serif', serif";
   const fitsSingleLine = ctx.measureText(data.guestDisplay).width <= plaqueW - 80;
-  let guestFontSize = 44;
+  let guestFontSize = 50;
   let guestLines: string[] = [data.guestDisplay];
   if (fitsSingleLine) {
-    guestFontSize = 44;
+    guestFontSize = 50;
   } else {
     const fitted = fitFontToWidth(
       ctx,
       data.guestDisplay,
       (s) => `700 ${s}px 'Playfair Display', 'Noto Serif', serif`,
       plaqueW - 80,
-      44,
-      26,
+      50,
+      28,
     );
     ctx.font = `700 ${fitted}px 'Playfair Display', 'Noto Serif', serif`;
     if (ctx.measureText(data.guestDisplay).width <= plaqueW - 80) {
       guestFontSize = fitted;
       guestLines = [data.guestDisplay];
     } else {
-      guestFontSize = 27;
+      guestFontSize = 29;
       ctx.font = `700 ${guestFontSize}px 'Playfair Display', 'Noto Serif', serif`;
       guestLines = wrapTextLines(ctx, data.guestDisplay, plaqueW - 80, 2);
     }
   }
 
-  const nameBlockH = guestLines.length === 1 ? 54 : 74;
-  const plaqueH = 54 + nameBlockH + (data.showAndFamily ? 40 : 18);
+  const nameBlockH = guestLines.length === 1 ? 60 : 80;
+  const plaqueH = 56 + nameBlockH + (data.showAndFamily ? 42 : 18);
 
   ctx.fillStyle = theme.surfaceTint;
-  ctx.strokeStyle = `${theme.gold}95`;
-  ctx.lineWidth = 1.7;
+  ctx.strokeStyle = `${theme.gold}99`;
+  ctx.lineWidth = 1.9;
   ctx.setLineDash([7, 6]);
   ctx.beginPath();
   ctx.roundRect(cx - plaqueW / 2, plaqueY, plaqueW, plaqueH, 18);
@@ -735,7 +736,7 @@ export function renderPage1InvitationCanvas(
   ctx.setLineDash([]);
 
   ctx.fillStyle = theme.goldDeep;
-  ctx.font = "700 17px 'Cinzel', serif";
+  ctx.font = "700 18.5px 'Cinzel', serif";
   ctx.letterSpacing = '3px';
   ctx.fillText('✦ EXCLUSIVELY PRESENTED TO ✦', cx, plaqueY + 38);
   ctx.letterSpacing = '0px';
@@ -743,26 +744,26 @@ export function renderPage1InvitationCanvas(
   ctx.fillStyle = theme.textPrimary;
   ctx.font = `700 ${guestFontSize}px 'Playfair Display', 'Noto Serif', serif`;
   if (guestLines.length === 1) {
-    ctx.fillText(guestLines[0]!, cx, plaqueY + 94);
+    ctx.fillText(guestLines[0]!, cx, plaqueY + 100);
   } else {
     guestLines.forEach((line, idx) => {
-      ctx.fillText(line, cx, plaqueY + 80 + idx * 34);
+      ctx.fillText(line, cx, plaqueY + 84 + idx * 36);
     });
   }
 
   if (data.showAndFamily) {
-    const famY = plaqueY + 54 + nameBlockH + 14;
+    const famY = plaqueY + 56 + nameBlockH + 14;
     ctx.strokeStyle = `${theme.gold}99`;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.moveTo(cx - 108, famY - 6);
-    ctx.lineTo(cx - 56, famY - 6);
-    ctx.moveTo(cx + 56, famY - 6);
-    ctx.lineTo(cx + 108, famY - 6);
+    ctx.moveTo(cx - 116, famY - 6);
+    ctx.lineTo(cx - 60, famY - 6);
+    ctx.moveTo(cx + 60, famY - 6);
+    ctx.lineTo(cx + 116, famY - 6);
     ctx.stroke();
 
     ctx.fillStyle = theme.goldDeep;
-    ctx.font = "italic 600 22px 'Playfair Display', serif";
+    ctx.font = "italic 600 24px 'Playfair Display', serif";
     ctx.fillText('& Family', cx, famY);
   }
   ctx.restore();
@@ -774,27 +775,27 @@ export function renderPage1InvitationCanvas(
     data.mode === 'baraat'
       ? {
           name: data.couple.brideFullName,
-          line: `D/o ${data.brideFamily.parents} • ${data.brideFamily.address}`,
+          line: `D/o ${data.brideFamily.fatherName} • ${data.brideFamily.address}`,
         }
       : {
           name: data.couple.groomFullName,
-          line: `S/o ${data.groomFamily.parents} • ${data.groomFamily.address}`,
+          line: `S/o ${data.groomFamily.fatherName} • ${data.groomFamily.address}`,
         };
 
   const secondPerson =
     data.mode === 'baraat'
       ? {
           name: data.couple.groomFullName,
-          line: `S/o ${data.groomFamily.parents} • ${data.groomFamily.shortAddress}`,
+          line: `S/o ${data.groomFamily.fatherName} • ${data.groomFamily.shortAddress}`,
         }
       : data.mode === 'walima'
         ? {
             name: data.couple.brideFullName,
-            line: `D/o ${data.brideFamily.parents} • ${data.brideFamily.shortAddress}`,
+            line: `D/o ${data.brideFamily.fatherName} • ${data.brideFamily.shortAddress}`,
           }
         : {
             name: data.couple.brideFullName,
-            line: `D/o ${data.brideFamily.parents} • ${data.brideFamily.address}`,
+            line: `D/o ${data.brideFamily.fatherName} • ${data.brideFamily.address}`,
           };
 
   drawGoldFoilCalligraphy(
@@ -803,21 +804,21 @@ export function renderPage1InvitationCanvas(
     cx,
     coupleStartY,
     "'Great Vibes', 'Playfair Display', cursive",
-    88,
+    96,
     theme,
     SAFE_W,
   );
 
   ctx.save();
-  ctx.fillStyle = theme.textMuted;
-  ctx.font = "500 18.5px 'Noto Serif', Georgia, serif";
+  ctx.fillStyle = theme.textSecondary;
+  ctx.font = "600 21.5px 'Noto Serif', Georgia, serif";
   const afterLine1 = drawCenteredWrappedText(
     ctx,
     firstPerson.line,
     cx,
     coupleStartY + 46,
-    SAFE_W - 30,
-    26,
+    SAFE_W - 20,
+    29,
     2,
   );
   ctx.restore();
@@ -826,22 +827,22 @@ export function renderPage1InvitationCanvas(
   const wedsY = afterLine1 + 36;
   ctx.save();
   ctx.strokeStyle = `${theme.gold}A5`;
-  ctx.lineWidth = 1.4;
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.moveTo(cx - 140, wedsY - 8);
-  ctx.lineTo(cx - 50, wedsY - 8);
-  ctx.moveTo(cx + 50, wedsY - 8);
-  ctx.lineTo(cx + 140, wedsY - 8);
+  ctx.moveTo(cx - 150, wedsY - 9);
+  ctx.lineTo(cx - 54, wedsY - 9);
+  ctx.moveTo(cx + 54, wedsY - 9);
+  ctx.lineTo(cx + 150, wedsY - 9);
   ctx.stroke();
 
   ctx.fillStyle = theme.gold;
   ctx.beginPath();
-  ctx.arc(cx - 146, wedsY - 8, 2.5, 0, Math.PI * 2);
-  ctx.arc(cx + 146, wedsY - 8, 2.5, 0, Math.PI * 2);
+  ctx.arc(cx - 156, wedsY - 9, 2.8, 0, Math.PI * 2);
+  ctx.arc(cx + 156, wedsY - 9, 2.8, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = theme.goldDeep;
-  ctx.font = "italic 600 30px 'Playfair Display', serif";
+  ctx.font = "italic 600 34px 'Playfair Display', serif";
   ctx.fillText('weds', cx, wedsY);
   ctx.restore();
 
@@ -852,32 +853,32 @@ export function renderPage1InvitationCanvas(
     cx,
     secondNameY,
     "'Great Vibes', 'Playfair Display', cursive",
-    88,
+    96,
     theme,
     SAFE_W,
   );
 
   ctx.save();
-  ctx.fillStyle = theme.textMuted;
-  ctx.font = "500 18.5px 'Noto Serif', Georgia, serif";
+  ctx.fillStyle = theme.textSecondary;
+  ctx.font = "600 21.5px 'Noto Serif', Georgia, serif";
   const afterLine2 = drawCenteredWrappedText(
     ctx,
     secondPerson.line,
     cx,
     secondNameY + 46,
-    SAFE_W - 30,
-    26,
+    SAFE_W - 20,
+    29,
     2,
   );
   ctx.restore();
 
-  // 6. Sacred Quranic Verse / Bride Quote (dynamically positioned so there's zero dead void)
-  const verseDividerY = Math.max(afterLine2 + 42, 1140);
-  drawArabesqueDivider(ctx, cx, verseDividerY, 210, theme);
+  // 6. Sacred Quranic Verse / Bride Quote (tightly balanced above footer panel)
+  const verseDividerY = afterLine2 + 34;
+  drawArabesqueDivider(ctx, cx, verseDividerY, 230, theme);
 
   ctx.save();
   ctx.fillStyle = theme.textSecondary;
-  ctx.font = "italic 500 21px 'Playfair Display', 'Noto Serif', serif";
+  ctx.font = "italic 500 23.5px 'Playfair Display', 'Noto Serif', serif";
   const verseText =
     data.mode === 'baraat'
       ? data.wording.brideQuote.replace('\n', ' ')
@@ -887,103 +888,103 @@ export function renderPage1InvitationCanvas(
     verseText,
     cx,
     verseDividerY + 38,
-    SAFE_W - 50,
-    30,
+    SAFE_W - 36,
+    32,
     3,
   );
 
   ctx.fillStyle = theme.goldDeep;
-  ctx.font = "700 16px 'Cinzel', serif";
-  ctx.letterSpacing = '2.2px';
+  ctx.font = "700 18px 'Cinzel', serif";
+  ctx.letterSpacing = '2.4px';
   ctx.fillText(
     data.mode === 'baraat' ? '— WITH PRAYERS & WARM BLESSINGS —' : "— HOLY QUR'AN 30:21 —",
     cx,
-    afterVerseY + 14,
+    afterVerseY + 12,
   );
   ctx.letterSpacing = '0px';
   ctx.restore();
 
-  // 7. Rich Summary Date & Venue Celebration Panel inside Arch (fills bottom harmoniously)
-  const footerBoxY = Math.max(afterVerseY + 52, 1345);
-  const footerBoxW = 900;
-  const footerBoxH = Math.min(205, 1580 - footerBoxY);
+  // 7. Rich Summary Date & Venue Celebration Panel inside Arch (fills bottom harmoniously with balanced padding)
+  const footerBoxY = Math.max(afterVerseY + 52, 1365);
+  const footerBoxW = 940;
+  const footerBoxH = data.mode === 'both' ? Math.min(220, 1608 - footerBoxY) : 196;
 
   ctx.save();
   ctx.fillStyle = theme.surfaceTint;
-  ctx.strokeStyle = `${theme.gold}95`;
-  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = `${theme.gold}A5`;
+  ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(cx - footerBoxW / 2, footerBoxY, footerBoxW, footerBoxH, 18);
   ctx.fill();
   ctx.stroke();
 
   // Top accent header bar inside summary panel
-  ctx.fillStyle = `${theme.gold}1A`;
+  ctx.fillStyle = `${theme.gold}1E`;
   ctx.beginPath();
-  ctx.roundRect(cx - footerBoxW / 2 + 12, footerBoxY + 10, footerBoxW - 24, 38, 10);
+  ctx.roundRect(cx - footerBoxW / 2 + 14, footerBoxY + 12, footerBoxW - 28, 42, 10);
   ctx.fill();
 
   ctx.fillStyle = theme.goldDeep;
-  ctx.font = "700 17px 'Cinzel', serif";
+  ctx.font = "700 18.5px 'Cinzel', serif";
   ctx.letterSpacing = '2.2px';
   if (data.mode === 'both') {
-    ctx.fillText('✦ TWO AUSPICIOUS DAYS OF CELEBRATION ✦', cx, footerBoxY + 34);
+    ctx.fillText('✦ TWO AUSPICIOUS DAYS OF CELEBRATION ✦', cx, footerBoxY + 38);
     ctx.letterSpacing = '0px';
 
     ctx.fillStyle = theme.textPrimary;
-    ctx.font = "700 20px 'Playfair Display', serif";
+    ctx.font = "700 22.5px 'Playfair Display', serif";
     ctx.fillText(
       `Nikaah & Baraat: Sat, ${data.baraat.dateFormatted} • ${data.baraat.hallName}`,
       cx,
-      footerBoxY + 78,
+      footerBoxY + 86,
     );
-    ctx.fillStyle = theme.textMuted;
-    ctx.font = "500 16.5px 'Noto Serif', serif";
+    ctx.fillStyle = theme.textSecondary;
+    ctx.font = "500 19px 'Noto Serif', serif";
     ctx.fillText(
-      `Nikaah at ${data.baraat.nikahVenue} (${data.baraat.nikahTime}) • Dinner ${data.baraat.time}`,
+      `Host: ${data.brideFamily.fatherName} • Nikaah ${data.baraat.nikahVenue} (${data.baraat.nikahTime})`,
       cx,
-      footerBoxY + 104,
+      footerBoxY + 114,
     );
 
     ctx.fillStyle = theme.textPrimary;
-    ctx.font = "700 20px 'Playfair Display', serif";
+    ctx.font = "700 22.5px 'Playfair Display', serif";
     ctx.fillText(
       `Tuaam-e-Walima: Mon, ${data.walima.dateFormatted} • ${data.walima.hallName}`,
       cx,
-      footerBoxY + 140,
+      footerBoxY + 152,
     );
-    ctx.fillStyle = theme.textMuted;
-    ctx.font = "500 16.5px 'Noto Serif', serif";
+    ctx.fillStyle = theme.textSecondary;
+    ctx.font = "500 19px 'Noto Serif', serif";
     ctx.fillText(
-      `Dinner at ${data.walima.time} • ${data.walima.address}, ${data.walima.cityStatePin}`,
+      `Host: ${data.groomFamily.fatherName} • Dinner ${data.walima.time} • ${data.walima.address}`,
       cx,
-      footerBoxY + 166,
+      footerBoxY + 180,
     );
   } else {
     const ev = data.mode === 'walima' ? data.walima : data.baraat;
     ctx.fillText(
       `✦ ${ev.day.toUpperCase()} • ${ev.dateFormatted.toUpperCase()} • ${ev.time} ✦`,
       cx,
-      footerBoxY + 34,
+      footerBoxY + 38,
     );
     ctx.letterSpacing = '0px';
 
     ctx.fillStyle = theme.textPrimary;
-    ctx.font = "700 27px 'Playfair Display', serif";
-    ctx.fillText(ev.hallName, cx, footerBoxY + 84);
+    ctx.font = "700 31px 'Playfair Display', serif";
+    ctx.fillText(ev.hallName, cx, footerBoxY + 92);
 
     ctx.fillStyle = theme.textSecondary;
-    ctx.font = "500 18.5px 'Noto Serif', serif";
-    ctx.fillText(`${ev.address}, ${ev.cityStatePin}`, cx, footerBoxY + 118);
+    ctx.font = "600 20.5px 'Noto Serif', serif";
+    ctx.fillText(`${ev.address}, ${ev.cityStatePin}`, cx, footerBoxY + 128);
 
     ctx.fillStyle = theme.goldDeep;
-    ctx.font = "italic 600 17.5px 'Playfair Display', serif";
+    ctx.font = "italic 600 19.5px 'Playfair Display', serif";
     ctx.fillText(
       data.mode === 'baraat'
-        ? `Nikaah-E-Masnoonah at ${data.baraat.nikahVenue} (${data.baraat.nikahTime}) • Insha Allah`
-        : 'Insha Allah to be as per programme • Awaiting your gracious presence',
+        ? `Nikaah at ${data.baraat.nikahVenue} (${data.baraat.nikahTime}) • Hosted by ${data.brideFamily.fatherName}`
+        : `Hosted by ${data.groomFamily.fatherName} • Awaiting your gracious presence`,
       cx,
-      footerBoxY + 154,
+      footerBoxY + 166,
     );
   }
   ctx.restore();
@@ -1010,23 +1011,39 @@ export function renderPage2ProgrammeCanvas(
   // Header
   ctx.save();
   ctx.fillStyle = theme.goldDeep;
-  ctx.font = "700 18px 'Cinzel', serif";
-  ctx.letterSpacing = '2.5px';
-  ctx.fillText('✦ CELEBRATION ITINERARY & VENUE GUIDE ✦', cx, 198);
+  ctx.font = "700 19px 'Cinzel', serif";
+  ctx.letterSpacing = '2.4px';
+  ctx.fillText('✦ CELEBRATION ITINERARY & VENUE GUIDE ✦', cx, 192);
   ctx.restore();
 
   drawGoldFoilCalligraphy(
     ctx,
     data.mode === 'both' ? 'Programme & Venues' : 'Programme & Venue',
     cx,
-    270,
+    262,
     "'Great Vibes', 'Playfair Display', cursive",
-    78,
+    82,
     theme,
     SAFE_W,
   );
 
-  drawArabesqueDivider(ctx, cx, 304, 230, theme);
+  // Personalized Guest & Father Host Ribbon on Page 2 (clear of descending loops)
+  ctx.save();
+  const passText = `Prepared for ${data.guestDisplay}  •  Host: ${data.hostingHeader}`;
+  const passSize = fitFontToWidth(
+    ctx,
+    passText,
+    (s) => `600 ${s}px 'Playfair Display', serif`,
+    SAFE_W - 20,
+    22,
+    15,
+  );
+  ctx.fillStyle = theme.textSecondary;
+  ctx.font = `600 ${passSize}px 'Playfair Display', serif`;
+  ctx.fillText(passText, cx, 314);
+  ctx.restore();
+
+  drawArabesqueDivider(ctx, cx, 340, 250, theme);
 
   const drawEventSection = (
     boxY: number,
@@ -1036,46 +1053,55 @@ export function renderPage2ProgrammeCanvas(
     hallName: string,
     addressLine: string,
     extraNote?: string,
-    rowStep: number = 50,
+    rowStep: number = 52,
   ) => {
-    const boxW = 900;
+    const boxW = 940;
     const leftX = cx - boxW / 2;
     const rowsH = programme.length * rowStep;
-    const venuePanelH = extraNote ? 148 : 122;
-    const boxH = 114 + rowsH + 16 + venuePanelH + 22;
+    const venuePanelH = extraNote ? 156 : 126;
+    const boxH = 114 + rowsH + 18 + venuePanelH + 22;
 
     ctx.save();
     ctx.fillStyle = theme.surfaceTint;
-    ctx.strokeStyle = `${theme.gold}95`;
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = `${theme.gold}99`;
+    ctx.lineWidth = 1.9;
     ctx.beginPath();
     ctx.roundRect(leftX, boxY, boxW, boxH, 20);
     ctx.fill();
     ctx.stroke();
 
     // Inner subtle top accent bar
-    ctx.fillStyle = `${theme.gold}1E`;
+    ctx.fillStyle = `${theme.gold}20`;
     ctx.beginPath();
-    ctx.roundRect(leftX + 12, boxY + 12, boxW - 24, 74, 12);
+    ctx.roundRect(leftX + 14, boxY + 12, boxW - 28, 76, 12);
     ctx.fill();
 
     ctx.fillStyle = theme.goldDeep;
-    ctx.font = "700 18px 'Cinzel', serif";
-    ctx.letterSpacing = '2px';
+    ctx.font = "700 19px 'Cinzel', serif";
+    ctx.letterSpacing = '1.8px';
+    const fittedBadge = fitFontToWidth(
+      ctx,
+      badge.toUpperCase(),
+      (s) => `700 ${s}px 'Cinzel', serif`,
+      boxW - 48,
+      19,
+      13,
+    );
+    ctx.font = `700 ${fittedBadge}px 'Cinzel', serif`;
     ctx.fillText(badge.toUpperCase(), cx, boxY + 38);
 
     ctx.fillStyle = theme.textPrimary;
-    ctx.font = "700 22.5px 'Playfair Display', serif";
-    ctx.letterSpacing = '0.5px';
-    ctx.fillText(dayDate, cx, boxY + 70);
+    ctx.font = "700 24px 'Playfair Display', serif";
+    ctx.letterSpacing = '0.4px';
+    ctx.fillText(dayDate, cx, boxY + 72);
     ctx.letterSpacing = '0px';
 
     // Programme Rows
-    let rowY = boxY + 118;
+    let rowY = boxY + 122;
     programme.forEach((item, idx) => {
       ctx.textAlign = 'left';
       ctx.fillStyle = theme.goldDeep;
-      ctx.font = "700 19px 'Cinzel', serif";
+      ctx.font = "700 20.5px 'Cinzel', serif";
       ctx.fillText(item.time, leftX + 34, rowY);
 
       ctx.textAlign = 'right';
@@ -1084,20 +1110,20 @@ export function renderPage2ProgrammeCanvas(
         ctx,
         item.title,
         (s) => `600 ${s}px 'Playfair Display', 'Noto Serif', serif`,
-        470,
-        21.5,
-        15,
+        500,
+        23,
+        16,
       );
       ctx.font = `600 ${titleSize}px 'Playfair Display', 'Noto Serif', serif`;
       ctx.fillText(item.title, leftX + boxW - 34, rowY);
 
       if (idx < programme.length - 1) {
-        ctx.strokeStyle = `${theme.gold}50`;
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = `${theme.gold}55`;
+        ctx.lineWidth = 1.1;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
-        ctx.moveTo(leftX + 34, rowY + 18);
-        ctx.lineTo(leftX + boxW - 34, rowY + 18);
+        ctx.moveTo(leftX + 34, rowY + 20);
+        ctx.lineTo(leftX + boxW - 34, rowY + 20);
         ctx.stroke();
         ctx.setLineDash([]);
       }
@@ -1105,34 +1131,34 @@ export function renderPage2ProgrammeCanvas(
     });
 
     // Venue Sub-Panel
-    const venuePanelY = boxY + 114 + rowsH + 14;
+    const venuePanelY = boxY + 114 + rowsH + 16;
     ctx.fillStyle = theme.paperInner;
-    ctx.strokeStyle = `${theme.gold}80`;
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = `${theme.gold}88`;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(leftX + 22, venuePanelY, boxW - 44, venuePanelH, 14);
+    ctx.roundRect(leftX + 24, venuePanelY, boxW - 48, venuePanelH, 14);
     ctx.fill();
     ctx.stroke();
 
     ctx.textAlign = 'center';
     ctx.fillStyle = theme.goldDeep;
-    ctx.font = "700 15.5px 'Cinzel', serif";
+    ctx.font = "700 17px 'Cinzel', serif";
     ctx.letterSpacing = '2px';
-    ctx.fillText('✦ VENUE PAVILION ✦', cx, venuePanelY + 28);
+    ctx.fillText('✦ VENUE PAVILION ✦', cx, venuePanelY + 30);
     ctx.letterSpacing = '0px';
 
     ctx.fillStyle = theme.textPrimary;
-    ctx.font = "700 29px 'Playfair Display', serif";
-    ctx.fillText(hallName, cx, venuePanelY + 68);
+    ctx.font = "700 31px 'Playfair Display', serif";
+    ctx.fillText(hallName, cx, venuePanelY + 72);
 
     ctx.fillStyle = theme.textSecondary;
-    ctx.font = "500 18.5px 'Noto Serif', serif";
-    drawCenteredWrappedText(ctx, addressLine, cx, venuePanelY + 98, boxW - 90, 24, 2);
+    ctx.font = "600 20px 'Noto Serif', serif";
+    drawCenteredWrappedText(ctx, addressLine, cx, venuePanelY + 104, boxW - 88, 26, 2);
 
     if (extraNote) {
       ctx.fillStyle = theme.goldDeep;
-      ctx.font = "italic 600 17.5px 'Playfair Display', serif";
-      ctx.fillText(extraNote, cx, venuePanelY + 132);
+      ctx.font = "italic 600 19px 'Playfair Display', serif";
+      ctx.fillText(extraNote, cx, venuePanelY + 138);
     }
 
     ctx.restore();
@@ -1141,159 +1167,157 @@ export function renderPage2ProgrammeCanvas(
 
   const drawHospitalityBox = (
     boxY: number,
-    boxH: number,
     heading: string,
     bodyLines: string[],
     subNote: string,
   ) => {
-    const boxW = 900;
+    const boxW = 940;
     const leftX = cx - boxW / 2;
+    const boxH = 385;
     ctx.save();
     ctx.fillStyle = theme.surfaceTint;
-    ctx.strokeStyle = `${theme.gold}80`;
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = `${theme.gold}88`;
+    ctx.lineWidth = 1.7;
     ctx.beginPath();
     ctx.roundRect(leftX, boxY, boxW, boxH, 18);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = theme.goldDeep;
-    ctx.font = "700 18px 'Cinzel', serif";
-    ctx.letterSpacing = '2.2px';
-    ctx.fillText(heading, cx, boxY + 48);
+    ctx.font = "700 20px 'Cinzel', serif";
+    ctx.letterSpacing = '2px';
+    ctx.fillText(heading, cx, boxY + 50);
     ctx.letterSpacing = '0px';
 
-    let nextY = boxY + 92;
+    let nextY = boxY + 100;
     ctx.fillStyle = theme.textSecondary;
-    ctx.font = "italic 500 20.5px 'Playfair Display', 'Noto Serif', serif";
+    ctx.font = "italic 500 23px 'Playfair Display', 'Noto Serif', serif";
     for (const para of bodyLines) {
-      nextY = drawCenteredWrappedText(ctx, para, cx, nextY, boxW - 80, 31, 4);
-      nextY += 16;
+      nextY = drawCenteredWrappedText(ctx, para, cx, nextY, boxW - 76, 34, 4);
+      nextY += 18;
     }
 
-    drawArabesqueDivider(ctx, cx, boxY + boxH - 72, 160, theme);
+    drawArabesqueDivider(ctx, cx, boxY + boxH - 76, 180, theme);
 
     ctx.fillStyle = theme.goldDeep;
-    ctx.font = "700 16px 'Cinzel', serif";
+    ctx.font = "700 18px 'Cinzel', serif";
     ctx.letterSpacing = '1.6px';
     const fittedSub = fitFontToWidth(
       ctx,
       subNote,
       (s) => `700 ${s}px 'Cinzel', serif`,
       boxW - 60,
-      16,
-      11,
+      18,
+      12,
     );
     ctx.font = `700 ${fittedSub}px 'Cinzel', serif`;
-    ctx.fillText(subNote, cx, boxY + boxH - 34);
+    ctx.fillText(subNote, cx, boxY + boxH - 36);
     ctx.letterSpacing = '0px';
     ctx.restore();
+    return boxY + boxH;
   };
 
   if (data.mode === 'both') {
     const end1 = drawEventSection(
-      344,
-      'Event I • Nikaah & Baraat Ceremony',
+      366,
+      `Event I • Nikaah & Baraat (${data.brideFamily.fatherName})`,
       `${data.baraat.day}, ${data.baraat.dateFormatted} • Dinner ${data.baraat.time}`,
       data.baraat.programme,
       data.baraat.hallName,
       `${data.baraat.address}, ${data.baraat.cityStatePin}`,
       `Nikaah-E-Masnoonah: ${data.baraat.nikahVenue} (${data.baraat.nikahTime})`,
+      50,
     );
 
     const end2 = drawEventSection(
-      end1 + 36,
-      'Event II • Tuaam-e-Walima Reception',
+      end1 + 28,
+      `Event II • Tuaam-e-Walima (${data.groomFamily.fatherName})`,
       `${data.walima.day}, ${data.walima.dateFormatted} • Dinner ${data.walima.time}`,
       data.walima.programme,
       data.walima.hallName,
       `${data.walima.address}, ${data.walima.cityStatePin}`,
+      undefined,
+      50,
     );
 
-    // Sleek Bottom Hospitality Banner (fills gap cleanly)
-    const bannerY = Math.max(end2 + 34, 1370);
+    // Sleek Bottom Hospitality Banner (fills gap cleanly + displays Guest Name)
+    const bannerY = Math.max(end2 + 26, 1385);
     ctx.save();
-    ctx.fillStyle = `${theme.gold}14`;
-    ctx.strokeStyle = `${theme.gold}70`;
-    ctx.lineWidth = 1.4;
+    ctx.fillStyle = `${theme.gold}18`;
+    ctx.strokeStyle = `${theme.gold}80`;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.roundRect(cx - 450, bannerY, 900, 118, 16);
+    ctx.roundRect(cx - 470, bannerY, 940, 126, 16);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = theme.goldDeep;
-    ctx.font = "700 16px 'Cinzel', serif";
-    ctx.letterSpacing = '2px';
-    ctx.fillText('✦ HOSPITALITY & LIVE DIRECTIONS ✦', cx, bannerY + 40);
+    ctx.font = "700 18px 'Cinzel', serif";
+    ctx.letterSpacing = '1.8px';
+    ctx.fillText(`✦ INVITATION PASS FOR ${data.guestDisplay.toUpperCase()} ✦`, cx, bannerY + 44);
     ctx.letterSpacing = '0px';
 
     ctx.fillStyle = theme.textSecondary;
-    ctx.font = "italic 500 19.5px 'Playfair Display', serif";
+    ctx.font = "italic 600 21px 'Playfair Display', serif";
     ctx.fillText(
       'Insha Allah to be as per programme • Tap Google Maps on the web card for live directions',
       cx,
-      bannerY + 80,
+      bannerY + 88,
     );
     ctx.restore();
   } else if (data.mode === 'baraat') {
     const end1 = drawEventSection(
-      354,
-      'Nikaah & Baraat Celebration',
+      374,
+      `Nikaah & Baraat • Hosted by ${data.brideFamily.fatherName}`,
       `${data.baraat.day}, ${data.baraat.dateFormatted} • Dinner ${data.baraat.time}`,
-      [
-        { time: 'Baad Namaz-e-Asar', title: `${data.baraat.nikahLabel} — ${data.baraat.nikahVenue}` },
-        { time: '9:00 PM', title: 'Departure of Baraat & Reception' },
-        { time: 'Baad Namaz-e-Esha', title: `Wedding Dinner — ${data.baraat.hallName}` },
-      ],
+      data.baraat.programme,
       data.baraat.hallName,
       `${data.baraat.address}, ${data.baraat.cityStatePin}`,
-      `Nikaah Masjid: ${data.baraat.nikahVenue} (After Namaz-e-Asr)`,
-      58,
-    );
-
-    drawHospitalityBox(
-      end1 + 42,
-      1465 - (end1 + 42),
-      '✦ HOSPITALITY, MASJID & DIRECTIONS ✦',
-      [
-        'Guests are warmly requested to grace the sacred Nikaah-E-Masnoonah at Azizia Masjid after Namaz-e-Asr, followed by the joyful arrival of the Baraat and Wedding Dinner at Alisha Ashiyana.',
-        'For convenience, Alisha Ashiyana is located at 24, Sir Syed Ahmed Road, Kolkata-700 014. Your presence and heartfelt du’as will make this evening truly memorable.',
-      ],
-      `GUEST PASS • ${data.guestDisplay.toUpperCase()} • INSHA ALLAH`,
-    );
-  } else {
-    // Walima ONLY
-    const end1 = drawEventSection(
-      362,
-      'Tuaam-e-Walima Reception',
-      `${data.walima.day}, ${data.walima.dateFormatted} • Dinner ${data.walima.time}`,
-      data.walima.programme,
-      data.walima.hallName,
-      `${data.walima.address}, ${data.walima.cityStatePin}`,
-      'Dinner Served at 9:00 PM • Dedicated Family & Guest Seating',
+      `Nikaah Masjid: ${data.baraat.nikahVenue} (${data.baraat.nikahTime})`,
       62,
     );
 
     drawHospitalityBox(
       end1 + 44,
-      1465 - (end1 + 44),
+      '✦ HOSPITALITY, MASJID & DIRECTIONS ✦',
+      [
+        `${data.brideFamily.fatherName} warmly requests all guests to grace the sacred Nikaah-E-Masnoonah at ${data.baraat.nikahVenue} (${data.baraat.nikahTime}), followed by the Baraat welcome & Dinner at ${data.baraat.hallName}.`,
+        `Venue Address: ${data.baraat.address}, ${data.baraat.cityStatePin}. Your gracious presence and heartfelt prayers will illuminate this evening.`,
+      ],
+      `GUEST PASS • ${data.guestDisplay.toUpperCase()} • ${data.brideFamily.fatherName.toUpperCase()}`,
+    );
+  } else {
+    // Walima ONLY
+    const end1 = drawEventSection(
+      374,
+      `Tuaam-e-Walima • Hosted by ${data.groomFamily.fatherName}`,
+      `${data.walima.day}, ${data.walima.dateFormatted} • Dinner ${data.walima.time}`,
+      data.walima.programme,
+      data.walima.hallName,
+      `${data.walima.address}, ${data.walima.cityStatePin}`,
+      `Dinner Served at ${data.walima.time} • Dedicated Family & Guest Seating`,
+      66,
+    );
+
+    drawHospitalityBox(
+      end1 + 48,
       '✦ WARM WELCOME & HOSPITALITY ✦',
       [
-        'Mr. & Mrs. Meraj Khalid and family look forward to welcoming you with warmth and gratitude at Gulshan Hall, 81/1 Tiljala Road (E M Bypass 1st Crossing), Topsia, Kolkata-700 046.',
-        'Reception & Tuaam-e-Walima dinner commence at 9:00 PM on Monday, 4th January 2027. Kindly bless the newlyweds with your gracious presence.',
+        `${data.groomFamily.fatherName} and family look forward to welcoming you with warmth and gratitude at ${data.walima.hallName}, ${data.walima.address}, ${data.walima.cityStatePin}.`,
+        `Reception & Tuaam-e-Walima dinner commence at ${data.walima.time} on ${data.walima.day}, ${data.walima.dateFormatted}. Kindly bless the couple with your gracious presence.`,
       ],
-      `GUEST PASS • ${data.guestDisplay.toUpperCase()} • INSHA ALLAH`,
+      `GUEST PASS • ${data.guestDisplay.toUpperCase()} • ${data.groomFamily.fatherName.toUpperCase()}`,
     );
   }
 
   // Page 2 Footer Ribbon
   ctx.save();
   ctx.fillStyle = theme.goldDeep;
-  ctx.font = "italic 600 19.5px 'Playfair Display', serif";
+  ctx.font = "italic 600 21px 'Playfair Display', serif";
   ctx.fillText(
     'Insha Allah to be as per programme • Awaiting your gracious presence',
     cx,
-    1546,
+    1575,
   );
   ctx.restore();
 
@@ -1319,147 +1343,148 @@ export function renderPage3BlessingsCanvas(
   // Header
   ctx.save();
   ctx.fillStyle = theme.goldDeep;
-  ctx.font = "700 18px 'Cinzel', serif";
-  ctx.letterSpacing = '2.5px';
-  ctx.fillText('✦ FAMILY BLESSINGS, R.S.V.P. & KEEPSAKE ✦', cx, 198);
+  ctx.font = "700 19px 'Cinzel', serif";
+  ctx.letterSpacing = '2.4px';
+  ctx.fillText('✦ FAMILY BLESSINGS, R.S.V.P. & KEEPSAKE ✦', cx, 192);
   ctx.restore();
 
   drawGoldFoilCalligraphy(
     ctx,
     'Blessings & R.S.V.P.',
     cx,
-    270,
+    264,
     "'Great Vibes', 'Playfair Display', cursive",
-    78,
+    82,
     theme,
     SAFE_W,
   );
 
-  drawArabesqueDivider(ctx, cx, 304, 230, theme);
+  drawArabesqueDivider(ctx, cx, 302, 250, theme);
 
   // 1. Prophetic Marital Du'a Plaque
   ctx.save();
   ctx.fillStyle = theme.surfaceTint;
-  ctx.strokeStyle = `${theme.gold}90`;
-  ctx.lineWidth = 1.7;
+  ctx.strokeStyle = `${theme.gold}99`;
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.roundRect(cx - 450, 330, 900, 194, 18);
+  ctx.roundRect(cx - 470, 326, 940, 198, 18);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = theme.goldDeep;
-  ctx.font = "700 17px 'Cinzel', serif";
+  ctx.font = "700 18px 'Cinzel', serif";
   ctx.letterSpacing = '2px';
-  ctx.fillText('✦ PROPHETIC MARITAL PRAYER ✦', cx, 366);
+  ctx.fillText('✦ PROPHETIC MARITAL PRAYER ✦', cx, 364);
   ctx.letterSpacing = '0px';
 
   ctx.fillStyle = theme.textPrimary;
-  ctx.font = "italic 700 24px 'Playfair Display', serif";
+  ctx.font = "italic 700 26px 'Playfair Display', serif";
   drawCenteredWrappedText(
     ctx,
     '“Barakallahu laka wa baraka ‘alaika wa jama‘a bainakuma fee khair.”',
     cx,
     408,
-    830,
-    30,
+    860,
+    32,
     2,
   );
 
   ctx.fillStyle = theme.textSecondary;
-  ctx.font = "italic 500 19px 'Noto Serif', serif";
+  ctx.font = "italic 500 21px 'Noto Serif', serif";
   drawCenteredWrappedText(
     ctx,
     'May Allah bless you, shower His blessings upon you, and unite you both in goodness.',
     cx,
-    472,
-    830,
-    26,
+    474,
+    860,
+    28,
     2,
   );
   ctx.restore();
 
-  // 2. Dynamic Family Compliments & RSVP Card (zero orphaned bullets, dynamic RSVP height)
+  // 2. Dynamic Family Compliments & RSVP Card (readable fonts + dynamic sizing)
   const drawFamilyRsvpCard = (
     y: number,
     label: string,
-    parents: string,
+    fatherName: string,
     addressLine: string,
     phoneLine: string | undefined,
     rsvpLabel: string,
     rsvpBody: string,
     rsvpFooter?: string,
   ): number => {
+    const boxW = 940;
     ctx.save();
-    ctx.font = "500 18px 'Noto Serif', serif";
-    const addrLines = wrapTextLines(ctx, addressLine, 820, 2);
+    ctx.font = "500 20px 'Noto Serif', serif";
+    const addrLines = wrapTextLines(ctx, addressLine, 860, 2);
 
-    ctx.font = "600 19px 'Noto Serif', serif";
-    const rsvpLines = wrapTextLines(ctx, rsvpBody, 790, 4);
+    ctx.font = "600 20.5px 'Noto Serif', serif";
+    const rsvpLines = wrapTextLines(ctx, rsvpBody, 830, 4);
 
-    const addrH = addrLines.length * 25;
-    const phoneH = phoneLine ? 28 : 0;
-    const rsvpBoxH = 44 + rsvpLines.length * 27 + (rsvpFooter ? 34 : 14);
-    const headerToAddrY = 108;
-    const rsvpBoxY = y + headerToAddrY + addrH + phoneH + 10;
-    const totalH = rsvpBoxY - y + rsvpBoxH + 16;
+    const addrH = addrLines.length * 28;
+    const phoneH = phoneLine ? 32 : 0;
+    const rsvpBoxH = 46 + rsvpLines.length * 29 + (rsvpFooter ? 36 : 16);
+    const headerToAddrY = 114;
+    const rsvpBoxY = y + headerToAddrY + addrH + phoneH + 12;
+    const totalH = rsvpBoxY - y + rsvpBoxH + 18;
 
     ctx.fillStyle = theme.surfaceTint;
-    ctx.strokeStyle = `${theme.gold}90`;
-    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = `${theme.gold}99`;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.roundRect(cx - 450, y, 900, totalH, 18);
+    ctx.roundRect(cx - boxW / 2, y, boxW, totalH, 18);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = theme.goldDeep;
-    ctx.font = "700 17px 'Cinzel', serif";
+    ctx.font = "700 18px 'Cinzel', serif";
     ctx.letterSpacing = '2px';
-    ctx.fillText(label.toUpperCase(), cx, y + 36);
+    ctx.fillText(label.toUpperCase(), cx, y + 38);
     ctx.letterSpacing = '0px';
 
     ctx.fillStyle = theme.textPrimary;
-    ctx.font = "700 30px 'Playfair Display', serif";
-    ctx.fillText(parents, cx, y + 76);
+    ctx.font = "700 33px 'Playfair Display', serif";
+    ctx.fillText(fatherName, cx, y + 80);
 
     ctx.fillStyle = theme.textSecondary;
-    ctx.font = "500 18px 'Noto Serif', serif";
+    ctx.font = "500 20px 'Noto Serif', serif";
     addrLines.forEach((line, idx) => {
-      ctx.fillText(line, cx, y + headerToAddrY + idx * 25);
+      ctx.fillText(line, cx, y + headerToAddrY + idx * 28);
     });
 
     if (phoneLine) {
       ctx.fillStyle = theme.goldDeep;
-      ctx.font = "700 18px 'Noto Serif', serif";
-      ctx.fillText(phoneLine, cx, y + headerToAddrY + addrH + 6);
+      ctx.font = "700 20px 'Noto Serif', serif";
+      ctx.fillText(phoneLine, cx, y + headerToAddrY + addrH + 8);
     }
 
     // Dashed RSVP sub-box (snugly fits text + footer)
-    ctx.fillStyle = `${theme.gold}12`;
-    ctx.strokeStyle = `${theme.gold}70`;
-    ctx.lineWidth = 1.3;
+    ctx.fillStyle = `${theme.gold}14`;
+    ctx.strokeStyle = `${theme.gold}75`;
+    ctx.lineWidth = 1.4;
     ctx.setLineDash([6, 5]);
     ctx.beginPath();
-    ctx.roundRect(cx - 420, rsvpBoxY, 840, rsvpBoxH, 12);
+    ctx.roundRect(cx - 440, rsvpBoxY, 880, rsvpBoxH, 12);
     ctx.fill();
     ctx.stroke();
     ctx.setLineDash([]);
 
     ctx.fillStyle = theme.goldDeep;
-    ctx.font = "700 16px 'Cinzel', serif";
+    ctx.font = "700 17.5px 'Cinzel', serif";
     ctx.letterSpacing = '1.8px';
-    ctx.fillText(rsvpLabel.toUpperCase(), cx, rsvpBoxY + 28);
+    ctx.fillText(rsvpLabel.toUpperCase(), cx, rsvpBoxY + 30);
     ctx.letterSpacing = '0px';
 
     ctx.fillStyle = theme.textPrimary;
-    ctx.font = "600 19px 'Noto Serif', serif";
+    ctx.font = "600 20.5px 'Noto Serif', serif";
     rsvpLines.forEach((line, idx) => {
-      ctx.fillText(line, cx, rsvpBoxY + 58 + idx * 27);
+      ctx.fillText(line, cx, rsvpBoxY + 62 + idx * 29);
     });
 
     if (rsvpFooter) {
       ctx.fillStyle = theme.goldDeep;
-      ctx.font = "italic 600 18px 'Playfair Display', serif";
-      ctx.fillText(rsvpFooter, cx, rsvpBoxY + 58 + rsvpLines.length * 27 + 4);
+      ctx.font = "italic 600 19.5px 'Playfair Display', serif";
+      ctx.fillText(rsvpFooter, cx, rsvpBoxY + 62 + rsvpLines.length * 29 + 6);
     }
     ctx.restore();
     return y + totalH;
@@ -1468,33 +1493,33 @@ export function renderPage3BlessingsCanvas(
   let afterFamiliesY = 550;
 
   if (data.mode === 'both') {
-    // Full Groom Side + Full Bride Side
-    const endGroom = drawFamilyRsvpCard(
+    // Full Bride Side (Baraat) + Full Groom Side (Walima)
+    const endBride = drawFamilyRsvpCard(
       550,
-      'With Best Compliments • Groom Side',
-      data.groomFamily.parents,
+      'Bride Side Host • Nikaah & Baraat',
+      data.brideFamily.fatherName,
+      data.brideFamily.address,
+      undefined,
+      '✦ R.S.V.P. (Bride Family) ✦',
+      data.brideFamily.rsvpNames,
+    );
+
+    afterFamiliesY = drawFamilyRsvpCard(
+      endBride + 24,
+      'Groom Side Host • Tuaam-e-Walima',
+      data.groomFamily.fatherName,
       data.groomFamily.address,
       `Mob:\u00A0${data.groomFamily.phone.replace(/\s+/g, '\u00A0')}`,
       '✦ R.S.V.P. (Groom Family) ✦',
       data.groomFamily.rsvpNames,
       data.groomFamily.rsvpFooter,
     );
-
-    afterFamiliesY = drawFamilyRsvpCard(
-      endGroom + 24,
-      'With Warm Regards • Bride Side',
-      data.brideFamily.parents,
-      data.brideFamily.address,
-      undefined,
-      '✦ R.S.V.P. (Bride Family) ✦',
-      data.brideFamily.rsvpNames,
-    );
   } else if (data.mode === 'baraat') {
-    // Full Bride Side + Concise Groom Side
+    // Baraat ONLY: Strictly Bride's Father + Nikaah & Baraat Reminder
     const endBride = drawFamilyRsvpCard(
-      556,
-      'Hosted With Love • Bride Side',
-      data.brideFamily.parents,
+      558,
+      'Hosted With Love • Bride’s Father',
+      data.brideFamily.fatherName,
       data.brideFamily.address,
       undefined,
       '✦ R.S.V.P. (Bride Family) ✦',
@@ -1502,46 +1527,44 @@ export function renderPage3BlessingsCanvas(
       'Cordially welcoming the Baraat & all cherished guests',
     );
 
-    // Concise Groom-side Compliments
-    const groomBoxY = endBride + 32;
+    const summaryY = endBride + 32;
     ctx.save();
     ctx.fillStyle = theme.surfaceTint;
-    ctx.strokeStyle = `${theme.gold}80`;
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = `${theme.gold}88`;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.roundRect(cx - 450, groomBoxY, 900, 178, 16);
+    ctx.roundRect(cx - 470, summaryY, 940, 178, 16);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = theme.goldDeep;
-    ctx.font = "700 16.5px 'Cinzel', serif";
+    ctx.font = "700 18px 'Cinzel', serif";
     ctx.letterSpacing = '2px';
-    ctx.fillText('✦ WITH BEST COMPLIMENTS • GROOM SIDE ✦', cx, groomBoxY + 40);
+    ctx.fillText('✦ NIKAAH & BARAAT AT A GLANCE ✦', cx, summaryY + 42);
     ctx.letterSpacing = '0px';
 
     ctx.fillStyle = theme.textPrimary;
     ctx.font = "700 28px 'Playfair Display', serif";
-    ctx.fillText(data.groomFamily.parents, cx, groomBoxY + 86);
+    ctx.fillText(`${data.baraat.day}, ${data.baraat.dateFormatted} • ${data.baraat.hallName}`, cx, summaryY + 88);
 
     ctx.fillStyle = theme.textSecondary;
-    ctx.font = "500 18px 'Noto Serif', serif";
-    ctx.fillText(data.groomFamily.address, cx, groomBoxY + 120);
-
-    ctx.fillStyle = theme.goldDeep;
-    ctx.font = "700 18px 'Noto Serif', serif";
+    ctx.font = "500 20px 'Noto Serif', serif";
     ctx.fillText(
-      `Mob:\u00A0${data.groomFamily.phone.replace(/\s+/g, '\u00A0')}`,
+      `Nikaah at ${data.baraat.nikahVenue} (${data.baraat.nikahTime}) • Dinner at ${data.baraat.time}`,
       cx,
-      groomBoxY + 150,
+      summaryY + 124,
     );
+    ctx.fillStyle = theme.goldDeep;
+    ctx.font = "italic 600 19px 'Playfair Display', serif";
+    ctx.fillText(`${data.baraat.address}, ${data.baraat.cityStatePin}`, cx, summaryY + 156);
     ctx.restore();
-    afterFamiliesY = groomBoxY + 178;
+    afterFamiliesY = summaryY + 178;
   } else {
-    // Walima: Full Groom Side + Concise Bride Side
+    // Walima ONLY: Strictly Groom's Father + Walima Reminder
     const endGroom = drawFamilyRsvpCard(
-      556,
-      'With Best Compliments • Groom Side',
-      data.groomFamily.parents,
+      558,
+      'Hosted With Warmth • Groom’s Father',
+      data.groomFamily.fatherName,
       data.groomFamily.address,
       `Mob:\u00A0${data.groomFamily.phone.replace(/\s+/g, '\u00A0')}`,
       '✦ R.S.V.P. (Groom Family) ✦',
@@ -1549,59 +1572,66 @@ export function renderPage3BlessingsCanvas(
       data.groomFamily.rsvpFooter,
     );
 
-    const brideBoxY = endGroom + 32;
+    const summaryY = endGroom + 32;
     ctx.save();
     ctx.fillStyle = theme.surfaceTint;
-    ctx.strokeStyle = `${theme.gold}80`;
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = `${theme.gold}88`;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.roundRect(cx - 450, brideBoxY, 900, 158, 16);
+    ctx.roundRect(cx - 470, summaryY, 940, 178, 16);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = theme.goldDeep;
-    ctx.font = "700 16.5px 'Cinzel', serif";
+    ctx.font = "700 18px 'Cinzel', serif";
     ctx.letterSpacing = '2px';
-    ctx.fillText('✦ WARM REGARDS • BRIDE SIDE ✦', cx, brideBoxY + 40);
+    ctx.fillText('✦ TUAAM-E-WALIMA AT A GLANCE ✦', cx, summaryY + 42);
     ctx.letterSpacing = '0px';
 
     ctx.fillStyle = theme.textPrimary;
-    ctx.font = "700 26px 'Playfair Display', serif";
-    ctx.fillText(`${data.brideFamily.parents} & Family`, cx, brideBoxY + 88);
+    ctx.font = "700 28px 'Playfair Display', serif";
+    ctx.fillText(`${data.walima.day}, ${data.walima.dateFormatted} • ${data.walima.hallName}`, cx, summaryY + 88);
 
     ctx.fillStyle = theme.textSecondary;
-    ctx.font = "500 18px 'Noto Serif', serif";
-    ctx.fillText(data.brideFamily.address, cx, brideBoxY + 124);
+    ctx.font = "500 20px 'Noto Serif', serif";
+    ctx.fillText(`Reception & Dinner at ${data.walima.time}`, cx, summaryY + 124);
+    ctx.fillStyle = theme.goldDeep;
+    ctx.font = "italic 600 19px 'Playfair Display', serif";
+    ctx.fillText(`${data.walima.address}, ${data.walima.cityStatePin}`, cx, summaryY + 156);
     ctx.restore();
-    afterFamiliesY = brideBoxY + 158;
+    afterFamiliesY = summaryY + 178;
   }
 
   // 3. Keepsake Monogram Crest & Guest Pass Footer (centered gracefully in remaining space)
-  const remainingCenterY = Math.max(afterFamiliesY + 100, Math.min(1365, (afterFamiliesY + 1560) / 2 - 42));
+  if (data.mode !== 'both') {
+    drawArabesqueDivider(ctx, cx, afterFamiliesY + 58, 220, theme);
+  }
+  const remainingCenterY =
+    data.mode === 'both'
+      ? Math.max(afterFamiliesY + 90, Math.min(1385, (afterFamiliesY + 1575) / 2 - 44))
+      : Math.max(afterFamiliesY + 155, Math.min(1340, (afterFamiliesY + 1575) / 2 - 22));
   const sealY = remainingCenterY;
 
   ctx.save();
-  // Outer scalloped / double royal crest ring
   ctx.fillStyle = theme.surfaceTint;
   ctx.beginPath();
-  ctx.arc(cx, sealY, 68, 0, Math.PI * 2);
+  ctx.arc(cx, sealY, 72, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.strokeStyle = theme.gold;
-  ctx.lineWidth = 2.8;
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(cx, sealY, 68, 0, Math.PI * 2);
+  ctx.arc(cx, sealY, 72, 0, Math.PI * 2);
   ctx.stroke();
 
   ctx.strokeStyle = `${theme.gold}88`;
-  ctx.lineWidth = 1.2;
+  ctx.lineWidth = 1.4;
   ctx.setLineDash([4, 4]);
   ctx.beginPath();
-  ctx.arc(cx, sealY, 58, 0, Math.PI * 2);
+  ctx.arc(cx, sealY, 62, 0, Math.PI * 2);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Monogram neatly fitted inside the inner r=58 circle (never touches ring!)
   ctx.fillStyle = theme.goldDeep;
   const monoText = 'H & Z';
   const monoSize = fitFontToWidth(
@@ -1617,31 +1647,31 @@ export function renderPage3BlessingsCanvas(
   ctx.fillText(monoText, cx, sealY + 3);
   ctx.textBaseline = 'alphabetic';
 
-  const guestFooterText = `✦ EXCLUSIVELY FOR ${data.guestDisplay.toUpperCase()} ✦`;
+  const guestFooterText = `✦ KEEPSAKE FOR ${data.guestDisplay.toUpperCase()} ✦`;
   const footerFontSize = fitFontToWidth(
     ctx,
     guestFooterText,
     (s) => `700 ${s}px 'Cinzel', serif`,
     SAFE_W - 20,
-    17,
-    11,
+    19.5,
+    12,
   );
   ctx.fillStyle = theme.goldDeep;
   ctx.font = `700 ${footerFontSize}px 'Cinzel', serif`;
-  ctx.letterSpacing = footerFontSize >= 14 ? '2px' : '0.8px';
+  ctx.letterSpacing = footerFontSize >= 15 ? '2px' : '0.8px';
   const afterFooter = drawCenteredWrappedText(
     ctx,
     guestFooterText,
     cx,
     sealY + 108,
     SAFE_W - 20,
-    24,
+    26,
     2,
   );
   ctx.letterSpacing = '0px';
 
   ctx.fillStyle = theme.textSecondary;
-  ctx.font = "italic 500 19.5px 'Playfair Display', serif";
+  ctx.font = "italic 500 21.5px 'Playfair Display', serif";
   ctx.fillText(
     'Your gracious presence and heartfelt prayers are our greatest treasures.',
     cx,

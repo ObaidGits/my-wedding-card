@@ -11,7 +11,7 @@ services:
       - NODE_ENV=production
       - PORT=3001
       - DATABASE_PATH=/app/data/wedding.db
-      - ADMIN_TOKEN_SECRET=${ADMIN_TOKEN_SECRET:-replace_with_secure_random_64_char_hex}
+      - ADMIN_TOKEN_SECRET=${ADMIN_TOKEN_SECRET:?ADMIN_TOKEN_SECRET must be set in .env}
       - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:5173,http://localhost:5174}
     volumes:
       - ../../data:/app/data

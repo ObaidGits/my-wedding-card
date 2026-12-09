@@ -159,7 +159,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
         <span
           style={{
             fontFamily: "var(--font-display, 'Cinzel', serif)",
-            fontSize: 'clamp(0.60rem, 1.85cqmin, 0.70rem)',
+            fontSize: 'clamp(0.68rem, 2.0cqi, 0.80rem)',
             letterSpacing: '1.1px',
             color: '#8C6D33',
             textTransform: 'uppercase',
@@ -183,11 +183,11 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
           display: 'inline-flex',
           justifyContent: 'center',
           alignItems: 'center',
-          gap: '8px',
-          padding: '5px 12px',
-          backgroundColor: 'rgba(198, 161, 91, 0.08)',
+          gap: '10px',
+          padding: '6px 14px',
+          backgroundColor: 'rgba(198, 161, 91, 0.09)',
           borderRadius: '20px',
-          border: '1px solid rgba(198, 161, 91, 0.35)',
+          border: '1px solid rgba(198, 161, 91, 0.42)',
           boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
           maxWidth: '100%',
           boxSizing: 'border-box',
@@ -196,13 +196,13 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
         {timeUnits.map((u, i) => (
           <React.Fragment key={u.label}>
             {i > 0 && (
-              <span style={{ color: '#C6A15B', opacity: 0.6, fontSize: '0.78rem' }}>&bull;</span>
+              <span style={{ color: '#C6A15B', opacity: 0.6, fontSize: '0.84rem' }}>&bull;</span>
             )}
             <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: '3px' }}>
               <span
                 style={{
                   fontFamily: "var(--font-serif, 'Playfair Display', serif)",
-                  fontSize: 'clamp(1.02rem, 2.7cqh, 1.24rem)',
+                  fontSize: 'clamp(1.10rem, 3.2cqi, 1.38rem)',
                   fontWeight: 700,
                   color: '#8C6D33',
                   lineHeight: 1,
@@ -212,7 +212,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
               </span>
               <span
                 style={{
-                  fontSize: 'clamp(0.56rem, 1.65cqmin, 0.64rem)',
+                  fontSize: 'clamp(0.62rem, 1.75cqi, 0.72rem)',
                   letterSpacing: '0.4px',
                   textTransform: 'uppercase',
                   color: '#7A6B5D',

@@ -161,7 +161,12 @@ export const CreateModal: React.FC<CreateModalProps> = ({ isOpen, onClose, onSub
                   checked={eventType === 'baraat'}
                   onChange={() => setEventType('baraat')}
                 />
-                Baraat
+                <span>
+                  Baraat
+                  <span style={{ display: 'block', fontSize: '0.7rem', color: '#64748b', fontWeight: 400 }}>
+                    Mr. Md. Imtiaz
+                  </span>
+                </span>
               </label>
 
               <label
@@ -186,7 +191,12 @@ export const CreateModal: React.FC<CreateModalProps> = ({ isOpen, onClose, onSub
                   checked={eventType === 'walima'}
                   onChange={() => setEventType('walima')}
                 />
-                Walima
+                <span>
+                  Walima
+                  <span style={{ display: 'block', fontSize: '0.7rem', color: '#64748b', fontWeight: 400 }}>
+                    Mr. Meraj Khalid
+                  </span>
+                </span>
               </label>
 
               <label
@@ -211,7 +221,12 @@ export const CreateModal: React.FC<CreateModalProps> = ({ isOpen, onClose, onSub
                   checked={eventType === 'both'}
                   onChange={() => setEventType('both')}
                 />
-                Both
+                <span>
+                  Both
+                  <span style={{ display: 'block', fontSize: '0.7rem', color: '#64748b', fontWeight: 400 }}>
+                    Both Fathers
+                  </span>
+                </span>
               </label>
             </div>
           </div>

@@ -36,8 +36,8 @@ export const BotanicalBorderFrame: React.FC<BotanicalBorderFrameProps> = ({
         backgroundImage: `radial-gradient(${goldColor}26 1px, transparent 1px), radial-gradient(${goldColor}1A 1px, transparent 1px)`,
         backgroundSize: '18px 18px',
         backgroundPosition: '0 0, 9px 9px',
-        borderRadius: '20px',
-        padding: 'clamp(7px, 1.8vw, 12px)',
+        borderRadius: '18px',
+        padding: 'clamp(6px, 1.3cqi, 10px)',
         boxShadow:
           '0 28px 65px -12px rgba(0, 0, 0, 0.45), 0 10px 24px -6px rgba(198, 161, 91, 0.22)',
         border: `2px solid ${goldColor}`,
@@ -50,19 +50,19 @@ export const BotanicalBorderFrame: React.FC<BotanicalBorderFrameProps> = ({
       <div
         style={{
           position: 'absolute',
-          inset: '5px',
+          inset: '4px',
           border: `1px solid ${goldColor}88`,
-          borderRadius: '16px',
+          borderRadius: '14px',
           pointerEvents: 'none',
           zIndex: 1,
         }}
       />
 
       {/* Top Left Botanical Cluster */}
-      <div style={{ position: 'absolute', top: 4, left: 4, pointerEvents: 'none', zIndex: 3 }}>
+      <div style={{ position: 'absolute', top: 3, left: 3, pointerEvents: 'none', zIndex: 3 }}>
         <BotanicalCorner
           position="top-left"
-          size={56}
+          size={46}
           goldColor={goldColor}
           leafColor={leafColor}
           blossomColor={blossomColor}
@@ -70,10 +70,10 @@ export const BotanicalBorderFrame: React.FC<BotanicalBorderFrameProps> = ({
       </div>
 
       {/* Top Right Botanical Cluster */}
-      <div style={{ position: 'absolute', top: 4, right: 4, pointerEvents: 'none', zIndex: 3 }}>
+      <div style={{ position: 'absolute', top: 3, right: 3, pointerEvents: 'none', zIndex: 3 }}>
         <BotanicalCorner
           position="top-right"
-          size={56}
+          size={46}
           goldColor={goldColor}
           leafColor={leafColor}
           blossomColor={blossomColor}
@@ -81,10 +81,10 @@ export const BotanicalBorderFrame: React.FC<BotanicalBorderFrameProps> = ({
       </div>
 
       {/* Bottom Left Botanical Cluster */}
-      <div style={{ position: 'absolute', bottom: 4, left: 4, pointerEvents: 'none', zIndex: 3 }}>
+      <div style={{ position: 'absolute', bottom: 3, left: 3, pointerEvents: 'none', zIndex: 3 }}>
         <BotanicalCorner
           position="bottom-left"
-          size={56}
+          size={46}
           goldColor={goldColor}
           leafColor={leafColor}
           blossomColor={blossomColor}
@@ -92,10 +92,10 @@ export const BotanicalBorderFrame: React.FC<BotanicalBorderFrameProps> = ({
       </div>
 
       {/* Bottom Right Botanical Cluster */}
-      <div style={{ position: 'absolute', bottom: 4, right: 4, pointerEvents: 'none', zIndex: 3 }}>
+      <div style={{ position: 'absolute', bottom: 3, right: 3, pointerEvents: 'none', zIndex: 3 }}>
         <BotanicalCorner
           position="bottom-right"
-          size={56}
+          size={46}
           goldColor={goldColor}
           leafColor={leafColor}
           blossomColor={blossomColor}

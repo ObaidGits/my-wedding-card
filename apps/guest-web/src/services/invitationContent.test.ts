@@ -65,23 +65,28 @@ describe('Invitation Content Resolver & Multi-Page PDF Builder', () => {
     expect(c2.showAndFamily).toBe(false);
   });
 
-  it('resolves distinct Baraat, Walima, and Both hosting headers & RSVP data from physical cards', () => {
+  it('resolves distinct Baraat, Walima, and Both father hosts & RSVP data', () => {
     const baraat = resolveInvitationContent(makeInv({ eventType: 'baraat' }));
-    expect(baraat.hostingHeader).toContain('Md Imtiaz');
+    expect(baraat.hostingHeader).toBe('Mr. Md. Imtiaz');
+    expect(baraat.hostingHeader).not.toContain('Meraj Khalid');
     expect(baraat.brideFamily.rsvpNames).toContain('Rizwan Sadiq');
     expect(baraat.brideFamily.rsvpNames).toContain('Md Safwan');
     expect(baraat.brideFamily.rsvpNames).toContain('Md Musaib');
 
     const walima = resolveInvitationContent(makeInv({ eventType: 'walima' }));
-    expect(walima.hostingHeader).toContain('Meraj Khalid');
+    expect(walima.hostingHeader).toBe('Mr. Meraj Khalid');
+    expect(walima.hostingHeader).not.toContain('Imtiaz');
     expect(walima.groomFamily.rsvpNames).toContain('Md Jalal');
     expect(walima.walima.hallName).toBe('GULSHAN HALL');
 
     const both = resolveInvitationContent(makeInv({ eventType: 'both' }));
-    expect(both.hostingHeader).toContain('Meraj Khalid');
-    expect(both.hostingHeader).toContain('Md Imtiaz');
+    expect(both.hostingHeader).toContain('Mr. Md. Imtiaz');
+    expect(both.hostingHeader).toContain('Mr. Meraj Khalid');
     expect(both.baraat.hallName).toBe('ALISHA ASHIYANA');
     expect(both.walima.hallName).toBe('GULSHAN HALL');
+    expect(both.couple.groomFullName).toBe('Obaidullah Zeeshan');
+    expect(both.couple.brideFullName).toBe('Hafsha Imtiaz');
+    expect(both.couple.coupleDisplayName).toBe('Zeeshan & Hafsha');
   });
 
   it('provides 4 distinct customizable theme palettes with distinct frame backgrounds', () => {

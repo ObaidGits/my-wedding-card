@@ -25,7 +25,7 @@ export const WeddingHeading: React.FC<WeddingHeadingProps> = ({
 
   return (
       <header
-      className={`wedding-heading-container ${className}`}
+      className={`wedding-heading-container ${compact ? 'wedding-heading-compact' : ''} ${className}`}
       style={{
         display: 'flex',
         flexDirection: 'column',

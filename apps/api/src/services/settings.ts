@@ -61,15 +61,19 @@ export async function getCurrentSettings(): Promise<{
     const validated = weddingSettingsSchema.parse(parsedJson);
     if (
       validated.brideFamily.familyIntroduction === 'Request the pleasure of your company' &&
-      validated.brideFamily.fatherName === 'Mr. Md Imtiaz'
+      (validated.brideFamily.fatherName === 'Mr. Md Imtiaz' ||
+        validated.brideFamily.fatherName === 'Mr. Md. Imtiaz')
     ) {
       validated.brideFamily.familyIntroduction =
         DEFAULT_WEDDING_SETTINGS.brideFamily.familyIntroduction;
       validated.brideFamily.guardianNames =
         DEFAULT_WEDDING_SETTINGS.brideFamily.guardianNames;
     }
-    if (validated.couple.groomFullName === 'Obaidullah Zeeshan') {
-      validated.couple.groomFullName = 'Zeeshan';
+    if (validated.brideFamily.fatherName === 'Mr. Md Imtiaz') {
+      validated.brideFamily.fatherName = 'Mr. Md. Imtiaz';
+    }
+    if (validated.couple.groomFullName === 'Zeeshan') {
+      validated.couple.groomFullName = 'Obaidullah Zeeshan';
     }
     if (validated.couple.groomDisplayName === 'Obaidullah') {
       validated.couple.groomDisplayName = 'Zeeshan';

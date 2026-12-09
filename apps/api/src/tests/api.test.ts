@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import crypto from 'crypto';
 import { createApp } from '../app';
 import { runMigrations } from '../db/migrate';
 import { getDatabase, closeDatabase } from '../db/client';
@@ -13,7 +14,7 @@ describe('API Integration & Architecture Tests', () => {
   let testInvitationToken: string;
 
   beforeAll(() => {
-    adminSecret = 'test_admin_secret_12345';
+    adminSecret = crypto.randomBytes(16).toString('hex');
     process.env.ADMIN_TOKEN_SECRET = adminSecret;
     process.env.GUEST_WEB_URL = 'https://wedding.example.com';
     process.env.DATABASE_PATH = ':memory:';
@@ -137,13 +138,17 @@ describe('API Integration & Architecture Tests', () => {
     });
 
     it('Admin sets a custom dynamic mobile password and allows open mode pairing', async () => {
+      const customPass = crypto.randomBytes(6).toString('hex');
+      const wrongPass = crypto.randomBytes(6).toString('hex');
+      const openPass = crypto.randomBytes(6).toString('hex');
+
       const setRes = await app.request('/api/admin/devices/password', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           'x-admin-token': adminSecret,
         },
-        body: JSON.stringify({ password: 'zeeshan2027' }),
+        body: JSON.stringify({ password: customPass }),
       });
       expect(setRes.status).toBe(200);
 
@@ -151,7 +156,7 @@ describe('API Integration & Architecture Tests', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          password: 'zeeshan2027',
+          password: customPass,
           deviceName: 'Brother Phone',
         }),
       });
@@ -162,7 +167,7 @@ describe('API Integration & Architecture Tests', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          password: 'wrong-pass-check',
+          password: wrongPass,
           deviceName: 'Test Phone',
         }),
       });
@@ -183,7 +188,7 @@ describe('API Integration & Architecture Tests', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          password: 'any-dynamic-password',
+          password: openPass,
           deviceName: 'Uncle Phone',
         }),
       });
