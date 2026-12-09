@@ -284,6 +284,27 @@ describe('API Integration & Architecture Tests', () => {
       expect(json.data[0]?.url).toContain(`/invite/${testInvitationToken}`);
       expect(json.data[0]?.status).toBe('share_opened');
     });
+
+    it('Derives HTTPS domain from forwarded headers when GUEST_WEB_URL is unset', async () => {
+      const prevUrl = process.env.GUEST_WEB_URL;
+      delete process.env.GUEST_WEB_URL;
+      try {
+        const res = await app.request('/api/mobile/invitations', {
+          headers: {
+            Authorization: `Bearer ${deviceToken}`,
+            'x-forwarded-host': 'wedding.bot-keep.xyz',
+            'x-forwarded-proto': 'https',
+          },
+        });
+        expect(res.status).toBe(200);
+        const json = (await res.json()) as { data: Array<{ url: string }> };
+        expect(json.data[0]?.url).toBe(
+          `https://wedding.bot-keep.xyz/invite/${testInvitationToken}`,
+        );
+      } finally {
+        if (prevUrl !== undefined) process.env.GUEST_WEB_URL = prevUrl;
+      }
+    });
   });
 
   describe('WhatsApp Link Preview Bot Crawler vs Human Guest View', () => {

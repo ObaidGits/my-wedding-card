@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Hono, Context } from 'hono';
 import { db, getDatabase } from '../db/client';
 import { invitations, invitationActivities } from '../db/schema';
 import { eq, and, sql, desc } from 'drizzle-orm';
@@ -8,6 +8,21 @@ import { deviceAuthMiddleware } from '../middleware/device-auth';
 import crypto from 'crypto';
 
 export const mobileRouter = new Hono();
+
+function resolveGuestWebBaseUrl(c: Context): string {
+  const configured = process.env.GUEST_WEB_URL?.trim();
+  if (configured) return configured;
+
+  const forwardedHost = c.req.header('x-forwarded-host')?.split(',')[0]?.trim();
+  const host = forwardedHost || c.req.header('host')?.trim();
+  if (host) {
+    const forwardedProto = c.req.header('x-forwarded-proto')?.split(',')[0]?.trim();
+    const isLocal = host.startsWith('localhost') || host.startsWith('127.');
+    const proto = forwardedProto || (isLocal ? 'http' : 'https');
+    return `${proto}://${host}`.replace(/:3001$/, ':5173');
+  }
+  return 'http://localhost:5173';
+}
 
 // All mobile routes require device authentication
 mobileRouter.use('*', deviceAuthMiddleware);
@@ -106,7 +121,7 @@ mobileRouter.post('/invitations', async (c) => {
         .run();
     })();
 
-    const baseUrl = process.env.GUEST_WEB_URL || 'http://localhost:5173';
+    const baseUrl = resolveGuestWebBaseUrl(c);
     const invitationUrl = buildInvitationUrl(baseUrl, token);
 
     return c.json(
@@ -194,7 +209,7 @@ mobileRouter.get('/invitations', async (c) => {
     .limit(30)
     .all();
 
-  const baseUrl = process.env.GUEST_WEB_URL || 'http://localhost:5173';
+  const baseUrl = resolveGuestWebBaseUrl(c);
   const enriched = results.map((row) => ({
     ...row,
     url: buildInvitationUrl(baseUrl, row.token),

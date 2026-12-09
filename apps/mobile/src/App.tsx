@@ -98,6 +98,21 @@ export default function App() {
     }
   }, []);
 
+  const syncPublicSettings = useCallback((url: string) => {
+    fetchPublicWeddingSettings(url).then((s) => {
+      if (s) {
+        if (s.couple?.coupleDisplayName) setWeddingTitle(s.couple.coupleDisplayName);
+        if (s.walima?.displayLabel) setWalimaDisplayLabel(s.walima.displayLabel);
+        setHostInfo((prev) => ({
+          brideFather: s.brideFamily?.fatherName || prev.brideFather,
+          groomFather: s.groomFamily?.fatherName || prev.groomFather,
+          baraatHall: s.baraat?.hallName || prev.baraatHall,
+          walimaHall: s.walima?.hallName || prev.walimaHall,
+        }));
+      }
+    });
+  }, []);
+
   // Initialize storage, verify active device credentials & fetch live wedding metadata
   useEffect(() => {
     async function init() {
@@ -105,19 +120,7 @@ export default function App() {
         const [creds, url] = await Promise.all([getDeviceCredentials(), getServerUrl()]);
         setServerUrlState(url);
         setCustomServerUrl(url);
-
-        fetchPublicWeddingSettings(url).then((s) => {
-          if (s) {
-            if (s.couple?.coupleDisplayName) setWeddingTitle(s.couple.coupleDisplayName);
-            if (s.walima?.displayLabel) setWalimaDisplayLabel(s.walima.displayLabel);
-            setHostInfo((prev) => ({
-              brideFather: s.brideFamily?.fatherName || prev.brideFather,
-              groomFather: s.groomFamily?.fatherName || prev.groomFather,
-              baraatHall: s.baraat?.hallName || prev.baraatHall,
-              walimaHall: s.walima?.hallName || prev.walimaHall,
-            }));
-          }
-        });
+        syncPublicSettings(url);
 
         if (creds) {
           const status = await verifyDeviceStatus(url, creds.deviceToken);
@@ -136,7 +139,7 @@ export default function App() {
       }
     }
     void init();
-  }, [loadRecentInvites]);
+  }, [loadRecentInvites, syncPublicSettings]);
 
   // Handle Pairing
   const handlePairDevice = async () => {
@@ -166,6 +169,7 @@ export default function App() {
       await Promise.all([saveDeviceCredentials(newCreds), saveServerUrl(targetUrl)]);
       setCredentials(newCreds);
       setServerUrlState(targetUrl);
+      syncPublicSettings(targetUrl);
       void loadRecentInvites(targetUrl, newCreds.deviceToken);
       Alert.alert('Device Paired!', `Phone is now registered as "${res.deviceName}".`);
     } catch (err: unknown) {
